@@ -3,11 +3,13 @@ import { z } from "zod";
 // Every setting the API needs, checked once at start-up so a missing key fails loudly instead of at 3 a.m.
 
 const list = (value: string) => value.split(",").map((s) => s.trim()).filter(Boolean);
+/** Browser origins never end in "/", so "https://site.app/" in the setting still matches. */
+const origins = (value: string) => list(value).map((s) => s.replace(/\/+$/, ""));
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
-  CORS_ORIGINS: z.string().default("http://localhost:3000,http://localhost:3001").transform(list),
+  CORS_ORIGINS: z.string().default("http://localhost:3000,http://localhost:3001").transform(origins),
   READER_URL: z.url().default("http://localhost:3000"),
   ADMIN_URL: z.url().default("http://localhost:3001"),
 
