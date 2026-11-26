@@ -389,6 +389,34 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"intl_cases": {
+                  Row: {
+                    "case_ref": string,"checked_at": string | null,"court": string,"created_at": string,"http_status": number | null,"id": string,"kind": string,"link_status": string,"name": string,"name_bn": string,"notes": string,"notes_bn": string,"number": number,"public_id": string,"published": boolean,"sort": number,"updated_at": string,"url": string,"year": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "case_ref"?: string,"checked_at"?: string | null,"court": string,"created_at"?: string,"http_status"?: number | null,"id"?: string,"kind": string,"link_status"?: string,"name": string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"sort"?: number,"updated_at"?: string,"url": string,"year"?: number | null
+                  }
+                  Update: {
+                    "case_ref"?: string,"checked_at"?: string | null,"court"?: string,"created_at"?: string,"http_status"?: number | null,"id"?: string,"kind"?: string,"link_status"?: string,"name"?: string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"sort"?: number,"updated_at"?: string,"url"?: string,"year"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"intl_instruments": {
+                  Row: {
+                    "category": string,"checked_at": string | null,"created_at": string,"http_status": number | null,"id": string,"link_status": string,"name": string,"name_bn": string,"notes": string,"notes_bn": string,"number": number,"public_id": string,"published": boolean,"publisher": string,"sort": number,"updated_at": string,"url": string,"year": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"checked_at"?: string | null,"created_at"?: string,"http_status"?: number | null,"id"?: string,"link_status"?: string,"name": string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"publisher"?: string,"sort"?: number,"updated_at"?: string,"url": string,"year"?: number | null
+                  }
+                  Update: {
+                    "category"?: string,"checked_at"?: string | null,"created_at"?: string,"http_status"?: number | null,"id"?: string,"link_status"?: string,"name"?: string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"publisher"?: string,"sort"?: number,"updated_at"?: string,"url"?: string,"year"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"judgment_laws": {
                   Row: {
                     "id": string,"judgment_slug": string,"kind": string,"law_slug": string,"n": string,"rule": number | null,"sort_order": number

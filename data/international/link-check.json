@@ -1,0 +1,1857 @@
+{
+ "https://www.icj-cij.org/statute": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/statute",
+  "checkedAt": "2026-11-26T09:51:43.073Z"
+ },
+ "https://www.un.org/en/about-us/un-charter/full-text": {
+  "status": 200,
+  "finalUrl": "https://www.un.org/en/about-us/un-charter/full-text",
+  "checkedAt": "2026-11-26T09:51:44.428Z"
+ },
+ "https://legal.un.org/ilc/publications/yearbooks/english/ilc_2011_v2_p3.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/publications/yearbooks/english/ilc_2011_v2_p3.pdf",
+  "checkedAt": "2026-11-26T09:51:44.763Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/conventions/1_2_1986.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_2_1986.pdf",
+  "checkedAt": "2026-11-26T09:51:44.810Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/statute/statute.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/statute/statute.pdf",
+  "checkedAt": "2026-11-26T09:51:45.292Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/commentaries/1_11_2018.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/commentaries/1_11_2018.pdf",
+  "checkedAt": "2026-11-26T09:51:45.505Z"
+ },
+ "https://ihl-databases.icrc.org/en/customary-ihl": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/customary-ihl",
+  "checkedAt": "2026-11-26T09:51:45.618Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf",
+  "checkedAt": "2026-11-26T09:51:45.675Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/commentaries/1_13_2018.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/commentaries/1_13_2018.pdf",
+  "checkedAt": "2026-11-26T09:51:45.924Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_6_2001.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_6_2001.pdf",
+  "checkedAt": "2026-11-26T09:51:46.083Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_7_2001.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_7_2001.pdf",
+  "checkedAt": "2026-11-26T09:51:46.448Z"
+ },
+ "https://avalon.law.yale.edu/20th_century/kbpact.asp": {
+  "status": 200,
+  "finalUrl": "https://avalon.law.yale.edu/20th_century/kbpact.asp",
+  "checkedAt": "2026-11-26T09:51:46.769Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_11_2011.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_11_2011.pdf",
+  "checkedAt": "2026-11-26T09:51:46.815Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-civil-and-political-rights": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-civil-and-political-rights",
+  "checkedAt": "2026-11-26T09:53:32.713Z"
+ },
+ "https://docs.un.org/en/A/RES/2625(XXV)": {
+  "status": 200,
+  "finalUrl": "https://docs.un.org/en/A/RES/2625(XXV)",
+  "checkedAt": "2026-11-26T09:51:47.109Z"
+ },
+ "https://docs.un.org/en/A/RES/3314(XXIX)": {
+  "status": 200,
+  "finalUrl": "https://docs.un.org/en/A/RES/3314(XXIX)",
+  "checkedAt": "2026-11-26T09:51:47.114Z"
+ },
+ "https://www.refworld.org/legal/resolution/unga/1966/11181?lang=en": {
+  "status": 403,
+  "finalUrl": "https://www.refworld.org/legal/resolution/unga/1966/11181?lang=en",
+  "checkedAt": "2026-11-26T09:53:35.339Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-international-covenant-civil-and-political": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-international-covenant-civil-and-political",
+  "checkedAt": "2026-11-26T09:53:37.947Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/second-optional-protocol-international-covenant-civil-and-political": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/second-optional-protocol-international-covenant-civil-and-political",
+  "checkedAt": "2026-11-26T09:53:41.525Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-economic-social-and-cultural-rights": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-economic-social-and-cultural-rights",
+  "checkedAt": "2026-11-26T09:53:44.189Z"
+ },
+ "https://legal.un.org/avl/ha/iccpr/iccpr.html": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/avl/ha/iccpr/iccpr.html",
+  "checkedAt": "2026-11-26T09:51:47.926Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-elimination-all-forms-racial": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-elimination-all-forms-racial",
+  "checkedAt": "2026-11-26T09:53:46.800Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-elimination-all-forms-discrimination-against-women": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-elimination-all-forms-discrimination-against-women",
+  "checkedAt": "2026-11-26T09:53:49.409Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-against-torture-and-other-cruel-inhuman-or-degrading": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-against-torture-and-other-cruel-inhuman-or-degrading",
+  "checkedAt": "2026-11-26T09:53:52.024Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child",
+  "checkedAt": "2026-11-26T09:53:54.624Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-protection-rights-all-migrant-workers": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-protection-rights-all-migrant-workers",
+  "checkedAt": "2026-11-26T09:53:57.240Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-persons-disabilities": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-persons-disabilities",
+  "checkedAt": "2026-11-26T09:53:59.871Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-protection-all-persons-enforced": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-protection-all-persons-enforced",
+  "checkedAt": "2026-11-26T09:54:02.491Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/declaration-rights-persons-belonging-national-or-ethnic": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/declaration-rights-persons-belonging-national-or-ethnic",
+  "checkedAt": "2026-11-26T09:54:05.126Z"
+ },
+ "https://treaties.un.org/doc/Publication/UNTS/Volume%20999/volume-999-I-14668-English.pdf": {
+  "status": 200,
+  "finalUrl": "https://treaties.un.org/doc/Publication/UNTS/Volume%20999/volume-999-I-14668-English.pdf",
+  "checkedAt": "2026-11-26T09:51:48.614Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/principles-relating-status-national-institutions-paris": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/principles-relating-status-national-institutions-paris",
+  "checkedAt": "2026-11-26T09:54:07.880Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-relating-status-refugees": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-relating-status-refugees",
+  "checkedAt": "2026-11-26T09:54:10.595Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/protocol-relating-status-refugees": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/protocol-relating-status-refugees",
+  "checkedAt": "2026-11-26T09:54:13.208Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-relating-status-stateless-persons": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-relating-status-stateless-persons",
+  "checkedAt": "2026-11-26T09:54:15.832Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/commentaries/9_6_2001.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/commentaries/9_6_2001.pdf",
+  "checkedAt": "2026-11-26T09:51:48.988Z"
+ },
+ "https://www.oas.org/dil/treaties_B-32_American_Convention_on_Human_Rights.htm": {
+  "status": 403,
+  "finalUrl": "https://www.oas.org/dil/treaties_B-32_American_Convention_on_Human_Rights.htm",
+  "checkedAt": "2026-11-26T09:54:18.435Z"
+ },
+ "https://au.int/en/treaties/african-charter-human-and-peoples-rights": {
+  "status": 200,
+  "finalUrl": "https://au.int/en/treaties/african-charter-human-and-peoples-rights",
+  "checkedAt": "2026-11-26T09:51:49.594Z"
+ },
+ "https://www.un.org/en/about-us/universal-declaration-of-human-rights": {
+  "status": 200,
+  "finalUrl": "https://www.un.org/en/about-us/universal-declaration-of-human-rights",
+  "checkedAt": "2026-11-26T09:51:49.615Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/gci-1949": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gci-1949",
+  "checkedAt": "2026-11-26T09:51:49.755Z"
+ },
+ "https://www.echr.coe.int/documents/d/echr/convention_eng": {
+  "status": 200,
+  "finalUrl": "https://www.echr.coe.int/documents/d/echr/convention_eng",
+  "checkedAt": "2026-11-26T09:51:49.797Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/gcii-1949": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gcii-1949",
+  "checkedAt": "2026-11-26T09:51:50.209Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/gciii-1949": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gciii-1949",
+  "checkedAt": "2026-11-26T09:51:50.213Z"
+ },
+ "https://www.un.org/development/desa/indigenouspeoples/declaration-on-the-rights-of-indigenous-peoples.html": {
+  "status": 200,
+  "finalUrl": "https://social.desa.un.org/issues/indigenous-peoples/united-nations-declaration-on-the-rights-of-indigenous-peoples",
+  "checkedAt": "2026-11-26T09:51:50.252Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/gciv-1949": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gciv-1949",
+  "checkedAt": "2026-11-26T09:51:50.346Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/api-1977": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/api-1977",
+  "checkedAt": "2026-11-26T09:51:50.447Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-prevention-and-punishment-crime-genocide": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-prevention-and-punishment-crime-genocide",
+  "checkedAt": "2026-11-26T09:54:21.065Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/apii-1977": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/apii-1977",
+  "checkedAt": "2026-11-26T09:51:50.836Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/apiii-2005": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/apiii-2005",
+  "checkedAt": "2026-11-26T09:51:50.846Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907",
+  "checkedAt": "2026-11-26T09:51:50.868Z"
+ },
+ "https://legal.un.org/ilc/reports/2019/english/chp4.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/reports/2019/english/chp4.pdf",
+  "checkedAt": "2026-11-26T09:51:50.967Z"
+ },
+ "https://docs.un.org/en/S/RES/827(1993)": {
+  "status": 200,
+  "finalUrl": "https://docs.un.org/en/S/RES/827(1993)",
+  "checkedAt": "2026-11-26T09:51:51.146Z"
+ },
+ "https://docs.un.org/en/S/RES/955(1994)": {
+  "status": 200,
+  "finalUrl": "https://docs.un.org/en/S/RES/955(1994)",
+  "checkedAt": "2026-11-26T09:51:51.186Z"
+ },
+ "https://www.un.org/depts/los/convention_agreements/texts/unclos/unclos_e.pdf": {
+  "status": 200,
+  "finalUrl": "https://www.un.org/depts/los/convention_agreements/texts/unclos/unclos_e.pdf",
+  "checkedAt": "2026-11-26T09:51:51.228Z"
+ },
+ "https://www.un.org/depts/los/convention_agreements/texts/fish_stocks_agreement/CONF164_37.htm": {
+  "status": 200,
+  "finalUrl": "https://www.un.org/depts/los/convention_agreements/texts/fish_stocks_agreement/CONF164_37.htm",
+  "checkedAt": "2026-11-26T09:51:51.663Z"
+ },
+ "https://avalon.law.yale.edu/imt/imtconst.asp": {
+  "status": 200,
+  "finalUrl": "https://avalon.law.yale.edu/imt/imtconst.asp",
+  "checkedAt": "2026-11-26T09:51:51.743Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/conventions/9_1_1961.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_1_1961.pdf",
+  "checkedAt": "2026-11-26T09:51:52.107Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/conventions/9_2_1963.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_2_1963.pdf",
+  "checkedAt": "2026-11-26T09:51:52.471Z"
+ },
+ "https://www.icc-cpi.int/resource-library/core-legal-texts": {
+  "status": 200,
+  "finalUrl": "https://www.icc-cpi.int/publications/core-legal-texts",
+  "checkedAt": "2026-11-26T09:51:52.782Z"
+ },
+ "https://www.itlos.org/en/main/the-tribunal/unclos/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/the-tribunal/unclos/",
+  "checkedAt": "2026-11-26T09:51:52.805Z"
+ },
+ "https://www.itlos.org/en/main/basic-texts-and-other-documents/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/basic-texts-and-other-documents/",
+  "checkedAt": "2026-11-26T09:51:52.923Z"
+ },
+ "https://www.un.org/bbnjagreement/en": {
+  "status": 200,
+  "finalUrl": "https://www.un.org/bbnjagreement/en",
+  "checkedAt": "2026-11-26T09:51:53.274Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/conventions/4_1_2004.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/4_1_2004.pdf",
+  "checkedAt": "2026-11-26T09:51:54.043Z"
+ },
+ "https://www.apminebanconvention.org/en/": {
+  "status": 200,
+  "finalUrl": "https://www.apminebanconvention.org/en/",
+  "checkedAt": "2026-11-26T09:51:54.363Z"
+ },
+ "https://disarmament.unoda.org/wmd/nuclear/npt/text/": {
+  "status": 404,
+  "finalUrl": "https://disarmament.unoda.org/wmd/nuclear/npt/text/",
+  "checkedAt": "2026-11-26T09:51:54.834Z"
+ },
+ "https://unfccc.int/resource/docs/convkp/conveng.pdf": {
+  "status": 200,
+  "finalUrl": "https://unfccc.int/resource/docs/convkp/conveng.pdf",
+  "checkedAt": "2026-11-26T09:51:55.174Z"
+ },
+ "https://thearmstradetreaty.org/": {
+  "status": 200,
+  "finalUrl": "https://thearmstradetreaty.org/",
+  "checkedAt": "2026-11-26T09:51:55.188Z"
+ },
+ "https://unfccc.int/resource/docs/convkp/kpeng.pdf": {
+  "status": 200,
+  "finalUrl": "https://unfccc.int/resource/docs/convkp/kpeng.pdf",
+  "checkedAt": "2026-11-26T09:51:55.509Z"
+ },
+ "https://www.opcw.org/chemical-weapons-convention": {
+  "status": 200,
+  "finalUrl": "https://www.opcw.org/chemical-weapons-convention",
+  "checkedAt": "2026-11-26T09:51:55.926Z"
+ },
+ "https://unfccc.int/sites/default/files/english_paris_agreement.pdf": {
+  "status": 404,
+  "finalUrl": "https://unfccc.int/sites/default/files/english_paris_agreement.pdf",
+  "checkedAt": "2026-11-26T09:51:55.959Z"
+ },
+ "https://cites.org/eng/disc/text.php": {
+  "status": 403,
+  "finalUrl": "https://cites.org/eng/disc/text.php",
+  "checkedAt": "2026-11-26T09:54:23.686Z"
+ },
+ "https://www.clusterconvention.org/": {
+  "status": 200,
+  "finalUrl": "https://www.clusterconvention.org/",
+  "checkedAt": "2026-11-26T09:51:56.576Z"
+ },
+ "https://legal.un.org/ilc/texts/instruments/english/conventions/8_3_1997.pdf": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/8_3_1997.pdf",
+  "checkedAt": "2026-11-26T09:51:56.672Z"
+ },
+ "https://ozone.unep.org/treaties/montreal-protocol": {
+  "status": 200,
+  "finalUrl": "https://ozone.unep.org/treaties/montreal-protocol",
+  "checkedAt": "2026-11-26T09:51:56.907Z"
+ },
+ "https://www.cbd.int/convention/text/": {
+  "status": 200,
+  "finalUrl": "https://www.cbd.int/convention/text",
+  "checkedAt": "2026-11-26T09:51:57.057Z"
+ },
+ "https://www.basel.int/TheConvention/Overview/TextoftheConvention/tabid/1275/Default.aspx": {
+  "status": 200,
+  "finalUrl": "https://www.basel.int/TheConvention/Overview/TextoftheConvention/tabid/1275/Default.aspx",
+  "checkedAt": "2026-11-26T09:51:57.348Z"
+ },
+ "https://www.wto.org/english/docs_e/legal_e/04-wto_e.htm": {
+  "status": 200,
+  "finalUrl": "https://www.wto.org/english/docs_e/legal_e/04-wto_e.htm",
+  "checkedAt": "2026-11-26T09:51:57.618Z"
+ },
+ "https://www.wto.org/english/docs_e/legal_e/27-trips_01_e.htm": {
+  "status": 200,
+  "finalUrl": "https://www.wto.org/english/docs_e/legal_e/27-trips_01_e.htm",
+  "checkedAt": "2026-11-26T09:51:57.751Z"
+ },
+ "https://www.wto.org/english/docs_e/legal_e/28-dsu_e.htm": {
+  "status": 200,
+  "finalUrl": "https://www.wto.org/english/docs_e/legal_e/28-dsu_e.htm",
+  "checkedAt": "2026-11-26T09:51:57.811Z"
+ },
+ "https://icsid.worldbank.org/resources/rules-and-regulations/convention": {
+  "status": 404,
+  "finalUrl": "https://icsid.worldbank.org/resources/rules-and-regulations/convention",
+  "checkedAt": "2026-11-26T09:51:58.150Z"
+ },
+ "https://www.un.org/en/development/desa/population/migration/generalassembly/docs/globalcompact/A_CONF.151_26_Vol.I_Declaration.pdf": {
+  "status": 404,
+  "finalUrl": "https://www.un.org/en/development/desa/population/migration/generalassembly/docs/globalcompact/A_CONF.151_26_Vol.I_Declaration.pdf",
+  "checkedAt": "2026-11-26T09:51:58.526Z"
+ },
+ "https://uncitral.un.org/en/texts/mediation/conventions/international_settlement_agreements": {
+  "status": 200,
+  "finalUrl": "https://uncitral.un.org/en/texts/mediation/conventions/international_settlement_agreements",
+  "checkedAt": "2026-11-26T09:51:59.107Z"
+ },
+ "https://uncitral.un.org/en/texts/salegoods/conventions/sale_of_goods/cisg": {
+  "status": 200,
+  "finalUrl": "https://uncitral.un.org/en/texts/salegoods/conventions/sale_of_goods/cisg",
+  "checkedAt": "2026-11-26T09:51:59.233Z"
+ },
+ "https://uncitral.un.org/en/texts/arbitration/modellaw/commercial_arbitration": {
+  "status": 200,
+  "finalUrl": "https://uncitral.un.org/en/texts/arbitration/modellaw/commercial_arbitration",
+  "checkedAt": "2026-11-26T09:51:59.261Z"
+ },
+ "https://www.wipo.int/treaties/en/ip/berne/": {
+  "status": 200,
+  "finalUrl": "https://www.wipo.int/en/web/treaties/ip/berne/index",
+  "checkedAt": "2026-11-26T09:51:59.556Z"
+ },
+ "https://www.wipo.int/treaties/en/ip/paris/": {
+  "status": 200,
+  "finalUrl": "https://www.wipo.int/en/web/treaties/ip/paris/index",
+  "checkedAt": "2026-11-26T09:51:59.881Z"
+ },
+ "https://au.int/en/treaties/constitutive-act-african-union": {
+  "status": 200,
+  "finalUrl": "https://au.int/en/treaties/constitutive-act-african-union",
+  "checkedAt": "2026-11-26T09:52:00.224Z"
+ },
+ "https://www.unodc.org/unodc/en/organized-crime/intro/UNTOC.html": {
+  "status": 200,
+  "finalUrl": "https://www.unodc.org/unodc/en/organized-crime/intro/UNTOC.html",
+  "checkedAt": "2026-11-26T09:52:00.980Z"
+ },
+ "https://treaties.un.org/pages/participationStatus.aspx": {
+  "status": 200,
+  "finalUrl": "https://treaties.un.org/pages/participationStatus.aspx",
+  "checkedAt": "2026-11-26T09:52:01.040Z"
+ },
+ "https://treaties.un.org/doc/Publication/MTDSG/Volume%20I/Chapter%20I/I-1.en.pdf": {
+  "status": 200,
+  "finalUrl": "https://treaties.un.org/doc/Publication/MTDSG/Volume%20I/Chapter%20I/I-1.en.pdf",
+  "checkedAt": "2026-11-26T09:52:01.414Z"
+ },
+ "https://uncitral.un.org/en/texts/arbitration/conventions/foreign_arbitral_awards": {
+  "status": 200,
+  "finalUrl": "https://uncitral.un.org/en/texts/arbitration/conventions/foreign_arbitral_awards",
+  "checkedAt": "2026-11-26T09:52:01.544Z"
+ },
+ "https://ihl-databases.icrc.org/en/ihl-treaties": {
+  "status": 200,
+  "finalUrl": "https://ihl-databases.icrc.org/en/ihl-treaties",
+  "checkedAt": "2026-11-26T09:52:01.719Z"
+ },
+ "https://www.refworld.org/": {
+  "status": 403,
+  "finalUrl": "https://www.refworld.org/",
+  "checkedAt": "2026-11-26T09:54:26.306Z"
+ },
+ "https://www.icj-cij.org/en/charter-of-the-united-nations": {
+  "status": 0,
+  "finalUrl": "https://www.icj-cij.org/en/charter-of-the-united-nations",
+  "checkedAt": "2026-11-26T09:53:30.077Z"
+ },
+ "https://www.unodc.org/unodc/en/corruption/uncac.html": {
+  "status": 200,
+  "finalUrl": "https://www.unodc.org/corruption/en/uncac/learn-about-uncac.html",
+  "checkedAt": "2026-11-26T09:52:02.203Z"
+ },
+ "https://www.icrc.org/en/icrc-databases-international-humanitarian-law": {
+  "status": 200,
+  "finalUrl": "https://www.icrc.org/en/geneva-conventions-and-law",
+  "checkedAt": "2026-11-26T09:52:02.299Z"
+ },
+ "https://www.ohchr.org/en/instruments-mechanisms/instruments": {
+  "status": 403,
+  "finalUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments",
+  "checkedAt": "2026-11-26T09:54:28.928Z"
+ },
+ "https://normlex.ilo.org/": {
+  "status": 403,
+  "finalUrl": "https://normlex.ilo.org/",
+  "checkedAt": "2026-11-26T09:54:31.825Z"
+ },
+ "https://documents.un.org/": {
+  "status": 200,
+  "finalUrl": "https://documents.un.org/",
+  "checkedAt": "2026-11-26T09:52:02.793Z"
+ },
+ "https://digitallibrary.un.org/": {
+  "status": 202,
+  "finalUrl": "https://digitallibrary.un.org/",
+  "checkedAt": "2026-11-26T09:52:02.946Z"
+ },
+ "https://www.wto.org/english/docs_e/legal_e/legal_e.htm": {
+  "status": 200,
+  "finalUrl": "https://www.wto.org/english/docs_e/legal_e/legal_e.htm",
+  "checkedAt": "2026-11-26T09:52:03.100Z"
+ },
+ "https://uncitral.un.org/en/texts": {
+  "status": 200,
+  "finalUrl": "https://uncitral.un.org/en/texts",
+  "checkedAt": "2026-11-26T09:52:03.263Z"
+ },
+ "https://www.wipo.int/wipolex/en/": {
+  "status": 200,
+  "finalUrl": "https://www.wipo.int/en/web/wipolex/index",
+  "checkedAt": "2026-11-26T09:52:03.503Z"
+ },
+ "https://investmentpolicy.unctad.org/international-investment-agreements": {
+  "status": 403,
+  "finalUrl": "https://investmentpolicy.unctad.org/international-investment-agreements",
+  "checkedAt": "2026-11-26T09:54:34.426Z"
+ },
+ "https://legal.un.org/repertory/": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/repertory/",
+  "checkedAt": "2026-11-26T09:52:03.812Z"
+ },
+ "https://www.coe.int/en/web/conventions": {
+  "status": 403,
+  "finalUrl": "https://www.coe.int/en/web/conventions",
+  "checkedAt": "2026-11-26T09:54:37.050Z"
+ },
+ "https://www.informea.org/en": {
+  "status": 200,
+  "finalUrl": "https://www.informea.org/en",
+  "checkedAt": "2026-11-26T09:52:04.142Z"
+ },
+ "https://www.oas.org/dil/treaties.htm": {
+  "status": 403,
+  "finalUrl": "https://www.oas.org/dil/treaties.htm",
+  "checkedAt": "2026-11-26T09:54:39.659Z"
+ },
+ "https://legal.un.org/ilc/": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/ilc/",
+  "checkedAt": "2026-11-26T09:52:04.211Z"
+ },
+ "https://www.hcch.net/en/instruments/conventions": {
+  "status": 200,
+  "finalUrl": "https://www.hcch.net/en/instruments/conventions",
+  "checkedAt": "2026-11-26T09:52:04.523Z"
+ },
+ "https://legal.un.org/avl/": {
+  "status": 200,
+  "finalUrl": "https://legal.un.org/avl/",
+  "checkedAt": "2026-11-26T09:52:04.676Z"
+ },
+ "https://www.legal-tools.org/": {
+  "status": 200,
+  "finalUrl": "https://www.legal-tools.org/",
+  "checkedAt": "2026-11-26T09:52:04.713Z"
+ },
+ "https://www.ecolex.org/": {
+  "status": 200,
+  "finalUrl": "https://www.ecolex.org/",
+  "checkedAt": "2026-11-26T09:52:04.863Z"
+ },
+ "https://au.int/en/treaties": {
+  "status": 200,
+  "finalUrl": "https://au.int/en/treaties",
+  "checkedAt": "2026-11-26T09:52:04.984Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-1/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-1/",
+  "checkedAt": "2026-11-26T09:52:05.533Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-3-4/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-3-4/",
+  "checkedAt": "2026-11-26T09:52:05.795Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-2/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-2/",
+  "checkedAt": "2026-11-26T09:52:05.806Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-5/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-5/",
+  "checkedAt": "2026-11-26T09:52:05.937Z"
+ },
+ "https://eur-lex.europa.eu/": {
+  "status": 202,
+  "finalUrl": "https://eur-lex.europa.eu/",
+  "checkedAt": "2026-11-26T09:52:05.963Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-6/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-6/",
+  "checkedAt": "2026-11-26T09:52:05.986Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-7/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-7/",
+  "checkedAt": "2026-11-26T09:52:06.494Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-9/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-9/",
+  "checkedAt": "2026-11-26T09:52:06.757Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-8/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-8/",
+  "checkedAt": "2026-11-26T09:52:06.882Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-11/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-11/",
+  "checkedAt": "2026-11-26T09:52:07.045Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-12/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-12/",
+  "checkedAt": "2026-11-26T09:52:07.128Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-10/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-10/",
+  "checkedAt": "2026-11-26T09:52:07.149Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-13/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-13/",
+  "checkedAt": "2026-11-26T09:52:07.540Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-14/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-14/",
+  "checkedAt": "2026-11-26T09:52:07.845Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-15/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-15/",
+  "checkedAt": "2026-11-26T09:52:07.976Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-17/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-17/",
+  "checkedAt": "2026-11-26T09:52:08.275Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-16/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-16/",
+  "checkedAt": "2026-11-26T09:52:08.327Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-18/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-18/",
+  "checkedAt": "2026-11-26T09:52:08.369Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-19/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-19/",
+  "checkedAt": "2026-11-26T09:52:08.624Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-20/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-20/",
+  "checkedAt": "2026-11-26T09:52:08.861Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-21/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-21/",
+  "checkedAt": "2026-11-26T09:52:09.077Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-22/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-22/",
+  "checkedAt": "2026-11-26T09:52:09.471Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-23/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-23/",
+  "checkedAt": "2026-11-26T09:52:09.542Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-24/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-24/",
+  "checkedAt": "2026-11-26T09:52:09.568Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-no-25/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-no-25/",
+  "checkedAt": "2026-11-26T09:52:09.785Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-concerning-the-detention-of-three-ukrainian-naval-vessels-ukraine-v-russian-federation-provisional-measures/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-concerning-the-detention-of-three-ukrainian-naval-vessels-ukraine-v-russian-federation-provisional-measures/",
+  "checkedAt": "2026-11-26T09:52:09.871Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-san-padre-pio-case-switzerland-v-nigeria-provisional-measures/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-san-padre-pio-case-switzerland-v-nigeria-provisional-measures/",
+  "checkedAt": "2026-11-26T09:52:10.225Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-heroic-idun-case-marshall-islands-v-equatorial-guinea-prompt-release/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-heroic-idun-case-marshall-islands-v-equatorial-guinea-prompt-release/",
+  "checkedAt": "2026-11-26T09:52:10.722Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-san-padre-pio-no-2-case-switzerland/nigeria/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-san-padre-pio-no-2-case-switzerland/nigeria/",
+  "checkedAt": "2026-11-26T09:52:10.743Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/dispute-concerning-delimitation-of-the-maritime-boundary-between-mauritius-and-maldives-in-the-indian-ocean-mauritius/maldives/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/dispute-concerning-delimitation-of-the-maritime-boundary-between-mauritius-and-maldives-in-the-indian-ocean-mauritius/maldives/",
+  "checkedAt": "2026-11-26T09:52:10.753Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-heroic-idun-no-2-case-marshall-islands/equatorial-guinea/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/the-m/t-heroic-idun-no-2-case-marshall-islands/equatorial-guinea/",
+  "checkedAt": "2026-11-26T09:52:11.197Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/the-zheng-he-case-luxembourg-v-mexico/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/the-zheng-he-case-luxembourg-v-mexico/",
+  "checkedAt": "2026-11-26T09:52:11.265Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/request-for-an-advisory-opinion-submitted-by-the-commission-of-small-island-states-on-climate-change-and-international-law-request-for-advisory-opinion-submitted-to-the-tribunal/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/request-for-an-advisory-opinion-submitted-by-the-commission-of-small-island-states-on-climate-change-and-international-law-request-for-advisory-opinion-submitted-to-the-tribunal/",
+  "checkedAt": "2026-11-26T09:52:11.636Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-concerning-an-inquiry-by-the-international-seabed-authority-nauru-ocean-resources-inc-v-international-seabed-authority/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-concerning-an-inquiry-by-the-international-seabed-authority-nauru-ocean-resources-inc-v-international-seabed-authority/",
+  "checkedAt": "2026-11-26T09:52:11.760Z"
+ },
+ "https://www.icc-cpi.int/cases": {
+  "status": 200,
+  "finalUrl": "https://www.icc-cpi.int/cases",
+  "checkedAt": "2026-11-26T09:52:11.786Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/dispute-concerning-the-delimitation-of-their-maritime-boundary-between-ghana-and-togo-in-the-gulf-of-guinea-ghana/togo/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/dispute-concerning-the-delimitation-of-their-maritime-boundary-between-ghana-and-togo-in-the-gulf-of-guinea-ghana/togo/",
+  "checkedAt": "2026-11-26T09:52:11.805Z"
+ },
+ "https://www.itlos.org/en/main/cases/list-of-cases/case-concerning-an-inquiry-by-the-international-seabed-authority-tonga-offshore-mining-ltd-v-international-seabed-authority/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/list-of-cases/case-concerning-an-inquiry-by-the-international-seabed-authority-tonga-offshore-mining-ltd-v-international-seabed-authority/",
+  "checkedAt": "2026-11-26T09:52:11.808Z"
+ },
+ "https://pca-cpa.org/en/cases/18/": {
+  "status": 403,
+  "finalUrl": "https://pca-cpa.org/en/cases/18/",
+  "checkedAt": "2026-11-26T09:54:42.292Z"
+ },
+ "https://pca-cpa.org/en/cases/": {
+  "status": 403,
+  "finalUrl": "https://pca-cpa.org/en/cases/",
+  "checkedAt": "2026-11-26T09:54:44.932Z"
+ },
+ "https://pca-cpa.org/en/cases/75/": {
+  "status": 403,
+  "finalUrl": "https://pca-cpa.org/en/cases/75/",
+  "checkedAt": "2026-11-26T09:54:47.634Z"
+ },
+ "https://www.icc-cpi.int/situations-under-investigations": {
+  "status": 200,
+  "finalUrl": "https://www.icc-cpi.int/situations-under-investigations",
+  "checkedAt": "2026-11-26T09:52:12.224Z"
+ },
+ "https://www.itlos.org/en/main/cases/case-concerning-hydrocarbon-exploitation-in-the-south-west-atlantic-ocean-argentina-v-united-kingdom-provisional-measures/": {
+  "status": 200,
+  "finalUrl": "https://www.itlos.org/en/main/cases/case-concerning-hydrocarbon-exploitation-in-the-south-west-atlantic-ocean-argentina-v-united-kingdom-provisional-measures/",
+  "checkedAt": "2026-11-26T09:52:12.232Z"
+ },
+ "https://irmct.org/": {
+  "status": 0,
+  "finalUrl": "https://irmct.org/",
+  "checkedAt": "2026-11-26T09:54:50.624Z"
+ },
+ "https://www.corteidh.or.cr/": {
+  "status": 403,
+  "finalUrl": "https://www.corteidh.or.cr/",
+  "checkedAt": "2026-11-26T09:54:53.257Z"
+ },
+ "https://cld.irmct.org/": {
+  "status": 200,
+  "finalUrl": "https://cld.irmct.org/",
+  "checkedAt": "2026-11-26T09:52:12.762Z"
+ },
+ "https://www.icj-cij.org/": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/",
+  "checkedAt": "2026-11-26T09:52:13.130Z"
+ },
+ "https://www.wto.org/english/tratop_e/dispu_e/dispu_status_e.htm": {
+  "status": 200,
+  "finalUrl": "https://www.wto.org/english/tratop_e/dispu_e/dispu_status_e.htm",
+  "checkedAt": "2026-11-26T09:52:13.141Z"
+ },
+ "https://www.achpr.org/": {
+  "status": 525,
+  "finalUrl": "https://www.achpr.org/",
+  "checkedAt": "2026-11-26T09:54:56.105Z"
+ },
+ "https://www.italaw.com/": {
+  "status": 403,
+  "finalUrl": "https://www.italaw.com/",
+  "checkedAt": "2026-11-26T09:54:58.740Z"
+ },
+ "https://icsid.worldbank.org/cases": {
+  "status": 200,
+  "finalUrl": "https://icsid.worldbank.org/cases",
+  "checkedAt": "2026-11-26T09:52:13.571Z"
+ },
+ "https://www.eccc.gov.kh/": {
+  "status": 200,
+  "finalUrl": "https://www.eccc.gov.kh/",
+  "checkedAt": "2026-11-26T09:52:14.691Z"
+ },
+ "https://curia.europa.eu/": {
+  "status": 200,
+  "finalUrl": "https://curia.europa.eu/site/",
+  "checkedAt": "2026-11-26T09:52:15.119Z"
+ },
+ "https://www.rscsl.org/": {
+  "status": 200,
+  "finalUrl": "https://rscsl.org/",
+  "checkedAt": "2026-11-26T09:52:15.439Z"
+ },
+ "https://www.icj-cij.org/case/1": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/1",
+  "checkedAt": "2026-11-26T09:52:15.551Z"
+ },
+ "https://www.scp-ks.org/": {
+  "status": 200,
+  "finalUrl": "https://www.scp-ks.org/en",
+  "checkedAt": "2026-11-26T09:52:16.067Z"
+ },
+ "https://www.icj-cij.org/case/3": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/3",
+  "checkedAt": "2026-11-26T09:52:16.112Z"
+ },
+ "https://hudoc.echr.coe.int/": {
+  "status": 200,
+  "finalUrl": "https://hudoc.echr.coe.int/",
+  "checkedAt": "2026-11-26T09:52:16.261Z"
+ },
+ "https://www.icj-cij.org/case/5": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/5",
+  "checkedAt": "2026-11-26T09:52:16.439Z"
+ },
+ "https://www.icj-cij.org/case/4": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/4",
+  "checkedAt": "2026-11-26T09:52:16.445Z"
+ },
+ "https://www.icj-cij.org/case/6": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/6",
+  "checkedAt": "2026-11-26T09:52:16.461Z"
+ },
+ "https://www.icj-cij.org/case/7": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/7",
+  "checkedAt": "2026-11-26T09:52:16.478Z"
+ },
+ "https://www.icj-cij.org/case/8": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/8",
+  "checkedAt": "2026-11-26T09:52:16.838Z"
+ },
+ "https://www.icj-cij.org/case/10": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/10",
+  "checkedAt": "2026-11-26T09:52:16.848Z"
+ },
+ "https://www.icj-cij.org/case/11": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/11",
+  "checkedAt": "2026-11-26T09:52:16.941Z"
+ },
+ "https://www.icj-cij.org/case/12": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/12",
+  "checkedAt": "2026-11-26T09:52:17.292Z"
+ },
+ "https://www.icj-cij.org/case/13": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/13",
+  "checkedAt": "2026-11-26T09:52:17.303Z"
+ },
+ "https://www.icj-cij.org/case/9": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/9",
+  "checkedAt": "2026-11-26T09:52:17.305Z"
+ },
+ "https://www.icj-cij.org/case/14": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/14",
+  "checkedAt": "2026-11-26T09:52:17.349Z"
+ },
+ "https://www.icj-cij.org/case/17": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/17",
+  "checkedAt": "2026-11-26T09:52:17.670Z"
+ },
+ "https://www.icj-cij.org/case/16": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/16",
+  "checkedAt": "2026-11-26T09:52:17.713Z"
+ },
+ "https://www.icj-cij.org/case/15": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/15",
+  "checkedAt": "2026-11-26T09:52:17.731Z"
+ },
+ "https://www.icj-cij.org/case/18": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/18",
+  "checkedAt": "2026-11-26T09:52:17.758Z"
+ },
+ "https://www.icj-cij.org/case/19": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/19",
+  "checkedAt": "2026-11-26T09:52:18.055Z"
+ },
+ "https://www.icj-cij.org/case/21": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/21",
+  "checkedAt": "2026-11-26T09:52:18.095Z"
+ },
+ "https://www.icj-cij.org/case/20": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/20",
+  "checkedAt": "2026-11-26T09:52:18.097Z"
+ },
+ "https://www.icj-cij.org/case/22": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/22",
+  "checkedAt": "2026-11-26T09:52:18.189Z"
+ },
+ "https://www.icj-cij.org/case/23": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/23",
+  "checkedAt": "2026-11-26T09:52:18.478Z"
+ },
+ "https://www.icj-cij.org/case/24": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/24",
+  "checkedAt": "2026-11-26T09:52:18.491Z"
+ },
+ "https://www.icj-cij.org/case/25": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/25",
+  "checkedAt": "2026-11-26T09:52:18.506Z"
+ },
+ "https://www.icj-cij.org/case/26": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/26",
+  "checkedAt": "2026-11-26T09:52:18.573Z"
+ },
+ "https://www.icj-cij.org/case/28": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/28",
+  "checkedAt": "2026-11-26T09:52:18.905Z"
+ },
+ "https://www.icj-cij.org/case/27": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/27",
+  "checkedAt": "2026-11-26T09:52:18.912Z"
+ },
+ "https://www.icj-cij.org/case/29": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/29",
+  "checkedAt": "2026-11-26T09:52:18.928Z"
+ },
+ "https://www.icj-cij.org/case/30": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/30",
+  "checkedAt": "2026-11-26T09:52:18.981Z"
+ },
+ "https://www.icj-cij.org/case/32": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/32",
+  "checkedAt": "2026-11-26T09:52:19.315Z"
+ },
+ "https://www.icj-cij.org/case/34": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/34",
+  "checkedAt": "2026-11-26T09:52:19.330Z"
+ },
+ "https://www.icj-cij.org/case/31": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/31",
+  "checkedAt": "2026-11-26T09:52:19.336Z"
+ },
+ "https://www.icj-cij.org/case/33": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/33",
+  "checkedAt": "2026-11-26T09:52:19.347Z"
+ },
+ "https://www.african-court.org/": {
+  "status": 200,
+  "finalUrl": "https://www.african-court.org/afchpr/",
+  "checkedAt": "2026-11-26T09:52:19.512Z"
+ },
+ "https://www.icj-cij.org/case/35": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/35",
+  "checkedAt": "2026-11-26T09:52:19.710Z"
+ },
+ "https://www.icj-cij.org/case/36": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/36",
+  "checkedAt": "2026-11-26T09:52:19.730Z"
+ },
+ "https://www.icj-cij.org/case/37": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/37",
+  "checkedAt": "2026-11-26T09:52:19.790Z"
+ },
+ "https://www.icj-cij.org/case/39": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/39",
+  "checkedAt": "2026-11-26T09:52:19.930Z"
+ },
+ "https://www.icj-cij.org/case/40": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/40",
+  "checkedAt": "2026-11-26T09:52:20.135Z"
+ },
+ "https://www.icj-cij.org/case/42": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/42",
+  "checkedAt": "2026-11-26T09:52:20.160Z"
+ },
+ "https://www.icj-cij.org/case/38": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/38",
+  "checkedAt": "2026-11-26T09:52:20.219Z"
+ },
+ "https://www.icj-cij.org/case/43": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/43",
+  "checkedAt": "2026-11-26T09:52:20.307Z"
+ },
+ "https://www.icj-cij.org/case/45": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/45",
+  "checkedAt": "2026-11-26T09:52:20.483Z"
+ },
+ "https://www.icj-cij.org/case/41": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/41",
+  "checkedAt": "2026-11-26T09:52:20.523Z"
+ },
+ "https://www.stl-tsl.org/": {
+  "status": 0,
+  "finalUrl": "https://www.stl-tsl.org/",
+  "checkedAt": "2026-11-26T09:55:01.243Z"
+ },
+ "https://www.icj-cij.org/case/44": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/44",
+  "checkedAt": "2026-11-26T09:52:20.551Z"
+ },
+ "https://www.icj-cij.org/case/48": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/48",
+  "checkedAt": "2026-11-26T09:55:04.180Z"
+ },
+ "https://www.icj-cij.org/case/46": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/46",
+  "checkedAt": "2026-11-26T09:52:20.633Z"
+ },
+ "https://www.icj-cij.org/case/49": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/49",
+  "checkedAt": "2026-11-26T09:55:07.024Z"
+ },
+ "https://www.icj-cij.org/case/50": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/50",
+  "checkedAt": "2026-11-26T09:55:09.945Z"
+ },
+ "https://www.icj-cij.org/case/51": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/51",
+  "checkedAt": "2026-11-26T09:55:12.817Z"
+ },
+ "https://www.icj-cij.org/case/52": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/52",
+  "checkedAt": "2026-11-26T09:55:16.149Z"
+ },
+ "https://www.icj-cij.org/case/53": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/53",
+  "checkedAt": "2026-11-26T09:55:18.978Z"
+ },
+ "https://www.icj-cij.org/case/54": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/54",
+  "checkedAt": "2026-11-26T09:55:21.884Z"
+ },
+ "https://www.icj-cij.org/case/55": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/55",
+  "checkedAt": "2026-11-26T09:55:24.719Z"
+ },
+ "https://www.icj-cij.org/case/56": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/56",
+  "checkedAt": "2026-11-26T09:55:28.017Z"
+ },
+ "https://www.icj-cij.org/case/57": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/57",
+  "checkedAt": "2026-11-26T09:55:30.928Z"
+ },
+ "https://www.icj-cij.org/case/58": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/58",
+  "checkedAt": "2026-11-26T09:55:33.812Z"
+ },
+ "https://www.icj-cij.org/case/60": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/60",
+  "checkedAt": "2026-11-26T09:55:39.645Z"
+ },
+ "https://www.icj-cij.org/case/59": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/59",
+  "checkedAt": "2026-11-26T09:55:36.754Z"
+ },
+ "https://www.icj-cij.org/case/61": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/61",
+  "checkedAt": "2026-11-26T09:55:42.579Z"
+ },
+ "https://www.icj-cij.org/case/47": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/47",
+  "checkedAt": "2026-11-26T09:52:21.036Z"
+ },
+ "https://www.icj-cij.org/case/62": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/62",
+  "checkedAt": "2026-11-26T09:52:21.163Z"
+ },
+ "https://www.icj-cij.org/case/63": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/63",
+  "checkedAt": "2026-11-26T09:52:21.206Z"
+ },
+ "https://www.icj-cij.org/case/64": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/64",
+  "checkedAt": "2026-11-26T09:52:21.213Z"
+ },
+ "https://www.icj-cij.org/case/66": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/66",
+  "checkedAt": "2026-11-26T09:52:21.256Z"
+ },
+ "https://www.icj-cij.org/case/65": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/65",
+  "checkedAt": "2026-11-26T09:52:21.309Z"
+ },
+ "https://www.icj-cij.org/case/70": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/70",
+  "checkedAt": "2026-11-26T09:55:48.360Z"
+ },
+ "https://www.icj-cij.org/case/69": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/69",
+  "checkedAt": "2026-11-26T09:55:45.461Z"
+ },
+ "https://www.icj-cij.org/case/67": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/67",
+  "checkedAt": "2026-11-26T09:52:21.336Z"
+ },
+ "https://www.icj-cij.org/case/71": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/71",
+  "checkedAt": "2026-11-26T09:55:51.230Z"
+ },
+ "https://www.icj-cij.org/case/72": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/72",
+  "checkedAt": "2026-11-26T09:55:54.061Z"
+ },
+ "https://www.icj-cij.org/case/74": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/74",
+  "checkedAt": "2026-11-26T09:56:00.163Z"
+ },
+ "https://www.icj-cij.org/case/75": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/75",
+  "checkedAt": "2026-11-26T09:56:03.077Z"
+ },
+ "https://www.icj-cij.org/case/73": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/73",
+  "checkedAt": "2026-11-26T09:55:57.239Z"
+ },
+ "https://www.icj-cij.org/case/76": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/76",
+  "checkedAt": "2026-11-26T09:56:05.922Z"
+ },
+ "https://www.icj-cij.org/case/77": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/77",
+  "checkedAt": "2026-11-26T09:56:08.842Z"
+ },
+ "https://www.icj-cij.org/case/80": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/80",
+  "checkedAt": "2026-11-26T09:56:17.575Z"
+ },
+ "https://www.icj-cij.org/case/81": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/81",
+  "checkedAt": "2026-11-26T09:56:20.419Z"
+ },
+ "https://www.icj-cij.org/case/78": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/78",
+  "checkedAt": "2026-11-26T09:56:11.713Z"
+ },
+ "https://www.icj-cij.org/case/79": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/79",
+  "checkedAt": "2026-11-26T09:56:14.680Z"
+ },
+ "https://www.icj-cij.org/case/68": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/68",
+  "checkedAt": "2026-11-26T09:52:21.633Z"
+ },
+ "https://www.icj-cij.org/case/82": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/82",
+  "checkedAt": "2026-11-26T09:56:23.322Z"
+ },
+ "https://www.icj-cij.org/case/85": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/85",
+  "checkedAt": "2026-11-26T09:56:31.946Z"
+ },
+ "https://www.icj-cij.org/case/83": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/83",
+  "checkedAt": "2026-11-26T09:56:26.249Z"
+ },
+ "https://www.icj-cij.org/case/87": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/87",
+  "checkedAt": "2026-11-26T09:56:37.727Z"
+ },
+ "https://www.icj-cij.org/case/86": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/86",
+  "checkedAt": "2026-11-26T09:56:34.886Z"
+ },
+ "https://www.icj-cij.org/case/84": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/84",
+  "checkedAt": "2026-11-26T09:56:29.057Z"
+ },
+ "https://www.icj-cij.org/case/88": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/88",
+  "checkedAt": "2026-11-26T09:56:40.677Z"
+ },
+ "https://www.icj-cij.org/case/91": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/91",
+  "checkedAt": "2026-11-26T09:56:51.390Z"
+ },
+ "https://www.icj-cij.org/case/89": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/89",
+  "checkedAt": "2026-11-26T09:56:45.733Z"
+ },
+ "https://www.icj-cij.org/case/90": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/90",
+  "checkedAt": "2026-11-26T09:56:48.559Z"
+ },
+ "https://www.icj-cij.org/case/93": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/93",
+  "checkedAt": "2026-11-26T09:56:57.137Z"
+ },
+ "https://www.icj-cij.org/case/92": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/92",
+  "checkedAt": "2026-11-26T09:56:54.209Z"
+ },
+ "https://www.icj-cij.org/case/94": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/94",
+  "checkedAt": "2026-11-26T09:52:22.217Z"
+ },
+ "https://www.icj-cij.org/case/96": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/96",
+  "checkedAt": "2026-11-26T09:52:22.222Z"
+ },
+ "https://www.icj-cij.org/case/99": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/99",
+  "checkedAt": "2026-11-26T09:52:22.229Z"
+ },
+ "https://www.icj-cij.org/case/97": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/97",
+  "checkedAt": "2026-11-26T09:52:22.268Z"
+ },
+ "https://www.icj-cij.org/case/98": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/98",
+  "checkedAt": "2026-11-26T09:52:22.270Z"
+ },
+ "https://www.icj-cij.org/case/95": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/95",
+  "checkedAt": "2026-11-26T09:52:22.313Z"
+ },
+ "https://www.icj-cij.org/case/101": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/101",
+  "checkedAt": "2026-11-26T09:52:22.505Z"
+ },
+ "https://www.icj-cij.org/case/100": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/100",
+  "checkedAt": "2026-11-26T09:52:22.513Z"
+ },
+ "https://www.icj-cij.org/case/103": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/103",
+  "checkedAt": "2026-11-26T09:52:22.570Z"
+ },
+ "https://www.icj-cij.org/case/102": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/102",
+  "checkedAt": "2026-11-26T09:52:22.586Z"
+ },
+ "https://www.icj-cij.org/case/104": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/104",
+  "checkedAt": "2026-11-26T09:52:22.612Z"
+ },
+ "https://www.icj-cij.org/case/105": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/105",
+  "checkedAt": "2026-11-26T09:52:22.614Z"
+ },
+ "https://www.icj-cij.org/case/107": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/107",
+  "checkedAt": "2026-11-26T09:52:22.872Z"
+ },
+ "https://www.icj-cij.org/case/109": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/109",
+  "checkedAt": "2026-11-26T09:52:22.897Z"
+ },
+ "https://www.icj-cij.org/case/110": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/110",
+  "checkedAt": "2026-11-26T09:52:22.903Z"
+ },
+ "https://www.icj-cij.org/case/108": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/108",
+  "checkedAt": "2026-11-26T09:52:22.914Z"
+ },
+ "https://www.icj-cij.org/case/106": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/106",
+  "checkedAt": "2026-11-26T09:52:23.034Z"
+ },
+ "https://www.icj-cij.org/case/111": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/111",
+  "checkedAt": "2026-11-26T09:52:23.038Z"
+ },
+ "https://www.icj-cij.org/case/115": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/115",
+  "checkedAt": "2026-11-26T09:52:23.312Z"
+ },
+ "https://www.icj-cij.org/case/112": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/112",
+  "checkedAt": "2026-11-26T09:52:23.320Z"
+ },
+ "https://www.icj-cij.org/case/114": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/114",
+  "checkedAt": "2026-11-26T09:52:23.344Z"
+ },
+ "https://www.icj-cij.org/case/117": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/117",
+  "checkedAt": "2026-11-26T09:52:23.359Z"
+ },
+ "https://www.icj-cij.org/case/116": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/116",
+  "checkedAt": "2026-11-26T09:52:23.365Z"
+ },
+ "https://www.icj-cij.org/case/113": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/113",
+  "checkedAt": "2026-11-26T09:52:23.430Z"
+ },
+ "https://www.icj-cij.org/case/121": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/121",
+  "checkedAt": "2026-11-26T09:52:23.644Z"
+ },
+ "https://www.icj-cij.org/case/119": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/119",
+  "checkedAt": "2026-11-26T09:52:23.673Z"
+ },
+ "https://www.icj-cij.org/case/118": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/118",
+  "checkedAt": "2026-11-26T09:52:23.683Z"
+ },
+ "https://www.icj-cij.org/case/120": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/120",
+  "checkedAt": "2026-11-26T09:52:23.686Z"
+ },
+ "https://www.icj-cij.org/case/122": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/122",
+  "checkedAt": "2026-11-26T09:52:23.692Z"
+ },
+ "https://www.icj-cij.org/case/123": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/123",
+  "checkedAt": "2026-11-26T09:52:23.792Z"
+ },
+ "https://www.icj-cij.org/case/126": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/126",
+  "checkedAt": "2026-11-26T09:52:23.992Z"
+ },
+ "https://www.icj-cij.org/case/127": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/127",
+  "checkedAt": "2026-11-26T09:52:23.999Z"
+ },
+ "https://www.icj-cij.org/case/128": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/128",
+  "checkedAt": "2026-11-26T09:52:24.001Z"
+ },
+ "https://www.icj-cij.org/case/124": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/124",
+  "checkedAt": "2026-11-26T09:52:24.023Z"
+ },
+ "https://www.icj-cij.org/case/125": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/125",
+  "checkedAt": "2026-11-26T09:52:24.032Z"
+ },
+ "https://www.icj-cij.org/case/129": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/129",
+  "checkedAt": "2026-11-26T09:52:24.196Z"
+ },
+ "https://www.icj-cij.org/case/131": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/131",
+  "checkedAt": "2026-11-26T09:52:24.324Z"
+ },
+ "https://www.icj-cij.org/case/130": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/130",
+  "checkedAt": "2026-11-26T09:52:24.379Z"
+ },
+ "https://www.icj-cij.org/case/134": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/134",
+  "checkedAt": "2026-11-26T09:52:24.383Z"
+ },
+ "https://www.icj-cij.org/case/132": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/132",
+  "checkedAt": "2026-11-26T09:52:24.431Z"
+ },
+ "https://www.icj-cij.org/case/133": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/133",
+  "checkedAt": "2026-11-26T09:52:24.474Z"
+ },
+ "https://www.icj-cij.org/case/136": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/136",
+  "checkedAt": "2026-11-26T09:52:24.659Z"
+ },
+ "https://www.icj-cij.org/case/135": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/135",
+  "checkedAt": "2026-11-26T09:52:24.662Z"
+ },
+ "https://www.icj-cij.org/case/137": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/137",
+  "checkedAt": "2026-11-26T09:52:24.737Z"
+ },
+ "https://www.icj-cij.org/case/138": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/138",
+  "checkedAt": "2026-11-26T09:52:24.752Z"
+ },
+ "https://www.icj-cij.org/case/140": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/140",
+  "checkedAt": "2026-11-26T09:52:24.784Z"
+ },
+ "https://www.icj-cij.org/case/139": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/139",
+  "checkedAt": "2026-11-26T09:52:24.804Z"
+ },
+ "https://www.icj-cij.org/case/142": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/142",
+  "checkedAt": "2026-11-26T09:52:25.015Z"
+ },
+ "https://www.icj-cij.org/case/145": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/145",
+  "checkedAt": "2026-11-26T09:52:25.084Z"
+ },
+ "https://www.icj-cij.org/case/141": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/141",
+  "checkedAt": "2026-11-26T09:52:25.110Z"
+ },
+ "https://www.icj-cij.org/case/144": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/144",
+  "checkedAt": "2026-11-26T09:52:25.114Z"
+ },
+ "https://www.icj-cij.org/case/143": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/143",
+  "checkedAt": "2026-11-26T09:52:25.116Z"
+ },
+ "https://www.icj-cij.org/case/146": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/146",
+  "checkedAt": "2026-11-26T09:52:25.135Z"
+ },
+ "https://www.icj-cij.org/case/147": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/147",
+  "checkedAt": "2026-11-26T09:52:25.390Z"
+ },
+ "https://www.icj-cij.org/case/149": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/149",
+  "checkedAt": "2026-11-26T09:52:25.450Z"
+ },
+ "https://www.icj-cij.org/case/150": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/150",
+  "checkedAt": "2026-11-26T09:52:25.454Z"
+ },
+ "https://www.icj-cij.org/case/148": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/148",
+  "checkedAt": "2026-11-26T09:52:25.456Z"
+ },
+ "https://www.icj-cij.org/case/152": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/152",
+  "checkedAt": "2026-11-26T09:52:25.458Z"
+ },
+ "https://www.icj-cij.org/case/151": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/151",
+  "checkedAt": "2026-11-26T09:52:25.463Z"
+ },
+ "https://www.icj-cij.org/case/158": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/158",
+  "checkedAt": "2026-11-26T09:52:25.764Z"
+ },
+ "https://www.icj-cij.org/case/157": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/157",
+  "checkedAt": "2026-11-26T09:52:25.767Z"
+ },
+ "https://www.icj-cij.org/case/153": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/153",
+  "checkedAt": "2026-11-26T09:52:25.769Z"
+ },
+ "https://www.icj-cij.org/case/156": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/156",
+  "checkedAt": "2026-11-26T09:52:25.770Z"
+ },
+ "https://www.icj-cij.org/case/154": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/154",
+  "checkedAt": "2026-11-26T09:52:25.801Z"
+ },
+ "https://www.icj-cij.org/case/155": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/155",
+  "checkedAt": "2026-11-26T09:52:25.812Z"
+ },
+ "https://www.icj-cij.org/case/160": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/160",
+  "checkedAt": "2026-11-26T09:52:26.098Z"
+ },
+ "https://www.icj-cij.org/case/162": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/162",
+  "checkedAt": "2026-11-26T09:52:26.105Z"
+ },
+ "https://www.icj-cij.org/case/161": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/161",
+  "checkedAt": "2026-11-26T09:52:26.120Z"
+ },
+ "https://www.icj-cij.org/case/164": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/164",
+  "checkedAt": "2026-11-26T09:52:26.145Z"
+ },
+ "https://www.icj-cij.org/case/163": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/163",
+  "checkedAt": "2026-11-26T09:52:26.150Z"
+ },
+ "https://www.icj-cij.org/case/159": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/159",
+  "checkedAt": "2026-11-26T09:52:26.407Z"
+ },
+ "https://www.icj-cij.org/case/167": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/167",
+  "checkedAt": "2026-11-26T09:52:26.468Z"
+ },
+ "https://www.icj-cij.org/case/168": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/168",
+  "checkedAt": "2026-11-26T09:52:26.471Z"
+ },
+ "https://www.icj-cij.org/case/169": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/169",
+  "checkedAt": "2026-11-26T09:52:26.474Z"
+ },
+ "https://www.icj-cij.org/case/165": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/165",
+  "checkedAt": "2026-11-26T09:52:26.482Z"
+ },
+ "https://www.icj-cij.org/case/170": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/170",
+  "checkedAt": "2026-11-26T09:52:26.764Z"
+ },
+ "https://www.icj-cij.org/case/166": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/166",
+  "checkedAt": "2026-11-26T09:52:26.769Z"
+ },
+ "https://www.icj-cij.org/case/173": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/173",
+  "checkedAt": "2026-11-26T09:52:26.774Z"
+ },
+ "https://www.icj-cij.org/case/174": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/174",
+  "checkedAt": "2026-11-26T09:52:26.784Z"
+ },
+ "https://www.icj-cij.org/case/172": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/172",
+  "checkedAt": "2026-11-26T09:52:26.790Z"
+ },
+ "https://www.icj-cij.org/case/171": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/171",
+  "checkedAt": "2026-11-26T09:52:26.800Z"
+ },
+ "https://www.icj-cij.org/case/177": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/177",
+  "checkedAt": "2026-11-26T09:52:27.071Z"
+ },
+ "https://www.icj-cij.org/case/179": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/179",
+  "checkedAt": "2026-11-26T09:52:27.077Z"
+ },
+ "https://www.icj-cij.org/case/178": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/178",
+  "checkedAt": "2026-11-26T09:52:27.102Z"
+ },
+ "https://www.icj-cij.org/case/176": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/176",
+  "checkedAt": "2026-11-26T09:52:27.161Z"
+ },
+ "https://www.icj-cij.org/case/180": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/180",
+  "checkedAt": "2026-11-26T09:52:27.222Z"
+ },
+ "https://www.icj-cij.org/case/181": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/181",
+  "checkedAt": "2026-11-26T09:52:27.373Z"
+ },
+ "https://www.icj-cij.org/case/175": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/175",
+  "checkedAt": "2026-11-26T09:52:27.405Z"
+ },
+ "https://www.icj-cij.org/case/183": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/183",
+  "checkedAt": "2026-11-26T09:52:27.428Z"
+ },
+ "https://www.icj-cij.org/case/182": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/182",
+  "checkedAt": "2026-11-26T09:52:27.451Z"
+ },
+ "https://www.icj-cij.org/case/184": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/184",
+  "checkedAt": "2026-11-26T09:52:27.480Z"
+ },
+ "https://www.icj-cij.org/case/185": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/185",
+  "checkedAt": "2026-11-26T09:52:27.535Z"
+ },
+ "https://www.icj-cij.org/case/186": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/186",
+  "checkedAt": "2026-11-26T09:52:27.680Z"
+ },
+ "https://www.icj-cij.org/case/188": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/188",
+  "checkedAt": "2026-11-26T09:52:27.719Z"
+ },
+ "https://www.icj-cij.org/case/189": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/189",
+  "checkedAt": "2026-11-26T09:52:27.770Z"
+ },
+ "https://www.icj-cij.org/case/187": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/187",
+  "checkedAt": "2026-11-26T09:52:27.773Z"
+ },
+ "https://www.icj-cij.org/case/191": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/191",
+  "checkedAt": "2026-11-26T09:52:27.855Z"
+ },
+ "https://www.icj-cij.org/case/190": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/190",
+  "checkedAt": "2026-11-26T09:52:27.878Z"
+ },
+ "https://www.icj-cij.org/case/192": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/192",
+  "checkedAt": "2026-11-26T09:52:27.998Z"
+ },
+ "https://www.icj-cij.org/case/193": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/193",
+  "checkedAt": "2026-11-26T09:52:28.141Z"
+ },
+ "https://www.icj-cij.org/case/195": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/195",
+  "checkedAt": "2026-11-26T09:52:28.149Z"
+ },
+ "https://www.icj-cij.org/case/196": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/196",
+  "checkedAt": "2026-11-26T09:52:28.259Z"
+ },
+ "https://www.icj-cij.org/case/197": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/197",
+  "checkedAt": "2026-11-26T09:52:28.266Z"
+ },
+ "https://www.icj-cij.org/case/198": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/198",
+  "checkedAt": "2026-11-26T09:52:28.371Z"
+ },
+ "https://www.icj-cij.org/case/199": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/199",
+  "checkedAt": "2026-11-26T09:52:28.464Z"
+ },
+ "https://www.icj-cij.org/case/200": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/200",
+  "checkedAt": "2026-11-26T09:52:28.504Z"
+ },
+ "https://www.icj-cij.org/case/194": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/194",
+  "checkedAt": "2026-11-26T09:52:28.530Z"
+ },
+ "https://www.icj-cij.org/case/201": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/201",
+  "checkedAt": "2026-11-26T09:52:28.584Z"
+ },
+ "https://www.icj-cij.org/case/202": {
+  "status": 200,
+  "finalUrl": "https://www.icj-cij.org/case/202",
+  "checkedAt": "2026-11-26T09:52:28.622Z"
+ }
+}

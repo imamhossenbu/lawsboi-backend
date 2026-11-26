@@ -71,6 +71,7 @@ route, its permission, body and response shape.
 | Legal news | `/news`, `/admin/news` | public, team (news.*) | `GET /news?category=&page=` (published, pinned first), `GET /news/:slug` (with `more`), `POST /news/:slug/read`. The team: list with `stats.lastPublishedAt`, create, `PATCH`, `POST /:id/publish { published }` (the first publish puts it in the bell of readers taking legal updates in the app), `DELETE` |
 | A reader's notifications | `GET /me/notifications`, `POST /me/notifications/read-all`, `POST /me/notifications/:id/read` | reader | Ticket replies, payment outcomes and news (`reader_notifications`), beside the announcements |
 | Global search (the reader site's top bar) | `GET /search?q=&limit=` | public | `{ q, laws, provisions, cases, articles }`, each `{ id, href, title: {en,bn}, meta: {en,bn} }[]` (best `limit`, default 5) |
+| International law | `GET /international`, `/admin/international/:kind` | public, team (laws.*) | `GET /international` → `{ instruments, cases, checkedAt }` (every published entry; the site filters in the browser). The team: `GET /admin/international/instruments\|cases?q=&group=&status=verified\|pattern\|portal\|broken&visibility=&page=` (with `stats`), `POST` (laws.add), `PATCH /:id`, `DELETE /:id` (laws.edit). Data: `data/international/*.csv` → `scripts/import-international.ts`; `scripts/check-intl-links.ts [--retry]` opens every link first |
 | Liveness | `GET /health` | public | `{ ok, time }` |
 | Scheduled work | `GET`/`POST /cron/tick` | `Authorization: Bearer <CRON_SECRET>` | see Hosting below |
 
