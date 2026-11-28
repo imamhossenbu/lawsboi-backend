@@ -897,14 +897,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "amount": number,"auto_renew": boolean,"canceled_at": string | null,"created_at": string,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"number": number,"plan_id": string,"public_id": string,"reminded_1d_at": string | null,"reminded_at": string | null,"renews_at": string | null,"started_at": string,"status": Database["public"]['Enums']["subscription_status"],"updated_at": string,"user_id": string
+                    "amount": number,"auto_renew": boolean,"canceled_at": string | null,"created_at": string,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"number": number,"plan_id": string,"public_id": string,"reminded_1d_at": string | null,"reminded_at": string | null,"renews_at": string | null,"seats": number | null,"started_at": string,"status": Database["public"]['Enums']["subscription_status"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"auto_renew"?: boolean,"canceled_at"?: string | null,"created_at"?: string,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"number"?: never,"plan_id": string,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"renews_at"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id": string
+                    "amount": number,"auto_renew"?: boolean,"canceled_at"?: string | null,"created_at"?: string,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"number"?: never,"plan_id": string,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"renews_at"?: string | null,"seats"?: number | null,"started_at"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "amount"?: number,"auto_renew"?: boolean,"canceled_at"?: string | null,"created_at"?: string,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"number"?: never,"plan_id"?: string,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"renews_at"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id"?: string
+                    "amount"?: number,"auto_renew"?: boolean,"canceled_at"?: string | null,"created_at"?: string,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"number"?: never,"plan_id"?: string,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"renews_at"?: string | null,"seats"?: number | null,"started_at"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -918,6 +918,58 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"team_group_members": {
+                  Row: {
+                    "group_id": string,"id": string,"invited_at": string,"invited_email": string,"joined_at": string | null,"status": string,"token": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_id": string,"id"?: string,"invited_at"?: string,"invited_email": string,"joined_at"?: string | null,"status"?: string,"token": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "group_id"?: string,"id"?: string,"invited_at"?: string,"invited_email"?: string,"joined_at"?: string | null,"status"?: string,"token"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "team_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_group_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"team_groups": {
+                  Row: {
+                    "created_at": string,"id": string,"owner_id": string,"seats": number,"subscription_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"owner_id": string,"seats": number,"subscription_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"owner_id"?: string,"seats"?: number,"subscription_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_groups_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_groups_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "subscriptions"
       referencedColumns: ["id"]
     }
                   ]

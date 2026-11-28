@@ -1,3 +1,4 @@
+import { activeTeamPlanOf } from "../modules/billing/team.js";
 import { db } from "./supabase.js";
 
 // The one answer to "what may this account do": every gate (questions, PDFs, cases) asks here instead of reading plans itself.
@@ -37,6 +38,12 @@ export async function entitlementsOf(userId: string): Promise<Entitlements> {
     if (pro) return shape(pro, true);
   }
   let plan = profile.data?.plans as PlanShape | null | undefined;
+  // Precedence: staff, then the account's own paid plan, then a team it belongs to, then its free plan
+  if (plan && plan.price_monthly <= 0) {
+    const teamPlanId = await activeTeamPlanOf(userId);
+    const team = teamPlanId ? (await db.from("plans").select(PLAN).eq("id", teamPlanId).maybeSingle()).data : null;
+    if (team) return shape(team, true);
+  }
   if (!plan) plan = (await db.from("plans").select(PLAN).eq("id", "free").maybeSingle()).data;
   if (!plan) throw new Error("plans: the free plan is missing");
   return shape(plan);

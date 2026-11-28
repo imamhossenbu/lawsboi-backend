@@ -4,6 +4,7 @@ import { logger } from "../../lib/logger.js";
 import { sendMail } from "../../lib/mail/send.js";
 import { subscriptionExpiredMail, subscriptionReminderMail } from "../../lib/mail/templates/subscription.js";
 import { db } from "../../lib/supabase.js";
+import { ensureTeamGroup } from "./team.js";
 import { reviewVerificationOf } from "./verification.js";
 import type { Tables } from "../../types/database.js";
 import {
@@ -115,6 +116,7 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
         .single(),
     );
   }
+  if ((await findPlan(payment.plan_id)).kind === "team") await ensureTeamGroup(payment, subscription);
   await db.from("profiles").update({ plan_id: payment.plan_id, cycle: payment.cycle }).eq("id", payment.user_id);
   await reviewVerificationOf(payment.id, reviewerId, "approved");
   return unwrap(

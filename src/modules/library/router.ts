@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireReader } from "../../middleware/auth.js";
 import { parsed, validate } from "../../middleware/validate.js";
 import { badRequest, notFound, unwrap } from "../../lib/errors.js";
+import { entitlementsOf } from "../../lib/entitlements.js";
 import { db } from "../../lib/supabase.js";
 import type { Tables } from "../../types/database.js";
 
@@ -60,7 +61,7 @@ export async function savedAllowance(planId: string): Promise<number | null> {
 
 libraryRouter.get("/saved", async (req, res) => {
   const me = req.reader!;
-  const [items, allowance] = await Promise.all([db.from("saved_items").select("*").eq("user_id", me.id).order("created_at", { ascending: false }), savedAllowance(me.plan_id)]);
+  const [items, allowance] = await Promise.all([db.from("saved_items").select("*").eq("user_id", me.id).order("created_at", { ascending: false }), savedAllowance((await entitlementsOf(me.id)).planId)]);
   res.json({ items: unwrap(items).map(savedOf), allowance });
 });
 
@@ -76,7 +77,7 @@ libraryRouter.post("/saved/toggle", validate("body", saveSchema), async (req, re
     res.json({ saved: false });
     return;
   }
-  const [allowance, count] = await Promise.all([savedAllowance(me.plan_id), db.from("saved_items").select("id", { count: "exact", head: true }).eq("user_id", me.id)]);
+  const [allowance, count] = await Promise.all([savedAllowance((await entitlementsOf(me.id)).planId), db.from("saved_items").select("id", { count: "exact", head: true }).eq("user_id", me.id)]);
   if (allowance !== null && (count.count ?? 0) >= allowance) throw badRequest(`Your plan keeps up to ${allowance} saved items.`, { saved: "allowance" });
   const item = unwrap(await db.from("saved_items").insert({ user_id: me.id, href: b.href, kind: b.kind, title: b.title, subtitle: b.subtitle }).select("*").single());
   res.status(201).json({ saved: true, item: savedOf(item) });
