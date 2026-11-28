@@ -27,7 +27,10 @@ describe("public pricing", () => {
   it("lists active plans with the comparison matrix", async () => {
     const res = await request(server).get("/billing/plans");
     expect(res.status).toBe(200);
-    expect(res.body.plans.map((p: { id: string }) => p.id)).toEqual(expect.arrayContaining(["free", "researcher", "professional"]));
+    expect(res.body.plans.map((p: { id: string }) => p.id)).toEqual(expect.arrayContaining(["free", "students", "pro"]));
+    // The legacy plans are switched off for new sign-ups, so they aren't listed
+    expect(res.body.plans.map((p: { id: string }) => p.id)).not.toContain("researcher");
+    expect(res.body.plans.map((p: { id: string }) => p.id)).not.toContain("professional");
     expect(res.body.matrix.length).toBeGreaterThan(5);
     expect(res.body.plans[0]).not.toHaveProperty("subscribers");
   });
@@ -43,7 +46,7 @@ describe("checkout, verification and refund", () => {
   const trxId = trx();
 
   it("rejects a malformed transaction id", async () => {
-    const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "researcher", cycle: "monthly", method: "nagad", trxId });
+    const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "nagad", trxId });
     expect(res.status).toBe(400);
     expect(res.body.error.details.trxId).toBe("shape");
   });
@@ -51,18 +54,18 @@ describe("checkout, verification and refund", () => {
     expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "free", cycle: "monthly", method: "bkash", trxId })).status).toBe(400);
   });
   it("creates an awaiting payment", async () => {
-    const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "researcher", cycle: "monthly", method: "bkash", trxId: trxId.toLowerCase() });
+    const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId: trxId.toLowerCase() });
     expect(res.status).toBe(201);
     // The plan's price as it stands (the team sets it in the admin), not a number written here
     const { db } = await import("../src/lib/supabase.js");
-    const { data: plan } = await db.from("plans").select("price_monthly").eq("id", "researcher").single();
-    expect(res.body.payment).toMatchObject({ status: "awaiting", amount: Number(plan!.price_monthly), plan: "researcher", trxId });
+    const { data: plan } = await db.from("plans").select("price_monthly").eq("id", "students").single();
+    expect(res.body.payment).toMatchObject({ status: "awaiting", amount: Number(plan!.price_monthly), plan: "students", trxId });
     paymentId = res.body.payment.id;
     expect(paymentId).toMatch(/^PAY-\d{6}$/);
   });
   it("refuses the same id again, and a second pending payment", async () => {
-    expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "researcher", cycle: "monthly", method: "bkash", trxId })).status).toBe(409);
-    expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "professional", cycle: "yearly", method: "nagad", trxId: "ABCD1234" })).status).toBe(409);
+    expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId })).status).toBe(409);
+    expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "pro", cycle: "monthly", method: "nagad", trxId: "ABCD1234" })).status).toBe(409);
   });
   it("shows the reader their pending payment", async () => {
     const res = await request(server).get("/billing/subscription").set(auth(me.token));
@@ -82,8 +85,8 @@ describe("checkout, verification and refund", () => {
     expect(res.status).toBe(200);
     expect(res.body.payment.status).toBe("verified");
     const sub = await request(server).get("/billing/subscription").set(auth(me.token));
-    expect(sub.body.plan).toBe("researcher");
-    expect(sub.body.subscription).toMatchObject({ plan: "researcher", cycle: "monthly", status: "active", autoRenew: true });
+    expect(sub.body.plan).toBe("students");
+    expect(sub.body.subscription).toMatchObject({ plan: "students", cycle: "monthly", status: "active", autoRenew: true });
     expect(Date.parse(sub.body.subscription.renews)).toBeGreaterThan(Date.now() + 27 * 86_400_000);
   });
   it("can't be verified twice", async () => {
@@ -97,7 +100,7 @@ describe("checkout, verification and refund", () => {
     expect(on.body.subscription.autoRenew).toBe(true);
   });
   it("a renewal payment runs the subscription on", async () => {
-    const second = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "researcher", cycle: "monthly", method: "nagad", trxId: trx().slice(0, 8) });
+    const second = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "nagad", trxId: trx().slice(0, 8) });
     expect(second.status).toBe(201);
     const before = (await request(server).get("/billing/subscription").set(auth(me.token))).body.subscription;
     await request(server).post(`/admin/billing/payments/${second.body.payment.id}/verify`).set(auth(admin)).expect(200);
@@ -114,7 +117,7 @@ describe("checkout, verification and refund", () => {
     expect(sub.body.subscription).toBeNull();
   });
   it("rejecting needs a reason and a pending payment", async () => {
-    const third = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "professional", cycle: "monthly", method: "bkash", trxId: trx() });
+    const third = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "pro", cycle: "monthly", method: "bkash", trxId: trx() });
     expect(third.status).toBe(201);
     expect((await request(server).post(`/admin/billing/payments/${third.body.payment.id}/reject`).set(auth(admin)).send({})).status).toBe(400);
     const rejected = await request(server).post(`/admin/billing/payments/${third.body.payment.id}/reject`).set(auth(admin)).send({ reason: "notFound" });
@@ -208,10 +211,20 @@ describe("dashboard, audit, settings, health, users", () => {
   it("adds, details and exports users", async () => {
     const stats = await request(server).get("/admin/users/stats").set(auth(admin));
     expect(stats.body.total.current).toBeGreaterThanOrEqual(1);
+    // A throwaway plan with a yearly price, so the yearly cycle keeps coverage without leaning on seed rows
+    const made = await request(server).post("/admin/billing/plans").set(auth(admin)).send({
+      name: { en: "Yearly test", bn: "বার্ষিক পরীক্ষা" },
+      description: { en: "Test", bn: "পরীক্ষা" },
+      price: { monthly: 100, yearly: 1000 },
+      features: [{ en: "Test", bn: "পরীক্ষা" }],
+      icon: "layers",
+    });
+    expect(made.status).toBe(201);
+    const yearlyPlan: string = made.body.plan.id;
     const email = `apitest+added-${Date.now().toString(36)}@example.com`;
-    const added = await request(server).post("/admin/users").set(auth(admin)).send({ name: "Added Reader", email, plan: "researcher", cycle: "yearly" });
+    const added = await request(server).post("/admin/users").set(auth(admin)).send({ name: "Added Reader", email, plan: yearlyPlan, cycle: "yearly" });
     expect(added.status).toBe(201);
-    expect(added.body.user).toMatchObject({ plan: "researcher", cycle: "yearly" });
+    expect(added.body.user).toMatchObject({ plan: yearlyPlan, cycle: "yearly" });
     expect((await request(server).post("/admin/users").set(auth(admin)).send({ name: "Dup", email })).status).toBe(409);
     const detail = await request(server).get(`/admin/users/${added.body.user.id}`).set(auth(admin));
     expect(detail.body.user.subscriptions).toEqual([]);
@@ -220,5 +233,6 @@ describe("dashboard, audit, settings, health, users", () => {
     const { db } = await import("../src/lib/supabase.js");
     const { data } = await db.from("profiles").select("id").eq("email", email).single();
     if (data) await (await import("../src/lib/accounts.js")).deleteAccountRow(data.id);
+    await request(server).delete(`/admin/billing/plans/${yearlyPlan}`).set(auth(admin));
   });
 });

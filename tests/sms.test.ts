@@ -30,7 +30,7 @@ async function ingest(body: string) {
 }
 
 async function checkout(trxId: string) {
-  const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "researcher", cycle: "monthly", method: "bkash", trxId });
+  const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId });
   expect(res.status).toBe(201);
   return res.body.payment as { id: string; amount: number; status: string };
 }
@@ -65,7 +65,7 @@ describe("SMS that settle payments", () => {
   });
 
   it("holds a payment whose SMS is short, says why, and the team approves it", async () => {
-    // A second payment needs the plan back to free (the first one made the reader a researcher)
+    // A second payment needs the plan back to free (the first one made the reader a student)
     const { db } = await import("../src/lib/supabase.js");
     await db.from("profiles").update({ plan_id: "free" }).eq("id", me.id);
     await db.from("subscriptions").delete().eq("user_id", me.id);
