@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
-import { adminToken, app, holdTeamPlanActive, reader } from "./billing.helpers.js";
+import { adminToken, app, reader } from "./billing.helpers.js";
 
 vi.setConfig({ testTimeout: 90_000 });
 
@@ -14,7 +14,6 @@ let stranger: Reader;
 let owner: Reader;
 let orgId = ""; // public id
 let orgUuid = "";
-let restoreTeamPlan: (() => Promise<void>) | undefined;
 const as = (t: string) => ({ Authorization: `Bearer ${t}` });
 const body = (over: Record<string, unknown> = {}) => ({
   name: "Test University",
@@ -53,7 +52,6 @@ afterAll(async () => {
       await db.from("payments").delete().in("user_id", [owner.id, stranger?.id ?? ""]);
       await db.from("subscriptions").delete().eq("user_id", owner.id);
     }
-    await restoreTeamPlan?.();
   } finally {
     for (const p of [contact, stranger, owner]) await p?.cleanup();
   }
@@ -136,7 +134,6 @@ describe("admin organizations", () => {
 
 describe("team guard", () => {
   it("refuses a team checkout from an active member of another team, but lets an owner renew", async () => {
-    restoreTeamPlan = await holdTeamPlanActive();
     const sub = await db.from("subscriptions").insert({ user_id: owner.id, plan_id: "team", cycle: "monthly", amount: 747, status: "active", seats: 3 }).select("*").single();
     const group = await db.from("team_groups").insert({ owner_id: owner.id, seats: 3, subscription_id: sub.data!.id }).select("*").single();
     await db.from("team_group_members").insert({ group_id: group.data!.id, invited_email: stranger.email, user_id: stranger.id, status: "active", joined_at: new Date().toISOString(), token: `og-${Date.now()}` });

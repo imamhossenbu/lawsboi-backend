@@ -143,15 +143,19 @@ adminOrgsRouter.patch("/:id", requirePermission("plans.edit"), validate("params"
     ...(b.notes !== undefined && { notes: b.notes }),
   };
   const row = Object.keys(patch).length ? unwrap(await db.from("organizations").update(patch).eq("id", before.id).select("*").single()) : before;
+  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
   const changes = [
-    ...(b.ipRanges ? [{ field: "ipRanges", from: before.ip_ranges, to: b.ipRanges }] : []),
+    ...(b.name !== undefined && b.name !== before.name ? [{ field: "name", from: before.name, to: b.name }] : []),
+    ...(b.nameBn !== undefined && b.nameBn !== before.name_bn ? [{ field: "nameBn", from: before.name_bn, to: b.nameBn }] : []),
+    ...(b.ipRanges !== undefined && !same(b.ipRanges, before.ip_ranges) ? [{ field: "ipRanges", from: before.ip_ranges, to: b.ipRanges }] : []),
     ...(b.status !== undefined && b.status !== before.status ? [{ field: "status", from: before.status, to: b.status }] : []),
-    ...(b.activeUntil !== undefined ? [{ field: "activeUntil", from: before.active_until, to: b.activeUntil }] : []),
+    ...(b.activeUntil !== undefined && new Date(b.activeUntil).getTime() !== new Date(before.active_until).getTime() ? [{ field: "activeUntil", from: before.active_until, to: b.activeUntil }] : []),
     ...(b.monthlyQuestions !== undefined && b.monthlyQuestions !== before.monthly_questions ? [{ field: "monthlyQuestions", from: before.monthly_questions, to: b.monthlyQuestions }] : []),
     ...(b.monthlyPdfs !== undefined && b.monthlyPdfs !== before.monthly_pdfs ? [{ field: "monthlyPdfs", from: before.monthly_pdfs, to: b.monthlyPdfs }] : []),
+    ...(b.notes !== undefined && b.notes !== before.notes ? [{ field: "notes", from: before.notes, to: b.notes }] : []),
     ...(contact !== undefined && contact !== before.contact_user_id ? [{ field: "contact", from: before.contact_user_id, to: contact }] : []),
   ];
-  await logAudit(req, { action: "org.edit", target: label(row), changes });
+  if (changes.length) await logAudit(req, { action: "org.edit", target: label(row), changes });
   res.json({ organization: await shapeOf(row, await contactOf(row)) });
 });
 

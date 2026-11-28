@@ -1,11 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Express } from "express";
-import { app, reader, holdTeamPlanActive } from "./billing.helpers.js";
+import { app, reader } from "./billing.helpers.js";
 
 vi.setConfig({ testTimeout: 90_000 });
 
-// The team plan's live state is an operational setting: switch it on for this run and restore the saved value afterwards.
-let restoreTeamPlan: (() => Promise<void>) | undefined;
+// The team plan is switched on for the whole run by tests/global-setup.ts, which restores its saved state afterwards.
 let server: Express;
 let db: typeof import("../src/lib/supabase.js").db;
 let verifyPayment: typeof import("../src/modules/billing/service.js").verifyPayment;
@@ -35,7 +34,6 @@ beforeAll(async () => {
   owner = await reader(server, "tg-owner");
   member = await reader(server, "tg-member");
   proMember = await reader(server, "tg-promember", "pro");
-  restoreTeamPlan = await holdTeamPlanActive();
 }, 60_000);
 
 afterAll(async () => {
@@ -46,7 +44,6 @@ afterAll(async () => {
     await db.from("payments").delete().eq("user_id", owner?.id ?? "");
     await db.from("subscriptions").delete().eq("user_id", owner?.id ?? "");
   } finally {
-    await restoreTeamPlan?.();
     for (const p of [owner, member, proMember]) await p?.cleanup();
   }
 });
