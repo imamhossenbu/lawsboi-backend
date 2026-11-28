@@ -64,6 +64,13 @@ billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", ch
   res.status(201).json({ payment: paymentOf(payment) });
 });
 
+/** With nothing active, a subscription that ran out unrenewed is still shown (status "expired") so the plan page can
+ * say so; only when it is the newest one (a later cancel or refund shows nothing). */
+async function lapsedSubscription(userId: string) {
+  const { data } = await db.from("subscriptions").select("*").eq("user_id", userId).order("started_at", { ascending: false }).limit(1).maybeSingle();
+  return data?.status === "expired" ? subscriptionOf(data) : null;
+}
+
 /** The reader's plan page: the current subscription and every payment, newest first. */
 billingRouter.get("/subscription", requireReader, async (req, res) => {
   const me = req.reader!;
@@ -76,7 +83,7 @@ billingRouter.get("/subscription", requireReader, async (req, res) => {
   res.json({
     plan: me.plan_id,
     cycle: me.cycle,
-    subscription: subscription ? subscriptionOf(subscription) : null,
+    subscription: subscription ? subscriptionOf(subscription) : (await lapsedSubscription(me.id)),
     payments: unwrap(payments).map(paymentOf),
     verification: verification.data ?? null,
   });

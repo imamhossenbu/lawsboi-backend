@@ -1,3 +1,4 @@
+import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Express } from "express";
 import { app, reader, sweep } from "./billing.helpers.js";
@@ -54,6 +55,9 @@ describe("subscription expiry", () => {
     expect((await db.from("subscriptions").select("canceled_at").eq("id", sub.id).single()).data?.canceled_at).toBeTruthy();
     const profile = await db.from("profiles").select("plan_id, cycle").eq("id", me.id).single();
     expect(profile.data).toEqual({ plan_id: "free", cycle: null });
+    // The plan page still shows it, as expired, until a newer subscription replaces it
+    const shown = (await request(server).get("/billing/subscription").set({ Authorization: `Bearer ${me.token}` })).body.subscription;
+    expect(shown).toMatchObject({ id: expect.any(String), status: "expired" });
     expect(mailsTo(me.email)).toHaveLength(1);
     // A second run changes nothing and mails nobody
     await expireSubscriptions();
