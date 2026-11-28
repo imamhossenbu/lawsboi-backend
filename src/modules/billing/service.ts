@@ -66,6 +66,9 @@ export async function submitPayment(user: ProfileRow, input: CheckoutInput): Pro
   if (plan.kind !== "team" && input.seats !== undefined) throw badRequest("Seats only apply to a team plan.", { seats: "unexpected" });
   const seats = plan.kind === "team" ? input.seats! : null;
   if (seats !== null) {
+    // Nobody is owner and member at once: an active member of someone else's team can't start their own
+    const joined = await db.from("team_group_members").select("group_id, team_groups!inner(owner_id)").eq("user_id", user.id).eq("status", "active").neq("team_groups.owner_id", user.id).limit(1);
+    if (joined.data?.length) throw badRequest("You're already a member of a team. Leave it before buying a team plan.", { plan: "in_team" });
     // A renewal reuses the owner's group: it can't buy fewer seats than the owner plus everyone already in or invited
     const group = await db.from("team_groups").select("id").eq("owner_id", user.id).maybeSingle();
     if (group.data) {

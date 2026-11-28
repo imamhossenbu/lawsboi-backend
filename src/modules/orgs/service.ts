@@ -51,3 +51,25 @@ export async function orgUsage(orgId: string): Promise<{ questions: number; pdfs
   const pdfs = new Set(pdfRows.map((r) => `${dayStart(new Date(r.at)).getTime()}:${r.user_id}:${r.kind}:${r.slug}`)).size;
   return { questions: questions.count ?? 0, pdfs };
 }
+
+/** Distinct readers who used the org's pool this Dhaka month, across questions and PDFs. */
+export async function orgUsers(orgId: string): Promise<number> {
+  const [{ monthStart }, { fetchAll }] = await Promise.all([import("../assistant/service.js"), import("../catalogue/shared.js")]);
+  const since = monthStart().toISOString();
+  const [q, p] = await Promise.all([
+    fetchAll<{ id: string; user_id: string | null }>((a, z) => db.from("assistant_questions").select("id,user_id").eq("org_id", orgId).gte("created_at", since).order("id").range(a, z)),
+    fetchAll<{ id: number; user_id: string }>((a, z) => db.from("pdf_downloads").select("id,user_id").eq("org_id", orgId).gte("at", since).order("id").range(a, z)),
+  ]);
+  return new Set([...q, ...p].map((r) => r.user_id).filter((u): u is string => !!u)).size;
+}
+
+export async function orgUsageFull(orgId: string) {
+  const [u, users] = await Promise.all([orgUsage(orgId), orgUsers(orgId)]);
+  return { ...u, users };
+}
+
+export async function orgInvoices(orgId: string) {
+  const { data, error } = await db.from("org_invoices").select("*").eq("org_id", orgId).order("period", { ascending: false }).order("created_at", { ascending: false });
+  if (error) throw new Error(`Database: ${error.message}`);
+  return (data ?? []).map((i) => ({ id: i.id, period: i.period.slice(0, 7), amount: i.amount, method: i.method, reference: i.reference, paidAt: i.paid_at }));
+}

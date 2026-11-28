@@ -9,6 +9,8 @@ import { changePassword, deleteAccount } from "../auth/service.js";
 import { updateAccount } from "../../lib/accounts.js";
 import { profileOf } from "./service.js";
 import { limitsOf } from "./limits.js";
+import { notFound } from "../../lib/errors.js";
+import { orgInvoices, orgUsageFull } from "../orgs/service.js";
 import { viewerIp } from "../../lib/viewer-ip.js";
 
 export const meRouter = Router();
@@ -16,6 +18,22 @@ meRouter.use(requireReader);
 
 meRouter.get("/", (req, res) => {
   res.json({ user: profileOf(req.reader!) });
+});
+
+/** The campus contact person's page: their organization's licence, pooled use and invoices. */
+meRouter.get("/institution", async (req, res) => {
+  const org = (await db.from("organizations").select("*").eq("contact_user_id", req.reader!.id).order("number").limit(1).maybeSingle()).data;
+  if (!org) throw notFound("No institution");
+  const [usage, invoices] = await Promise.all([orgUsageFull(org.id), orgInvoices(org.id)]);
+  res.json({
+    name: { en: org.name, bn: org.name_bn || org.name },
+    activeUntil: org.active_until,
+    status: org.status,
+    ipRanges: org.ip_ranges as string[],
+    pools: { questions: org.monthly_questions, pdfs: org.monthly_pdfs },
+    usage,
+    invoices,
+  });
 });
 
 meRouter.get("/limits", async (req, res) => {

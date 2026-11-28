@@ -11,6 +11,7 @@ import { adminAssistantRouter } from "./modules/admin/assistant/router.js";
 import { adminAuditRouter } from "./modules/admin/audit/router.js";
 import { adminAuthRouter } from "./modules/admin/auth/router.js";
 import { adminBillingRouter } from "./modules/admin/billing/router.js";
+import { adminOrgsRouter } from "./modules/admin/orgs/router.js";
 import { adminCatalogueRouter } from "./modules/admin/catalogue/router.js";
 import { adminContentRouter } from "./modules/admin/content/router.js";
 import { adminDashboardRouter } from "./modules/admin/dashboard/router.js";
@@ -92,6 +93,7 @@ export function createApp() {
   app.use("/admin/international", adminInternationalRouter);
   app.use("/admin/assistant", adminAssistantRouter);
   app.use("/admin/billing", adminBillingRouter);
+  app.use("/admin/organizations", adminOrgsRouter);
   app.use("/admin/dashboard", adminDashboardRouter);
   app.use("/admin/audit", adminAuditRouter);
   app.use("/admin/settings/sms", adminSmsRouter);
