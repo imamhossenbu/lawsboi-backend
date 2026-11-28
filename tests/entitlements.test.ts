@@ -43,3 +43,17 @@ describe("dayStart", () => {
     expect(after.getTime() - before.getTime()).toBe(86_400_000);
   });
 });
+
+describe("admin assistant stats", () => {
+  it("counts questions by the plans that exist", async () => {
+    const request = (await import("supertest")).default;
+    const { adminToken } = await import("./billing.helpers.js");
+    const res = await request(server).get("/admin/assistant/stats").set("Authorization", `Bearer ${await adminToken(server)}`);
+    expect(res.status).toBe(200);
+    for (const key of ["free", "students", "pro"]) {
+      expect(res.body.months[0].byPlan).toHaveProperty(key);
+      expect(res.body.weeks[0].byPlan).toHaveProperty(key);
+    }
+    expect(res.body.months[0].byPlan).not.toHaveProperty("researcher");
+  });
+});

@@ -122,6 +122,9 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
     cases: unknown[] | null;
     profiles: { public_id: string; name: string; name_bn: string | null; email: string; plan_id: string } | null;
   };
+  const plans = unwrap(await db.from("plans").select("id,daily_questions,active"));
+  // Every plan on sale gets a key; a retired plan appears once it has questions
+  const zeroes = () => Object.fromEntries(plans.filter((p) => p.active).map((p) => [p.id, 0])) as Record<string, number>;
   const rows = await fetchAll<Row>((a, b) =>
     db
       .from("assistant_questions")
@@ -140,7 +143,7 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
   for (let i = 11; i >= 0; i--) {
     const index = y0 * 12 + (m0 - 1) - i;
     const key = `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
-    months.set(key, { month: key, total: 0, byPlan: { free: 0, researcher: 0, professional: 0 } });
+    months.set(key, { month: key, total: 0, byPlan: zeroes() });
   }
   const lastMonth = [...months.keys()].at(-2)!;
   // "The same days of last month": up to this moment's day and time, a month back
@@ -149,7 +152,7 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
 
   // Eight Monday-start weeks, the current one last
   const monday = new Date(Date.UTC(nowLocal.getUTCFullYear(), nowLocal.getUTCMonth(), nowLocal.getUTCDate() - ((nowLocal.getUTCDay() + 6) % 7)) - DHAKA);
-  const weeks = Array.from({ length: 8 }, (_, i) => ({ start: new Date(monday.getTime() - (7 - i) * 7 * 86_400_000).toISOString(), byPlan: { free: 0, researcher: 0, professional: 0 } as Record<string, number> }));
+  const weeks = Array.from({ length: 8 }, (_, i) => ({ start: new Date(monday.getTime() - (7 - i) * 7 * 86_400_000).toISOString(), byPlan: zeroes() }));
   const weekOf = (iso: string) => {
     const t = Date.parse(iso);
     for (let i = weeks.length - 1; i >= 0; i--) if (t >= Date.parse(weeks[i]!.start)) return weeks[i];
@@ -203,7 +206,6 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
   }
 
   // Readers who used up today's allowance on their plan
-  const plans = unwrap(await db.from("plans").select("id,daily_questions"));
   const limitOf = (plan: string) => plans.find((p) => p.id === plan)?.daily_questions ?? null;
   const atLimit = [...readers.values()]
     .filter((x) => {
