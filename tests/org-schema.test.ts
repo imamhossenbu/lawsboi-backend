@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { loadEnv } from "./billing.helpers.js";
+import { loadEnv, reader, app } from "./billing.helpers.js";
 
 // Runs against the live database; only TEST-NET ranges are used and the organization is deleted afterwards.
 loadEnv();
@@ -48,5 +48,26 @@ describe("organizations schema", () => {
     expect(await lookup("203.0.113.7")).toBeNull();
     await db.from("organizations").update({ status: "active", active_until: new Date(Date.now() - DAY).toISOString() }).eq("id", orgId);
     expect(await lookup("203.0.113.7")).toBeNull();
+  });
+
+  it("sets pdf_downloads.org_id to null when the organization is deleted", async () => {
+    const r = await reader(await app(), "orgfk");
+    const { data: org, error } = await db
+      .from("organizations")
+      .insert({ name: "apitest campus fk", ip_ranges: ["198.51.100.0/24"], active_until: new Date(Date.now() + DAY).toISOString() })
+      .select("id")
+      .single();
+    if (error) throw error;
+    try {
+      const { error: e2 } = await db.from("pdf_downloads").insert({ user_id: r.id, kind: "test", slug: "apitest-orgfk", org_id: org.id });
+      expect(e2).toBeNull();
+      await db.from("organizations").delete().eq("id", org.id);
+      const { data } = await db.from("pdf_downloads").select("org_id").eq("user_id", r.id).eq("slug", "apitest-orgfk").single();
+      expect(data?.org_id).toBeNull();
+    } finally {
+      await db.from("pdf_downloads").delete().eq("user_id", r.id);
+      await db.from("organizations").delete().eq("id", org.id);
+      await r.cleanup();
+    }
   });
 });

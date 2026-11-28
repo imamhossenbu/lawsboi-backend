@@ -43,7 +43,8 @@ alter table public.org_invoices enable row level security;
 -- No policies: only the API reads or writes them.
 
 -- Campus usage is counted on the usage rows themselves, so the pool is a sum over org_id for the month. on delete
--- set null keeps the usage history if an organization is ever removed.
+-- set null keeps the usage history if an organization is ever removed. (pdf_downloads.org_id already existed without
+-- a reference, so its foreign key is added by 710.)
 alter table public.assistant_questions add column if not exists org_id uuid references public.organizations (id) on delete set null;
 alter table public.pdf_downloads add column if not exists org_id uuid references public.organizations (id) on delete set null;
 create index if not exists assistant_questions_org on public.assistant_questions (org_id, created_at) where org_id is not null;
