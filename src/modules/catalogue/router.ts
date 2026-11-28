@@ -11,6 +11,9 @@ import { searchLaws } from "./search.service.js";
 import { sitemapIndex, sitemapSections } from "./sitemap.service.js";
 import { sectionLabel, text } from "./shared.js";
 import { siteOnly, fromSite } from "../../middleware/site-only.js";
+import { requireReader } from "../../middleware/auth.js";
+import { forbidden } from "../../lib/errors.js";
+import { checkPdfAllowance } from "./pdf-allowance.js";
 import { checkAccess } from "./access.service.js";
 import { accessSchema } from "./schemas.js";
 import { sendPdf } from "../../lib/pdf/document.js";
@@ -126,20 +129,35 @@ const pdfQuery = z.object({
 });
 const pdfLimiter = rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false });
 
+/** 403 (with the day's numbers for the reader's toast) when the reader's plan has no PDFs left for this document. */
+async function assertPdfAllowed(userId: string, kind: "law" | "judgment", slug: string) {
+  const a = await checkPdfAllowance(userId, kind, slug);
+  if (a.allowed) return;
+  throw forbidden(
+    a.limit === 0
+      ? "PDF downloads aren't included in your plan. Upgrade to download. / আপনার প্ল্যানে পিডিএফ ডাউনলোড নেই। ডাউনলোড করতে আপগ্রেড করুন।"
+      : "You've used today's PDF downloads. Upgrade your plan or come back tomorrow. / আজকের পিডিএফ ডাউনলোড শেষ। প্ল্যান আপগ্রেড করুন বা কাল আবার আসুন।",
+    { used: String(a.used), limit: String(a.limit) },
+  );
+}
+
 /** The law as a PDF, whole or a few sections, in the reader's language. */
-catalogueRouter.get("/laws/:slug/pdf", siteOnly, pdfLimiter, validate("params", slugParam), validate("query", pdfQuery), async (req, res) => {
+catalogueRouter.get("/laws/:slug/pdf", siteOnly, pdfLimiter, requireReader, validate("params", slugParam), validate("query", pdfQuery), async (req, res) => {
   const { slug } = parsed<{ slug: string }>(req, "params");
   const q = parsed<z.infer<typeof pdfQuery>>(req, "query");
   const [detail, body] = await Promise.all([getLaw(slug), getActText(slug)]);
+  await assertPdfAllowed(req.reader!.id, "law", slug); // after the lookup: a missing slug 404s unmetered
   const { bytes, name } = await lawPdf(detail.law, body, q.lang, q.sections?.size ? q.sections : undefined);
   sendPdf(res, bytes, name);
 });
 
 /** A judgment as a PDF. */
-catalogueRouter.get("/cases/:slug/pdf", siteOnly, pdfLimiter, validate("params", slugParam), validate("query", pdfQuery.pick({ lang: true })), async (req, res) => {
+catalogueRouter.get("/cases/:slug/pdf", siteOnly, pdfLimiter, requireReader, validate("params", slugParam), validate("query", pdfQuery.pick({ lang: true })), async (req, res) => {
   const { slug } = parsed<{ slug: string }>(req, "params");
   const { lang } = parsed<{ lang: "en" | "bn" }>(req, "query");
-  const { bytes, name } = await judgmentPdf(await getCase(slug), lang);
+  const judgment = await getCase(slug);
+  await assertPdfAllowed(req.reader!.id, "judgment", slug);
+  const { bytes, name } = await judgmentPdf(judgment, lang);
   sendPdf(res, bytes, name);
 });
 
