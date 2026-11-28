@@ -120,6 +120,18 @@ describe("student ID at checkout", () => {
   });
 });
 
+describe("the reader's own verification", () => {
+  it("is null before any ID, awaiting after one is sent, approved once the payment is verified", async () => {
+    const me = await student("sv-own");
+    const read = async () => (await request(server).get("/billing/subscription").set(auth(me.token))).body.verification;
+    expect(await read()).toBeNull();
+    const id = (await withId(me.token)).body.payment.id as string;
+    expect(await read()).toEqual({ status: "awaiting", university: "University of Dhaka", session: "2023-24" });
+    await request(server).post(`/admin/billing/payments/${id}/verify`).set(auth(admin));
+    expect((await read()).status).toBe("approved");
+  });
+});
+
 describe("review", () => {
   it("serves the ID card link to payment viewers and shows the verification on the payment", async () => {
     const me = await student("sv-admin");

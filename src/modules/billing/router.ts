@@ -67,15 +67,18 @@ billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", ch
 /** The reader's plan page: the current subscription and every payment, newest first. */
 billingRouter.get("/subscription", requireReader, async (req, res) => {
   const me = req.reader!;
-  const [subscription, payments] = await Promise.all([
+  const [subscription, payments, verification] = await Promise.all([
     currentSubscription(me.id),
     db.from("payments").select("*").eq("user_id", me.id).order("submitted_at", { ascending: false }).limit(50),
+    // The reader's own newest student verification: it decides whether checkout asks for the ID again
+    db.from("student_verifications").select("status,university,session").eq("user_id", me.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   res.json({
     plan: me.plan_id,
     cycle: me.cycle,
     subscription: subscription ? subscriptionOf(subscription) : null,
     payments: unwrap(payments).map(paymentOf),
+    verification: verification.data ?? null,
   });
 });
 
