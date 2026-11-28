@@ -45,12 +45,12 @@
   - `alter table payments add column if not exists seats int;` same for `subscriptions`.
   - `create table if not exists team_groups (id uuid primary key default gen_random_uuid(), owner_id uuid not null references profiles(id), seats int not null, subscription_id uuid not null references subscriptions(id), created_at timestamptz not null default now()); create unique index if not exists team_groups_owner on team_groups(owner_id);`
   - `create table if not exists team_group_members (id uuid primary key default gen_random_uuid(), group_id uuid not null references team_groups(id) on delete cascade, user_id uuid references profiles(id), invited_email text not null, token text not null unique, status text not null default 'invited' check (status in ('invited','active')), invited_at timestamptz not null default now(), joined_at timestamptz);` plus `create unique index ... team_members_user on team_group_members(user_id) where user_id is not null;` and `unique(group_id, invited_email)`.
-  - Upsert the `team` plan row (insert ... on conflict (id) do update), en name "Team", bn "টিম", descriptions (en: "For chambers and small firms: one payment, up to 5 members, everyone at Pro limits." / bn equivalent), limits above, `features` lines (en+bn): everything in Pro · up to 5 members, one payment · owner adds and removes members · each member gets 50 questions & 5 PDFs a day.
+  - Upsert the `team` plan row (insert ... on conflict (id) do update), **`active = false`** — the shared database IS production, so the plan must stay invisible until all three apps deploy; the Rollout section flips it live. En name "Team", bn "টিম", descriptions (en: "For chambers and small firms: one payment, up to 5 members, everyone at Pro limits." / bn equivalent), limits above, `features` lines (en+bn): everything in Pro · up to 5 members, one payment · owner adds and removes members · each member gets 50 questions & 5 PDFs a day.
   - Enrich `features` on `free`, `students`, `pro` rows (update ... set features = ...): Free: all laws / 5 questions a day / 3 cases a month / 5 saved items. Students: all laws & international cases / any 100 national cases a month / 20 questions a day / 2 PDF downloads a day / unlimited saved items. Pro: all laws and judgments / 50 questions a day / 5 PDF downloads a day / unlimited saved items / advanced search & filters / case analysis & comparison (AI) / priority support. All lines en+bn.
   - Fill-only `feature_matrix` (site_settings): for each row, set `"team"` to the row's `"pro"` value where `team` is absent (same jsonb technique as `20261128_300`).
   - Fill-only `feature_flags.allowance` / plan entries: copy `pro`'s entry to `team` where absent (same technique as `20261128_400`).
 - [ ] **Step 2: Apply it:** `npm run db:migrate`. Expected: applies cleanly.
-- [ ] **Step 3: Write the failing test** `tests/team-plan.test.ts`: GET `/billing/plans` includes a plan `id: "team"` with `kind: "team"`, `price.monthly: 249`, `cycles: ["monthly"]`, `limits: { dailyQuestions: 50, dailyPdfs: 5, monthlyCaseAllowance: null }`, non-empty `features`; and `pro`'s `features` has ≥ 6 lines.
+- [ ] **Step 3: Write the failing test** `tests/team-plan.test.ts`: read the `plans` row `team` directly from the database (the plan is `active=false`, so the public listing hides it): `kind: "team"`, `price_monthly: 249`, `price_yearly: null`, `daily_questions: 50`, `daily_pdfs: 5`, `monthly_case_allowance: null`, non-empty `features`, `active: false`; and `pro`'s `features` has ≥ 6 lines. Tests that need a sellable team plan (later tasks) flip `active` for the test's own plan-row copies or use the row as-is — `assertSellable` rejects inactive plans, so Tasks 2–4's checkout tests temporarily set `active=true` in their setup and restore it in teardown (minutes-long window on the shared db, accepted).
 - [ ] **Step 4: Run it:** `npx vitest run tests/team-plan.test.ts`. Expected: PASS (migration already applied; if it fails, the migration is wrong — fix the SQL, not the test).
 - [ ] **Step 5: Commit** migration + test.
 
@@ -201,3 +201,11 @@
 - [ ] **Step 2: User detail:** when `user.team`, show a Team panel: role, seats, member list (email, name, status chip). Read-only. Desktop-only layout as the rest of the admin.
 - [ ] **Step 3: Verify:** `npm run build`; open the hand-created team owner from Task 7's run and see the panel.
 - [ ] **Step 4: Commit, push branch (lawsboi-admin done).**
+
+## Rollout
+
+The `team` plan row ships `active=false` because the shared database is production. After all nine tasks pass final review:
+
+1. Merge and deploy lawsboi-api, then lawsboi (reader), then lawsboi-admin — the usual order.
+2. Only then flip the plan live: `update plans set active = true where id = 'team';` (or the admin Plans page). The four-card pricing page and Team checkout appear at that moment, fully working.
+3. Hand-test list for the owner: a 3-seat team checkout; verify in admin and see the seats line; invite a second account, accept from the mail link, check the member's `/me/limits` shows 50/5; remove the member and watch limits fall back.
