@@ -6,8 +6,8 @@ import type { PaymentRow, SubscriptionRow } from "./shared.js";
 // Not to be confused with `team_members`, the site staff table.
 
 /** Creates the owner's group, or on a renewal points the same group at the new subscription with the new seat count. */
-export async function ensureTeamGroup(payment: PaymentRow, subscription: SubscriptionRow): Promise<void> {
-  const seats = payment.seats!;
+export async function ensureTeamGroup(payment: PaymentRow & { seats: number }, subscription: SubscriptionRow): Promise<void> {
+  const { seats } = payment;
   unwrap(await db.from("subscriptions").update({ seats }).eq("id", subscription.id).select("id").single());
   unwrap(await db.from("team_groups").upsert({ owner_id: payment.user_id, seats, subscription_id: subscription.id }, { onConflict: "owner_id" }).select("id").single());
 }

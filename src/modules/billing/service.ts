@@ -99,6 +99,9 @@ export async function currentSubscription(userId: string): Promise<SubscriptionR
  * reader's plan switches at once. */
 export async function verifyPayment(payment: PaymentRow, reviewerId: string | null): Promise<PaymentRow> {
   if (payment.status !== "awaiting") throw conflict("That payment has already been reviewed.");
+  // Checked before any write: a half-verified payment would leave a live subscription behind an awaiting payment
+  const plan = await findPlan(payment.plan_id);
+  if (plan.kind === "team" && payment.seats == null) throw conflict("That team payment has no seat count, so it can't be verified.");
   const now = new Date();
   const current = await currentSubscription(payment.user_id);
   let subscription: SubscriptionRow;
@@ -116,7 +119,7 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
         .single(),
     );
   }
-  if ((await findPlan(payment.plan_id)).kind === "team") await ensureTeamGroup(payment, subscription);
+  if (plan.kind === "team") await ensureTeamGroup({ ...payment, seats: payment.seats! }, subscription); // seats checked above
   await db.from("profiles").update({ plan_id: payment.plan_id, cycle: payment.cycle }).eq("id", payment.user_id);
   await reviewVerificationOf(payment.id, reviewerId, "approved");
   return unwrap(

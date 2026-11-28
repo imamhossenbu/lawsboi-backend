@@ -51,6 +51,14 @@ afterAll(async () => {
 });
 
 describe("team group", () => {
+  it("refuses a team payment without seats before writing anything", async () => {
+    const { data } = await db.from("payments").insert({ user_id: member.id, plan_id: "team", cycle: "monthly", amount: 249, method: "bkash", trx_id: trx() }).select("*").single();
+    await expect(verifyPayment(data!, null)).rejects.toThrow(/seat/);
+    expect((await db.from("subscriptions").select("id").eq("user_id", member.id)).data).toHaveLength(0);
+    expect((await db.from("team_groups").select("id").eq("owner_id", member.id)).data).toHaveLength(0);
+    await db.from("payments").delete().eq("user_id", member.id);
+  });
+
   it("verifying a team payment creates the group and stamps seats on the subscription", async () => {
     const paid = await verifyPayment(await teamPayment(3), null);
     const [group] = await groups();
