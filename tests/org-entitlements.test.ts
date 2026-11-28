@@ -52,6 +52,8 @@ afterAll(async () => {
     if (subId) await db.from("subscriptions").delete().eq("id", subId);
     if (orgId) await db.from("organizations").delete().eq("id", orgId);
   } finally {
+    await db.from("reading_access").delete().in("ip", [CAMPUS, OUTSIDE]);
+    await db.from("reading_access").delete().like("item", "apitest-campus-%");
     await db.from("organizations").delete().like("name", "apitest campus ent%");
     for (const p of [free, pro, teamer]) await p?.cleanup();
   }
@@ -99,11 +101,12 @@ describe("entitlements on campus", () => {
     expect(await entitlementsOf(free.id)).toMatchObject({ paid: false, org: null });
   });
   it("a suspended or expired org gives nothing", async () => {
+    await db.from("organizations").update({ status: "active", active_until: new Date(Date.now() + DAY).toISOString() }).eq("id", orgId);
     await db.from("organizations").update({ status: "suspended" }).eq("id", orgId);
     expect((await entitlementsOf(free.id, CAMPUS)).org).toBeNull();
     await db.from("organizations").update({ status: "active", active_until: new Date(Date.now() - DAY).toISOString() }).eq("id", orgId);
     expect((await entitlementsOf(free.id, CAMPUS)).org).toBeNull();
-    await db.from("organizations").update({ active_until: new Date(Date.now() + DAY).toISOString() }).eq("id", orgId);
+    await db.from("organizations").update({ status: "active", active_until: new Date(Date.now() + DAY).toISOString() }).eq("id", orgId);
   });
   it("a Pro subscriber on campus keeps the pro shape", async () => {
     expect(await entitlementsOf(pro.id, CAMPUS)).toMatchObject({ planId: "pro", kind: "personal", paid: true, org: null });
@@ -116,6 +119,10 @@ describe("entitlements on campus", () => {
 });
 
 describe("campus reading", () => {
+  beforeAll(async () => {
+    await db.from("team_group_members").delete().eq("group_id", groupId);
+    await db.from("organizations").update({ status: "active", active_until: new Date(Date.now() + DAY).toISOString() }).eq("id", orgId);
+  });
   const ask = (user: string | null, ip: string | null) => checkAccess({ kind: "judgment", slug: "apitest-campus-j", user, device: null, ip });
   it("a signed-in campus reader reads as paid", async () => {
     expect(await ask(free.id, CAMPUS)).toMatchObject({ allowed: true, viewer: "paid" });
