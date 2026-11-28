@@ -59,7 +59,7 @@ describe("organizations schema", () => {
       .single();
     if (error) throw error;
     try {
-      const { error: e2 } = await db.from("pdf_downloads").insert({ user_id: r.id, kind: "test", slug: "apitest-orgfk", org_id: org.id });
+      const { error: e2 } = await db.from("pdf_downloads").insert({ user_id: r.id, kind: "law", slug: "apitest-orgfk", org_id: org.id });
       expect(e2).toBeNull();
       await db.from("organizations").delete().eq("id", org.id);
       const { data } = await db.from("pdf_downloads").select("org_id").eq("user_id", r.id).eq("slug", "apitest-orgfk").single();
