@@ -4,6 +4,7 @@ import { logger } from "../../lib/logger.js";
 import { sendMail } from "../../lib/mail/send.js";
 import { subscriptionExpiredMail, subscriptionReminderMail } from "../../lib/mail/templates/subscription.js";
 import { db } from "../../lib/supabase.js";
+import { reviewVerificationOf } from "./verification.js";
 import type { Tables } from "../../types/database.js";
 import {
   assertSellable,
@@ -109,6 +110,7 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
     );
   }
   await db.from("profiles").update({ plan_id: payment.plan_id, cycle: payment.cycle }).eq("id", payment.user_id);
+  await reviewVerificationOf(payment.id, reviewerId, "approved");
   return unwrap(
     await db
       .from("payments")
@@ -121,6 +123,7 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
 
 export async function rejectPayment(payment: PaymentRow, reviewerId: string, reason: PaymentRow["reason"]): Promise<PaymentRow> {
   if (payment.status !== "awaiting") throw conflict("That payment has already been reviewed.");
+  await reviewVerificationOf(payment.id, reviewerId, "rejected");
   return unwrap(
     await db.from("payments").update({ status: "rejected", reason, reviewed_at: new Date().toISOString(), reviewed_by: reviewerId }).eq("id", payment.id).select("*").single(),
   );

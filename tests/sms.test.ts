@@ -40,11 +40,15 @@ beforeAll(async () => {
   await sweep();
   admin = await adminToken(server);
   me = await reader(server, "sms");
+  // Students checkouts below: this reader's ID was approved already, so they send none
+  const { db } = await import("../src/lib/supabase.js");
+  await db.from("student_verifications").insert({ user_id: me.id, university: "Test University", session: "2023", id_card_path: `student-ids/${me.id}/seed`, status: "approved" });
 }, 60_000);
 
 afterAll(async () => {
   const { db } = await import("../src/lib/supabase.js");
   if (smsIds.length) await db.from("payment_sms").delete().in("id", smsIds);
+  await db.from("student_verifications").delete().eq("user_id", me?.id ?? "");
   await me?.cleanup();
 });
 

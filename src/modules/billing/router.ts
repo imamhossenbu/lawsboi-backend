@@ -9,6 +9,7 @@ import { notifyTeam } from "../../lib/telegram.js";
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { currentSubscription, featureMatrix, listPlans, setAutoRenew, submitPayment } from "./service.js";
+import { assertStudentCheckout, createVerification, idCardUpload } from "./verification.js";
 import { cycles, methods, paymentOf, subscriptionOf, walletOf } from "./shared.js";
 
 // Readers: the plans on sale, where to send money, and their own subscription and payments.
@@ -37,10 +38,25 @@ const checkoutSchema = z.object({
   cycle: z.enum(cycles),
   method: z.enum(methods),
   trxId: z.string().trim().min(1, "Enter the transaction id.").max(20),
+  // For a first-time student: with the ID card, as multipart text fields. Whether they are needed depends on the reader.
+  university: z.string().trim().min(1).max(120).optional(),
+  session: z.string().trim().min(1).max(40).optional(),
 });
 
-billingRouter.post("/checkout", requireReader, validate("body", checkoutSchema), async (req, res) => {
-  const submitted = await submitPayment(req.reader!, req.body);
+billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", checkoutSchema), async (req, res) => {
+  const { university, session, ...input } = req.body as z.infer<typeof checkoutSchema>;
+  const card = req.file;
+  const needsCard = await assertStudentCheckout(req.reader!.id, input.plan, { university, session }, card);
+  const submitted = await submitPayment(req.reader!, input);
+  if (needsCard) {
+    try {
+      await createVerification(req.reader!.id, submitted.id, { university: university!, session: session! }, card!);
+    } catch (err) {
+      // No payment without its ID card: the reader can send it all again
+      await db.from("payments").delete().eq("id", submitted.id);
+      throw err;
+    }
+  }
   // The bKash/Nagad SMS may have come first: then the payment is verified right here
   const payment = await matchWaitingSms(submitted);
   if (payment.status === "awaiting")

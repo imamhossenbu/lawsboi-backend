@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requirePermission, requireTeam } from "../../../middleware/auth.js";
 import { parsed, validate } from "../../../middleware/validate.js";
-import { badRequest, conflict, unwrap } from "../../../lib/errors.js";
+import { badRequest, conflict, notFound, unwrap } from "../../../lib/errors.js";
 import { db } from "../../../lib/supabase.js";
 import type { Tables } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
@@ -21,6 +21,8 @@ import {
   subscriptionOf,
   type ApiPlan,
 } from "../../billing/shared.js";
+import { idCardPathOf, verificationOfPayment, verificationsOfPayments } from "../../billing/verification.js";
+import { signedFileUrl } from "../../../lib/storage.js";
 import { adminUserOf } from "../users/router.js";
 import { notifyPayment } from "./mail.js";
 import { notifyPaymentOutcome } from "../../../lib/notify.js";
@@ -260,8 +262,8 @@ async function queryPayments(q: z.infer<typeof paymentsQuery>) {
   }
   const from = (q.page - 1) * q.perPage;
   const { data, count } = await query.range(from, from + q.perPage - 1);
-  const users = await usersById((data ?? []).map((p) => p.user_id));
-  return { rows: (data ?? []).map((p) => ({ ...paymentOf(p), user: users.get(p.user_id) ? adminUserOf(users.get(p.user_id)!) : null })), total: count ?? 0 };
+  const [users, verifications] = await Promise.all([usersById((data ?? []).map((p) => p.user_id)), verificationsOfPayments((data ?? []).map((p) => p.id))]);
+  return { rows: (data ?? []).map((p) => ({ ...paymentOf(p), verification: verifications.get(p.id) ?? null, user: users.get(p.user_id) ? adminUserOf(users.get(p.user_id)!) : null })), total: count ?? 0 };
 }
 
 adminBillingRouter.get("/payments", requirePermission("payments.view"), validate("query", paymentsQuery), async (req, res) => {
@@ -333,7 +335,15 @@ const paymentIdParam = z.object({ id: z.string().regex(/^PAY-\d{6}$/) });
 adminBillingRouter.get("/payments/:id", requirePermission("payments.view"), validate("params", paymentIdParam), async (req, res) => {
   const p = await findPayment(parsed<{ id: string }>(req, "params").id);
   const user = unwrap(await db.from("profiles").select("*").eq("id", p.user_id).single());
-  res.json({ payment: { ...paymentOf(p), user: adminUserOf(user) } });
+  res.json({ payment: { ...paymentOf(p), verification: await verificationOfPayment(p.id), user: adminUserOf(user) } });
+});
+
+/** A short-lived link to the student ID card sent with the payment. */
+adminBillingRouter.get("/payments/:id/id-card", requirePermission("payments.view"), validate("params", paymentIdParam), async (req, res) => {
+  const p = await findPayment(parsed<{ id: string }>(req, "params").id);
+  const path = await idCardPathOf(p.id);
+  if (!path) throw notFound("An ID card for that payment");
+  res.json({ url: await signedFileUrl(path, `${p.public_id}-student-id`, 600, true) });
 });
 
 async function reviewed(req: Parameters<typeof logAudit>[0], action: "payment.verify" | "payment.reject" | "payment.refund", before: Tables<"payments">, after: Tables<"payments">, extra: { field: string; to: unknown }[] = []) {
@@ -343,7 +353,7 @@ async function reviewed(req: Parameters<typeof logAudit>[0], action: "payment.ve
     target: { type: "payment", id: after.public_id, label: { en: user.name, bn: user.name_bn ?? user.name } },
     changes: [{ field: "paymentStatus", from: before.status, to: after.status }, { field: "amount", to: after.amount }, ...extra],
   });
-  return { ...paymentOf(after), user: adminUserOf(user) };
+  return { ...paymentOf(after), verification: await verificationOfPayment(after.id), user: adminUserOf(user) };
 }
 
 /** The reader hears what happened to their payment (sent in the background). */
