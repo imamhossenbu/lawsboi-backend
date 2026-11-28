@@ -21,7 +21,7 @@ vi.mock("../src/lib/ai/gemini.js", async (load) => ({
 }));
 vi.mock("../src/lib/ai/usage.js", () => ({ tracked: (_p: string, _c: unknown, call: () => unknown) => call(), recordUsage: () => undefined }));
 
-const { basisOf, buildPrompt, firstNameOf, recentTurns, styleOf, systemInstruction, writeAnswer, emptyRetrieved } = await import("../src/modules/assistant/answer.js");
+const { basisOf, withoutStrayMarkers, buildPrompt, firstNameOf, recentTurns, styleOf, systemInstruction, writeAnswer, emptyRetrieved } = await import("../src/modules/assistant/answer.js");
 const { intlHitOf, intlScore } = await import("../src/modules/assistant/intl.js");
 
 const montreal = {
@@ -94,6 +94,50 @@ describe("basis", () => {
     expect(basisOf("A [2].", 1)).toEqual({ text: "A [2].", basis: "library" });
     expect(basisOf("Plain answer.", 0).basis).toBe("general");
   });
+
+  it("takes out every shape of the marker the model writes", () => {
+    const shapes: [string, string][] = [
+      ["BASIS: library", "library"],
+      ["BASIS: General.", "general"],
+      ["(BASIS: mixed)", "mixed"],
+      ["**Basis: Mixed**", "mixed"],
+      ["**BASIS:** library", "library"],
+      ["`BASIS: library`", "library"],
+      ["_BASIS_: general", "general"],
+      ["BASIS: general knowledge", "general"],
+      ["BASIS: mixed — some from sources", "mixed"],
+      ["Basis — mixed", "mixed"],
+      ["Basis - general", "general"],
+      ["ভিত্তি: সাধারণ", "general"],
+      ["BASIS: সাধারণ", "general"],
+      ["**ভিত্তি:** মিশ্র", "mixed"],
+      ["ভিত্তি: লাইব্রেরি", "library"],
+    ];
+    for (const [line, said] of shapes) {
+      // Cited, so the model's word decides between library and mixed; uncited is always general
+      const out = basisOf(`Answer [1].\n\n${line}\n`, 1);
+      expect(out.text, line).toBe("Answer [1].");
+      expect(out.basis, line).toBe(said === "library" ? "library" : "mixed");
+      expect(basisOf(`Answer.\n${line}`, 0)).toEqual({ text: "Answer.", basis: "general" });
+    }
+  });
+
+  it("takes out a marker on the same line as the last sentence", () => {
+    expect(basisOf("This is general guidance; consult a lawyer. BASIS: library", 1)).toEqual({ text: "This is general guidance; consult a lawyer.", basis: "library" });
+    expect(basisOf("সাধারণভাবে এটি প্রযোজ্য। ভিত্তি: মিশ্র", 1)).toEqual({ text: "সাধারণভাবে এটি প্রযোজ্য।", basis: "mixed" });
+  });
+
+  it("leaves the word basis alone inside the answer", () => {
+    const text = "On what basis can bail be refused? The court looks at the offence [1].";
+    expect(basisOf(text, 1).text).toBe(text);
+  });
+});
+
+describe("stray markers", () => {
+  it("drops [n] markers that don't point at a cited source", () => {
+    expect(withoutStrayMarkers("A rule [1]. Another [3][1]. Also [7].", [1])).toBe("A rule [1]. Another [1]. Also.");
+    expect(withoutStrayMarkers("In general, X applies [1].", [])).toBe("In general, X applies.");
+  });
 });
 
 describe("the chat's recent turns", () => {
@@ -147,8 +191,10 @@ describe("persona", () => {
     expect(s).toContain("Never put a [n] marker on anything from your general knowledge");
     expect(s).toContain("Never invent citations, section numbers, case names, dates or penalties");
     expect(s).toContain("BASIS: library");
+    expect(s).toContain("in English exactly as shown");
     expect(s).toContain("not legal advice");
     expect(systemInstruction("en", false, { style: "expert" })).toContain("exact sections, rules and cases");
+    expect(systemInstruction("en", false, { style: "expert" })).toContain("never section numbers or case citations you can't see in the sources");
     expect(systemInstruction("en", false)).toContain("clear and concise");
     expect(systemInstruction("en", false)).not.toContain("first name");
   });
@@ -163,7 +209,7 @@ describe("writing an answer", () => {
   };
 
   it("answers a question the library has nothing for, from general knowledge", async () => {
-    reply("Lawsboi's library doesn't cover this directly, but in general a quasi-contract…\nBASIS: general");
+    reply("Lawsboi's library doesn't cover this directly, but in general a quasi-contract… [1]\n**BASIS:** general knowledge");
     const w = await writeAnswer("What is a quasi-contract in English law?", "en", emptyRetrieved("What is a quasi-contract in English law?", "all"), { caller: {} });
     expect(w).toMatchObject({ basis: "general", citations: [], model: "test-model" });
     expect(w.text).toBe("Lawsboi's library doesn't cover this directly, but in general a quasi-contract…");

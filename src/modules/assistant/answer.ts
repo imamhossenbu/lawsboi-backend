@@ -104,6 +104,8 @@ function leadWith(r: Retrieved, named: { hit: SourceHit; ref: SourceRef }[]): Re
 }
 
 const hitCount = (r: Retrieved) => r.answer.laws.length + r.answer.cases.length + (r.answer.intl?.length ?? 0);
+/** Bangladeshi laws and judgments only: loose international hits mustn't stop the English re-search. */
+const bdCount = (r: Retrieved) => r.answer.laws.length + r.answer.cases.length;
 
 /** Takes turns from two ranked lists (with their refs), skipping repeats, up to `max`. */
 export function interleave<T extends { id: string }, R>(a: { hits: T[]; refs: R[] }, b: { hits: T[]; refs: R[] }, max: number) {
@@ -148,14 +150,14 @@ export function merged(base: Answer, a: Retrieved, b: Retrieved): Retrieved {
 export async function retrieveForAnswer(question: string, scope: Scope, lang: Lang, caller: Caller): Promise<Retrieved> {
   const first = await retrieve(question, scope);
   const bangla = languageOf(question, lang) === "bn";
-  if (!aiConfigured() || (!bangla && hitCount(first) >= 3)) return first;
+  if (!aiConfigured() || (!bangla && bdCount(first) >= 3)) return first;
   try {
     const { terms, provisions } = await searchTerms(question, caller);
     const named = scope === "cases" ? [] : await namedSources(provisions);
     if (!terms) return leadWith(first, named);
     const second = await retrieve(terms, scope, { anyWords: true });
     if (bangla) return leadWith(merged({ query: question, scope, laws: [], cases: [], intl: [] }, second, first), named);
-    if (hitCount(second) <= hitCount(first)) return leadWith(first, named);
+    if (bdCount(second) <= bdCount(first)) return leadWith(first, named);
     return leadWith({ answer: { ...second.answer, query: question }, refs: second.refs }, named);
   } catch {
     return first;
@@ -232,7 +234,7 @@ const STYLE: Record<Style, string> = {
   student:
     "The reader is a law student. Explain in plain language, say what a legal term means the first time you use it, and add one short, concrete example (a sentence or two) of how the rule works in practice.",
   expert:
-    "The reader is a legal professional. Be precise and technical: name the exact sections, rules and cases behind each point (from the sources, or from general knowledge only when you are certain of them), and note the conditions and exceptions that matter.",
+    "The reader is a legal professional. Be precise and technical: name the exact sections, rules and cases behind each point from the sources, and note the conditions and exceptions that matter. From general knowledge, name only well-known instruments or landmark cases, never section numbers or case citations you can't see in the sources.",
   concise: "Keep it clear and concise: the direct answer first, then only the detail the reader needs.",
 };
 
@@ -257,20 +259,41 @@ export function systemInstruction(lang: Lang, short: boolean, persona: Persona =
       ? "Keep it to two or three sentences."
       : "Use short paragraphs; a short list with lines starting \"- \" is fine for steps or elements (use one for next steps). No headings, no bold, no markdown tables.",
     "Only when the reader seems to face a real legal matter, end with one short line that this is general guidance, not legal advice, and they should consult a lawyer about their case. Don't add it to simple or general questions.",
-    "Then, on a line of its own at the very end, write exactly one of BASIS: library (everything you said came from the numbered sources), BASIS: general (none of it did), or BASIS: mixed (both). This line is removed before the reader sees the answer.",
+    "Then, on a line of its own at the very end, write exactly one of BASIS: library (everything you said came from the numbered sources), BASIS: general (none of it did), or BASIS: mixed (both). Write that line in English exactly as shown, even when the answer is in Bangla. It is removed before the reader sees the answer.",
   ].join("\n");
 }
 
-/** The model's closing "BASIS: …" line, taken out of the text, and where the answer came from: what the model says,
- * checked against the citations (cited sources can't be "general", no citations can't be "library"). A missing
- * line falls back to the citations alone. */
+// The closing marker: "BASIS: library", "**BASIS:** general knowledge", "(Basis — mixed)", "ভিত্তি: সাধারণ"… on the
+// last line, alone or after its last sentence, with anything after the value
+const BASIS_MARK = /(?<![\p{L}\p{M}])[([]?[*_`]*\s*(?:basis|ভিত্তি)\s*[*_`]*\s*[:：=—–-]+\s*[*_`]*\s*(library|general|mixed|লাইব্রেরি|সাধারণ|মিশ্র)[^\n]*$/iu;
+const BASIS_WORD: Record<string, Basis> = { library: "library", general: "general", mixed: "mixed", "লাইব্রেরি": "library", "সাধারণ": "general", "মিশ্র": "mixed" };
+
+/** The model's closing "BASIS: …" marker, taken out of the text (it is looked for on the last non-empty line only),
+ * and where the answer came from: what the model says, checked against the citations (cited sources can't be
+ * "general", no citations can't be "library"). A missing marker falls back to the citations alone. */
 export function basisOf(raw: string, cited: number): { text: string; basis: Basis } {
-  const pattern = /^[\s*_`#>\-[(]*basis\s*[:：=-]\s*(library|general|mixed)\b[\s*_`.)\]]*$/gim;
-  const said = [...raw.matchAll(pattern)].at(-1)?.[1]?.toLowerCase() as Basis | undefined;
-  const text = raw.replace(pattern, "").replace(/\n{3,}/g, "\n\n").trim();
+  const lines = raw.split("\n");
+  let last = lines.length - 1;
+  while (last >= 0 && !lines[last]!.trim()) last--;
+  let said: Basis | undefined;
+  if (last >= 0) {
+    const m = lines[last]!.match(BASIS_MARK);
+    if (m) {
+      said = BASIS_WORD[m[1]!.toLowerCase()];
+      lines[last] = lines[last]!.slice(0, m.index).trimEnd();
+    }
+  }
+  const text = lines.slice(0, last + 1).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   if (!cited) return { text, basis: "general" };
   return { text, basis: said === "general" || said === "mixed" ? "mixed" : "library" };
 }
+
+/** Drops every [n] marker that doesn't point at a real source (a general-knowledge answer must carry none). */
+export const withoutStrayMarkers = (text: string, valid: number[]) =>
+  text.replace(/([ \t]*)((?:\[\d{1,2}\])+)/g, (_, space: string, run: string) => {
+    const kept = [...run.matchAll(/\[(\d{1,2})\]/g)].filter((m) => valid.includes(Number(m[1]))).map((m) => m[0]).join("");
+    return kept ? space + kept : "";
+  });
 
 /* ------------------------------------------------------------- small talk */
 
@@ -332,7 +355,7 @@ async function chatReply(question: string, lang: Lang, caller: Caller, earlier: 
       : "Hi! I'm Lexi, Lawsboi's AI legal assistant. Ask me anything about the laws, sections or court judgments of Bangladesh.";
   if (!aiConfigured()) return { text: canned, citations: [], lang, model: null, basis: null };
   try {
-    const chat = earlier.length ? `Earlier in this conversation:\n${historyText(earlier, 600)}\n\n` : "";
+    const chat = earlier.length ? `Earlier in this conversation:\n${historyText(recentTurns(earlier), 600)}\n\n` : "";
     const out = await tracked("assistant.chat", caller, () =>
       generate({
         purpose: "assistant.chat",
@@ -481,7 +504,8 @@ export async function writeAnswer(
     );
     const marked = normaliseMarkers(out.text.trim());
     const indexes = citedIndexes(marked, sources.length);
-    const { text, basis } = basisOf(marked, indexes.length);
+    const { text: unmarked, basis } = basisOf(marked, indexes.length);
+    const text = withoutStrayMarkers(unmarked, indexes);
     // The closing BASIS line was the whole reply: nothing to show
     if (!text) return { text: null, citations: [], lang, model: out.model, basis: null, reason: "invalid", usage: out.usage };
     const citations = indexes.map((n) => citationOf(sources[n - 1]!.hit, n));
