@@ -132,6 +132,26 @@ describe("faqs and pages", () => {
   });
 });
 
+describe("flags by plan id", () => {
+  it("keeps an access and allowance entry for the students and pro plans", async () => {
+    const before = (await admin(request(app).get("/admin/flags"))).body.flags.find((f: { id: string }) => f.id === "aiQuestions");
+    try {
+      const saved = await admin(request(app).patch("/admin/flags/aiQuestions")).send({
+        access: { ...before.access, students: "limited", pro: "full" },
+        allowance: { ...before.allowance, students: 20, pro: null },
+      });
+      expect(saved.status).toBe(200);
+      const listed = (await request(app).get("/content/flags")).body.flags.find((f: { id: string }) => f.id === "aiQuestions");
+      expect(listed.access).toMatchObject({ students: "limited", pro: "full" });
+      expect(listed.allowance).toMatchObject({ students: 20, pro: null });
+      const bad = await admin(request(app).patch("/admin/flags/aiQuestions")).send({ access: { ...before.access, students: "some" } });
+      expect(bad.status).toBe(400);
+    } finally {
+      await db.from("feature_flags").update({ access: before.access, allowance: before.allowance ?? null }).eq("id", "aiQuestions");
+    }
+  });
+});
+
 describe("announcements", () => {
   let id = "";
 
@@ -141,6 +161,15 @@ describe("announcements", () => {
     // The test reader is on the free plan with default settings: in the app yes, product email no
     expect(res.body.reach.inApp).toBeGreaterThanOrEqual(1);
     expect(res.body.reach.banner).toBeGreaterThanOrEqual(res.body.reach.inApp);
+  });
+
+  it("accepts an audience of the students or pro plan, which just reaches nobody yet", async () => {
+    const reach = await admin(request(app).get("/admin/announcements/reach?topic=product&channels=inApp&plans=students,pro"));
+    expect(reach.status).toBe(200);
+    const res = await admin(request(app).post("/admin/announcements")).send({ title: { en: `${PREFIX} students`, bn: "ছাত্র" }, body: { en: "Body", bn: "দেহ" }, topic: "product", plans: ["students"], channels: ["inApp"], mode: "draft" });
+    expect(res.status).toBe(201);
+    expect(res.body.announcement.plans).toEqual(["students"]);
+    expect((await admin(request(app).post("/admin/announcements")).send({ title: { en: `${PREFIX} x`, bn: "x" }, body: { en: "b", bn: "b" }, topic: "product", plans: ["Not A Plan"], channels: ["inApp"] })).status).toBe(400);
   });
 
   it("sends to the bell and marks it read", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { announcementOf, articleGaps, bannerState, gaps, pageGaps, slugify } from "../src/modules/content/shared.js";
+import { accessSchema, allowanceSchema, announcementOf, articleGaps, bannerState, gaps, pageGaps, slugify } from "../src/modules/content/shared.js";
 
 describe("content helpers", () => {
   it("lists the languages text is still missing in", () => {
@@ -35,5 +35,16 @@ describe("content helpers", () => {
     expect(a.channels).toEqual(["inApp", "banner"]);
     expect(a.delivery).toBeUndefined();
     expect(announcementOf({ ...row, status: "sent" }, { reached: { inApp: 3 }, opened: {} }).delivery).toEqual({ reached: { inApp: 3 }, opened: {} });
+  });
+
+  it("takes any plan id in a flag's access and allowance, not a fixed three", () => {
+    const access = { free: "none", students: "limited", pro: "full", researcher: "full" };
+    expect(accessSchema.parse(access)).toEqual(access);
+    expect(allowanceSchema.parse({ students: 20, pro: null })).toEqual({ students: 20, pro: null });
+    // Shape still checked: levels, ids and how many plans
+    expect(accessSchema.safeParse({ students: "some" }).success).toBe(false);
+    expect(accessSchema.safeParse({ "Not A Plan": "full" }).success).toBe(false);
+    expect(allowanceSchema.safeParse({ pro: -1 }).success).toBe(false);
+    expect(accessSchema.safeParse(Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`plan${String.fromCharCode(97 + i)}`, "full"]))).success).toBe(false);
   });
 });

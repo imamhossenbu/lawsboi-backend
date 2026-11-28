@@ -5,7 +5,7 @@ import { parsed, validate } from "../../../middleware/validate.js";
 import { badRequest, unwrap } from "../../../lib/errors.js";
 import { db } from "../../../lib/supabase.js";
 import { logAudit } from "../../audit/service.js";
-import { announcementOf, bannerState, channels, flagPlans, gaps, linkPages, textSchema, toDbChannel, topics, type AnnouncementRow } from "../../content/shared.js";
+import { announcementOf, bannerState, channels, gaps, linkPages, planIdSchema, textSchema, toDbChannel, topics, type AnnouncementRow } from "../../content/shared.js";
 import { deliveries, reach, send, sendDueAnnouncements } from "./service.js";
 
 // Team: announcements to readers. A note in the bell, an email and/or a banner across the reader's dashboard,
@@ -30,7 +30,7 @@ async function withDelivery(rows: AnnouncementRow[]) {
 adminAnnouncementsRouter.get("/", async (_req, res) => {
   await sendDueAnnouncements().catch(() => undefined);
   const rows = unwrap(await db.from("announcements").select("*").order("at", { ascending: false }));
-  res.json({ announcements: await withDelivery(rows), topics, channels, plans: flagPlans, linkPages });
+  res.json({ announcements: await withDelivery(rows), topics, channels, plans: unwrap(await db.from("plans").select("id").eq("active", true).order("id")).map((p) => p.id), linkPages });
 });
 
 /** How many readers the chosen plans, topic and channels would reach right now. */
@@ -39,7 +39,7 @@ adminAnnouncementsRouter.get(
   validate("query", z.object({ plans: z.string().default(""), topic: z.enum(topics), channels: z.string().default("inApp") })),
   async (req, res) => {
     const q = parsed<{ plans: string; topic: (typeof topics)[number]; channels: string }>(req, "query");
-    const planIds = q.plans.split(",").filter((p): p is (typeof flagPlans)[number] => (flagPlans as readonly string[]).includes(p));
+    const planIds = q.plans.split(",").filter((p) => planIdSchema.safeParse(p).success).slice(0, 20);
     const chosen = q.channels.split(",").filter((c): c is (typeof channels)[number] => (channels as readonly string[]).includes(c));
     res.json({ reach: await reach({ planIds, topic: q.topic, channels: chosen.map(toDbChannel) }) });
   },
@@ -49,7 +49,7 @@ const bodySchema = z.object({
   title: textSchema,
   body: textSchema,
   topic: z.enum(topics),
-  plans: z.array(z.enum(flagPlans)).default([]),
+  plans: z.array(planIdSchema).max(20).default([]),
   channels: z.array(z.enum(channels)).min(1, "Pick at least one channel."),
   link: z.enum(linkPages).nullable().default(null),
   bannerUntil: z.string().datetime({ offset: true }).nullable().default(null),

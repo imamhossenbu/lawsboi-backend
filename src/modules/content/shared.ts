@@ -100,15 +100,19 @@ export function pageOf(p: PageRow) {
 
 /* ------------------------------------------------------------------ flags */
 
-export const flagPlans = ["free", "researcher", "professional"] as const;
+/** A plan id as plans use them ("free", "students", "pro", ...). Flags and announcements name plans by id without a
+ * look-up in the schema: an id no plan has just matches nobody. */
+export const planIdSchema = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/, "That isn't a plan id.");
+export const MAX_FLAG_PLANS = 20;
 export const accessLevels = ["full", "limited", "none"] as const;
 export type FlagRow = Tables<"feature_flags">;
 export type FlagEventRow = Tables<"feature_flag_events">;
-export type Access = Record<(typeof flagPlans)[number], (typeof accessLevels)[number]>;
-export type Allowance = Record<(typeof flagPlans)[number], number | null>;
+export type Access = Record<string, (typeof accessLevels)[number]>;
+export type Allowance = Record<string, number | null>;
 
-export const accessSchema = z.object({ free: z.enum(accessLevels), researcher: z.enum(accessLevels), professional: z.enum(accessLevels) });
-export const allowanceSchema = z.object({ free: z.number().int().min(0).nullable(), researcher: z.number().int().min(0).nullable(), professional: z.number().int().min(0).nullable() });
+/** What each plan gets, by plan id. A plan with no entry gets nothing (the reader site reads a missing id as "none"). */
+export const accessSchema = z.record(planIdSchema, z.enum(accessLevels)).refine((r) => Object.keys(r).length <= MAX_FLAG_PLANS, "Too many plans.");
+export const allowanceSchema = z.record(planIdSchema, z.number().int().min(0).nullable()).refine((r) => Object.keys(r).length <= MAX_FLAG_PLANS, "Too many plans.");
 
 /** What the reader site needs to gate a feature. */
 export function flagOf(f: FlagRow) {
