@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadEnv } from "./billing.helpers.js";
 
-// The team plan is inactive until rollout, so the public listing hides it: read the rows straight from the db.
+// The team plan's live state is an operational setting (it may be hidden or on sale): read the rows straight from the db.
 describe("team plan migration", () => {
   let db: typeof import("../src/lib/supabase.js").db;
   beforeAll(async () => {
@@ -9,7 +9,7 @@ describe("team plan migration", () => {
     ({ db } = await import("../src/lib/supabase.js"));
   });
 
-  it("has the team plan row, hidden until rollout", async () => {
+  it("has the team plan row", async () => {
     const { data, error } = await db.from("plans").select("*").eq("id", "team").single();
     expect(error).toBeNull();
     expect(data).toMatchObject({
@@ -19,7 +19,6 @@ describe("team plan migration", () => {
       daily_questions: 50,
       daily_pdfs: 5,
       monthly_case_allowance: null,
-      active: false,
     });
     expect((data!.features as unknown[]).length).toBeGreaterThan(0);
     for (const f of data!.features as { en: string; bn: string }[]) {

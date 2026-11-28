@@ -1,11 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
-import { app, reader, sweep } from "./billing.helpers.js";
+import { app, reader, sweep, holdTeamPlanActive } from "./billing.helpers.js";
 
 vi.setConfig({ testTimeout: 90_000 });
 
-// The team plan is inactive until rollout in the shared database: switch it on for these checkouts only, and always back off.
+// The team plan's live state is an operational setting: switch it on for this run and restore the saved value afterwards.
+let restoreTeamPlan: (() => Promise<void>) | undefined;
 let server: Express;
 let me: Awaited<ReturnType<typeof reader>>;
 let db: typeof import("../src/lib/supabase.js").db;
@@ -19,14 +20,14 @@ beforeAll(async () => {
   ({ db } = await import("../src/lib/supabase.js"));
   await sweep();
   me = await reader(server, "teamco");
-  await db.from("plans").update({ active: true }).eq("id", "team");
+  restoreTeamPlan = await holdTeamPlanActive();
 }, 60_000);
 
 afterAll(async () => {
   try {
     await db.from("payments").delete().eq("user_id", me?.id ?? "");
   } finally {
-    await db.from("plans").update({ active: false }).eq("id", "team");
+    await restoreTeamPlan?.();
     await me?.cleanup();
   }
 });

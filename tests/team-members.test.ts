@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
-import { app, reader, testEmail } from "./billing.helpers.js";
+import { app, reader, testEmail, holdTeamPlanActive } from "./billing.helpers.js";
 
 vi.setConfig({ testTimeout: 90_000 });
 
-// The team plan is inactive until rollout in the shared database: switch it on for these tests only, and always back off.
+// The team plan's live state is an operational setting: switch it on for this run and restore the saved value afterwards.
+let restoreTeamPlan: (() => Promise<void>) | undefined;
 let server: Express;
 let db: typeof import("../src/lib/supabase.js").db;
 let verifyPayment: typeof import("../src/modules/billing/service.js").verifyPayment;
@@ -38,7 +39,7 @@ beforeAll(async () => {
   ({ db } = await import("../src/lib/supabase.js"));
   ({ verifyPayment } = await import("../src/modules/billing/service.js"));
   ({ entitlementsOf } = await import("../src/lib/entitlements.js"));
-  await db.from("plans").update({ active: true }).eq("id", "team");
+  restoreTeamPlan = await holdTeamPlanActive();
   owner = await reader(server, "tm-owner");
   a = await reader(server, "tm-a");
   b = await reader(server, "tm-b");
@@ -60,7 +61,7 @@ afterAll(async () => {
       await db.from("subscriptions").delete().eq("user_id", o.id);
     }
   } finally {
-    await db.from("plans").update({ active: false }).eq("id", "team");
+    await restoreTeamPlan?.();
     for (const p of [owner, a, b, other, otherOwner, lapsedOwner]) await p?.cleanup();
   }
 });

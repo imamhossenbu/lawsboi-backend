@@ -61,3 +61,14 @@ export async function sweep() {
   const { data } = await db.from("profiles").select("id").like("email", `${PREFIX}+%`);
   for (const p of data ?? []) await deleteAccountRow(p.id);
 }
+
+/** Switches the team plan on for a test run and returns a function that restores the value it had (its live state is an
+ * operational setting in the shared database, so never hard-code it). */
+export async function holdTeamPlanActive() {
+  const { db } = await import("../src/lib/supabase.js");
+  const saved = !!(await db.from("plans").select("active").eq("id", "team").single()).data?.active;
+  await db.from("plans").update({ active: true }).eq("id", "team");
+  return async () => {
+    await db.from("plans").update({ active: saved }).eq("id", "team");
+  };
+}
