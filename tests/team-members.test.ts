@@ -1,0 +1,142 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import request from "supertest";
+import type { Express } from "express";
+import { app, reader, testEmail } from "./billing.helpers.js";
+
+vi.setConfig({ testTimeout: 90_000 });
+
+// The team plan is inactive until rollout in the shared database: switch it on for these tests only, and always back off.
+let server: Express;
+let db: typeof import("../src/lib/supabase.js").db;
+let verifyPayment: typeof import("../src/modules/billing/service.js").verifyPayment;
+let entitlementsOf: typeof import("../src/lib/entitlements.js").entitlementsOf;
+type Reader = Awaited<ReturnType<typeof reader>>;
+let owner: Reader;
+let a: Reader;
+let b: Reader;
+let other: Reader;
+let otherOwner: Reader;
+let n = 0;
+const trx = () => `M${(Date.now() + n++).toString(36).toUpperCase().slice(-9)}`.padEnd(10, "X").slice(0, 10);
+const as = (r: Reader) => ({ Authorization: `Bearer ${r.token}` });
+const owners = () => [owner, otherOwner];
+
+async function teamPayment(who: Reader, seats: number) {
+  const { data, error } = await db.from("payments").insert({ user_id: who.id, plan_id: "team", cycle: "monthly", amount: seats * 249, method: "bkash", trx_id: trx(), seats }).select("*").single();
+  if (error) throw error;
+  return data;
+}
+const invite = (who: Reader, email: string) => request(server).post("/billing/team/invites").set(as(who)).send({ email });
+const tokenOf = async (email: string) => (await db.from("team_group_members").select("token").eq("invited_email", email.toLowerCase()).single()).data!.token;
+
+beforeAll(async () => {
+  server = await app();
+  ({ db } = await import("../src/lib/supabase.js"));
+  ({ verifyPayment } = await import("../src/modules/billing/service.js"));
+  ({ entitlementsOf } = await import("../src/lib/entitlements.js"));
+  await db.from("plans").update({ active: true }).eq("id", "team");
+  owner = await reader(server, "tm-owner");
+  a = await reader(server, "tm-a");
+  b = await reader(server, "tm-b");
+  other = await reader(server, "tm-other");
+  otherOwner = await reader(server, "tm-oo");
+  await verifyPayment(await teamPayment(owner, 3), null);
+  await verifyPayment(await teamPayment(otherOwner, 2), null);
+}, 90_000);
+
+afterAll(async () => {
+  try {
+    for (const o of owners()) {
+      if (!o) continue;
+      const ids = ((await db.from("team_groups").select("id").eq("owner_id", o.id)).data ?? []).map((g) => g.id);
+      if (ids.length) await db.from("team_group_members").delete().in("group_id", ids);
+      await db.from("team_groups").delete().eq("owner_id", o.id);
+      await db.from("payments").delete().eq("user_id", o.id);
+      await db.from("subscriptions").delete().eq("user_id", o.id);
+    }
+  } finally {
+    await db.from("plans").update({ active: false }).eq("id", "team");
+    for (const p of [owner, a, b, other, otherOwner]) await p?.cleanup();
+  }
+});
+
+describe("team members", () => {
+  it("owner invites an address: 201, row invited", async () => {
+    const res = await invite(owner, a.email.toUpperCase());
+    expect(res.status).toBe(201);
+    expect(res.body.member).toMatchObject({ email: a.email, status: "invited" });
+    const row = await db.from("team_group_members").select("*").eq("id", res.body.member.id).single();
+    expect(row.data).toMatchObject({ status: "invited", user_id: null, invited_email: a.email });
+  });
+
+  it("refuses duplicates, the owner's own email and a non-owner", async () => {
+    expect((await invite(owner, a.email)).status).toBe(409);
+    expect((await invite(owner, owner.email)).status).toBe(409);
+    expect((await invite(a, b.email)).status).toBe(403);
+    expect((await request(server).post("/billing/team/invites").set(as(owner)).send({ email: "nope" })).status).toBe(400);
+  });
+
+  it("a full group answers 409 seats full (3 seats = owner + 2)", async () => {
+    expect((await invite(owner, b.email)).status).toBe(201);
+    const res = await invite(owner, testEmail("tm-third"));
+    expect(res.status).toBe(409);
+    expect(res.body.error.details).toEqual({ seats: "full" });
+  });
+
+  it("accept with a mismatched email: 409; unknown token: 404", async () => {
+    const res = await request(server).post("/billing/team/accept").set(as(other)).send({ token: await tokenOf(a.email) });
+    expect(res.status).toBe(409);
+    expect(res.body.error.details).toEqual({ email: "mismatch" });
+    expect((await request(server).post("/billing/team/accept").set(as(a)).send({ token: crypto.randomUUID() })).status).toBe(404);
+  });
+
+  it("accept with the matching email: active, entitlements flip to team", async () => {
+    const res = await request(server).post("/billing/team/accept").set(as(a)).send({ token: await tokenOf(a.email) });
+    expect(res.status).toBe(200);
+    expect(await entitlementsOf(a.id)).toMatchObject({ planId: "team", kind: "team" });
+  });
+
+  it("GET shows the list to the owner and to a member, with roles", async () => {
+    const o = await request(server).get("/billing/team").set(as(owner));
+    expect(o.status).toBe(200);
+    expect(o.body.team).toMatchObject({ role: "owner", seats: 3 });
+    expect(o.body.team.members).toHaveLength(2);
+    expect(o.body.team.members.find((m: { email: string }) => m.email === a.email)).toMatchObject({ status: "active", name: expect.any(String) });
+    const m = await request(server).get("/billing/team").set(as(a));
+    expect(m.body.team.role).toBe("member");
+    expect(m.body.team.members).toHaveLength(2);
+    expect(JSON.stringify(m.body)).not.toMatch(/token/);
+    expect((await request(server).get("/billing/team").set(as(other))).body).toEqual({ team: null });
+  });
+
+  it("accept while active in another group: 409", async () => {
+    const inv = await invite(otherOwner, a.email);
+    expect(inv.status).toBe(409);
+    // an invite for a (still invited) user is fine, but accepting while active elsewhere is not
+    const row = await db.from("team_group_members").insert({ group_id: (await db.from("team_groups").select("id").eq("owner_id", otherOwner.id).single()).data!.id, invited_email: a.email, token: crypto.randomUUID(), status: "invited" }).select("token").single();
+    const res = await request(server).post("/billing/team/accept").set(as(a)).send({ token: row.data!.token });
+    expect(res.status).toBe(409);
+  });
+
+  it("accept after the subscription lapsed: 410", async () => {
+    const group = (await db.from("team_groups").select("subscription_id").eq("owner_id", owner.id).single()).data!;
+    const tok = await tokenOf(b.email);
+    await db.from("subscriptions").update({ status: "expired" }).eq("id", group.subscription_id);
+    try {
+      expect((await request(server).post("/billing/team/accept").set(as(b)).send({ token: tok })).status).toBe(410);
+      expect((await request(server).get("/billing/team").set(as(owner))).body).toEqual({ team: null });
+    } finally {
+      await db.from("subscriptions").update({ status: "active" }).eq("id", group.subscription_id);
+    }
+  });
+
+  it("only the owner removes a member; entitlements fall back", async () => {
+    const list = await request(server).get("/billing/team").set(as(owner));
+    const mine = list.body.team.members.find((m: { email: string }) => m.email === a.email);
+    expect((await request(server).delete(`/billing/team/members/${mine.id}`).set(as(a))).status).toBe(403);
+    expect((await request(server).delete(`/billing/team/members/${mine.id}`).set(as(otherOwner))).status).toBe(404);
+    expect((await request(server).delete(`/billing/team/members/${mine.id}`).set(as(owner))).status).toBe(204);
+    expect(await entitlementsOf(a.id)).toMatchObject({ planId: "free" });
+    expect((await request(server).delete(`/billing/team/members/${mine.id}`).set(as(owner))).status).toBe(404);
+  });
+});

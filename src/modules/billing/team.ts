@@ -1,5 +1,11 @@
-import { unwrap } from "../../lib/errors.js";
+import { env } from "../../config/env.js";
+import { conflict, forbidden, gone, unwrap } from "../../lib/errors.js";
+import { logger } from "../../lib/logger.js";
+import { sendMail } from "../../lib/mail/send.js";
+import type { Lang } from "../../lib/mail/templates/layout.js";
+import { teamInviteMail } from "../../lib/mail/templates/team.js";
 import { db } from "../../lib/supabase.js";
+import type { Tables } from "../../types/database.js";
 import type { PaymentRow, SubscriptionRow } from "./shared.js";
 
 // Team groups: one verified team payment makes (or renews) the owner's group; members borrow its plan.
@@ -20,4 +26,83 @@ export async function activeTeamPlanOf(userId: string): Promise<string | null> {
   if (!group.data) return null;
   const sub = await db.from("subscriptions").select("plan_id").eq("id", group.data.subscription_id).eq("status", "active").maybeSingle();
   return sub.data?.plan_id ?? null;
+}
+
+const memberOf = (m: Tables<"team_group_members">, name: string | null = null) => ({ id: m.id, email: m.invited_email, name, status: m.status, joinedAt: m.joined_at });
+
+/** The group's subscription when it is still active, with the group; null otherwise. */
+async function liveGroup(groupId: string) {
+  const group = await db.from("team_groups").select("*").eq("id", groupId).maybeSingle();
+  if (!group.data) return null;
+  const sub = await db.from("subscriptions").select("renews_at").eq("id", group.data.subscription_id).eq("status", "active").maybeSingle();
+  return sub.data ? { group: group.data, renewsAt: sub.data.renews_at } : null;
+}
+
+/** The reader's team, as owner or active member, only while its subscription is active. Never exposes tokens. */
+export async function teamOf(userId: string) {
+  const owned = await db.from("team_groups").select("id").eq("owner_id", userId).maybeSingle();
+  let groupId = owned.data?.id;
+  if (!groupId) {
+    const m = await db.from("team_group_members").select("group_id").eq("user_id", userId).eq("status", "active").maybeSingle();
+    groupId = m.data?.group_id;
+  }
+  if (!groupId) return null;
+  const live = await liveGroup(groupId);
+  if (!live) return null;
+  const members = unwrap(await db.from("team_group_members").select("*").eq("group_id", groupId).order("invited_at"));
+  const ids = [live.group.owner_id, ...members.map((m) => m.user_id).filter((x): x is string => !!x)];
+  const profiles = unwrap(await db.from("profiles").select("id, name").in("id", ids));
+  const nameOf = new Map(profiles.map((p) => [p.id, p.name]));
+  return {
+    role: live.group.owner_id === userId ? ("owner" as const) : ("member" as const),
+    name: nameOf.get(live.group.owner_id) ?? "",
+    seats: live.group.seats,
+    renewsAt: live.renewsAt,
+    members: members.map((m) => memberOf(m, m.user_id ? (nameOf.get(m.user_id) ?? null) : null)),
+  };
+}
+
+/** Owner invites an address: checks capacity and duplicates, stores the row, then mails it (a mail failure never fails the invite). */
+export async function inviteMember(owner: { id: string; name: string; lang: Lang }, rawEmail: string) {
+  const email = rawEmail.trim().toLowerCase();
+  const group = await db.from("team_groups").select("*").eq("owner_id", owner.id).maybeSingle();
+  if (!group.data) throw forbidden("Only a team owner can invite.");
+  if (!(await liveGroup(group.data.id))) throw gone("Your team plan is no longer active.");
+  const ownerProfile = await db.from("profiles").select("email").eq("id", owner.id).single();
+  if (ownerProfile.data?.email.toLowerCase() === email) throw conflict("That's your own address.", { email: "owner" });
+  const members = unwrap(await db.from("team_group_members").select("invited_email").eq("group_id", group.data.id));
+  if (members.some((m) => m.invited_email === email)) throw conflict("That address is already invited.", { email: "exists" });
+  if (members.length >= group.data.seats - 1) throw conflict("Every seat is taken.", { seats: "full" });
+  const invitee = await db.from("profiles").select("id, lang").ilike("email", email).maybeSingle();
+  if (invitee.data) {
+    const active = await db.from("team_group_members").select("id").eq("user_id", invitee.data.id).eq("status", "active").maybeSingle();
+    if (active.data) throw conflict("That person is already in a team.", { email: "in_team" });
+  }
+  const row = unwrap(await db.from("team_group_members").insert({ group_id: group.data.id, invited_email: email, token: crypto.randomUUID(), status: "invited" }).select("*").single());
+  const lang = invitee.data?.lang ?? owner.lang;
+  try {
+    await sendMail({ to: email, ...teamInviteMail({ ownerName: owner.name, url: `${env.READER_URL}/${lang ?? "bn"}/dashboard/plan?team=${row.token}` }, lang) });
+  } catch (err) {
+    logger.error({ err, to: email }, "team invite mail failed");
+  }
+  return memberOf(row);
+}
+
+/** Owner removes an invited or active member of their own group. */
+export async function removeMember(ownerId: string, memberId: string) {
+  const group = await db.from("team_groups").select("id").eq("owner_id", ownerId).maybeSingle();
+  if (!group.data) throw forbidden("Only a team owner can remove members.");
+  unwrap(await db.from("team_group_members").delete().eq("id", memberId).eq("group_id", group.data.id).select("id").single(), "That member");
+}
+
+/** The invited person joins with the token from the mail. */
+export async function acceptInvite(reader: { id: string; email: string }, token: string) {
+  const invite = unwrap(await db.from("team_group_members").select("*").eq("token", token).maybeSingle(), "That invitation");
+  if (invite.invited_email.toLowerCase() !== reader.email.toLowerCase()) throw conflict("This invitation is for another email address.", { email: "mismatch" });
+  if (invite.status === "active" && invite.user_id === reader.id) return memberOf(invite);
+  const active = await db.from("team_group_members").select("id").eq("user_id", reader.id).eq("status", "active").maybeSingle();
+  if (active.data) throw conflict("You're already in a team.", { team: "joined" });
+  if (!(await liveGroup(invite.group_id))) throw gone("This team plan is no longer active.");
+  const joined = unwrap(await db.from("team_group_members").update({ user_id: reader.id, status: "active", joined_at: new Date().toISOString() }).eq("id", invite.id).eq("status", "invited").select("*").single());
+  return memberOf(joined);
 }

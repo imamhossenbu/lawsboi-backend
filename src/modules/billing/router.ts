@@ -10,6 +10,7 @@ import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { currentSubscription, featureMatrix, listPlans, setAutoRenew, submitPayment } from "./service.js";
 import { assertStudentCheckout, createVerification, idCardUpload } from "./verification.js";
+import { acceptInvite, inviteMember, removeMember, teamOf } from "./team.js";
 import { cycles, methods, paymentOf, subscriptionOf, walletOf } from "./shared.js";
 
 // Readers: the plans on sale, where to send money, and their own subscription and payments.
@@ -111,4 +112,24 @@ billingRouter.get("/payments/:id/invoice", requireReader, validate("params", z.o
   const row = unwrap(payment, "That payment");
   const { bytes, name } = await invoiceFor(row, q.lang ?? me.lang);
   sendPdf(res, bytes, name, !!q.inline);
+});
+
+// Team plans: the owner's invites and the members' list
+
+billingRouter.get("/team", requireReader, async (req, res) => {
+  res.json({ team: await teamOf(req.reader!.id) });
+});
+
+billingRouter.post("/team/invites", requireReader, validate("body", z.object({ email: z.string().trim().toLowerCase().email().max(254) })), async (req, res) => {
+  const me = req.reader!;
+  res.status(201).json({ member: await inviteMember({ id: me.id, name: me.name, lang: me.lang }, req.body.email) });
+});
+
+billingRouter.delete("/team/members/:id", requireReader, validate("params", z.object({ id: z.string().uuid() })), async (req, res) => {
+  await removeMember(req.reader!.id, parsed<{ id: string }>(req, "params").id);
+  res.status(204).end();
+});
+
+billingRouter.post("/team/accept", requireReader, validate("body", z.object({ token: z.string().min(1).max(100) })), async (req, res) => {
+  res.json({ member: await acceptInvite({ id: req.reader!.id, email: req.reader!.email }, req.body.token) });
 });

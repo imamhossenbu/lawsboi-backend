@@ -6,6 +6,7 @@ export type ErrorCode =
   | "forbidden"
   | "not_found"
   | "conflict"
+  | "gone"
   | "too_many_requests"
   | "unavailable";
 
@@ -15,6 +16,7 @@ const statuses: Record<ErrorCode, number> = {
   forbidden: 403,
   not_found: 404,
   conflict: 409,
+  gone: 410,
   too_many_requests: 429,
   unavailable: 503,
 };
@@ -36,6 +38,7 @@ export const badRequest = (message: string, details?: Record<string, string>) =>
 export const unauthorized = (message = "Sign in to continue.") => new HttpError("unauthorized", message);
 export const forbidden = (message = "You can't do that.", details?: Record<string, string>) => new HttpError("forbidden", message, details);
 export const notFound = (what = "That") => new HttpError("not_found", `${what} wasn't found.`);
+export const gone = (message: string) => new HttpError("gone", message);
 export const conflict = (message: string, details?: Record<string, string>) => new HttpError("conflict", message, details);
 
 /** Turns a Supabase error into a thrown HttpError or returns the data, so services read as straight lines. */
