@@ -32,6 +32,9 @@ export async function hasApprovedVerification(userId: string): Promise<boolean> 
  * and uploads must be possible. Throws before any payment is made. */
 export async function assertStudentCheckout(userId: string, planId: string, input: { university?: string; session?: string }, file: unknown) {
   if (planId !== STUDENT_PLAN || (await hasApprovedVerification(userId))) return false;
+  // Grandfathered researcher subscribers keep their access until it lapses: no ID asked while the plan is current
+  const { data: profile } = await db.from("profiles").select("plan_id").eq("id", userId).maybeSingle();
+  if (profile?.plan_id === "researcher") return false;
   const missing: Record<string, string> = {};
   if (!input.university) missing.university = "Enter your university.";
   if (!input.session) missing.session = "Enter your session.";

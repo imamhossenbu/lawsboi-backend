@@ -120,3 +120,29 @@ describe("SMS with no payment, repeats and others", () => {
     expect((await ingest("Your bKash verification code is 482913. Do not share it.")).status).toBe("ignored");
   });
 });
+
+describe("SMS and a student ID under review", () => {
+  it("matches but leaves the payment awaiting and the verification untouched", async () => {
+    const { db } = await import("../src/lib/supabase.js");
+    const other = await reader(server, "sms-idreview");
+    try {
+      const id = trx("D");
+      const res = await request(server).post("/billing/checkout").set(auth(other.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId: id });
+      // No approved ID on file: the plain JSON checkout is refused, so seed the awaiting verification by hand
+      expect(res.status).toBe(400);
+      await db.from("student_verifications").insert({ user_id: other.id, university: "Test University", session: "2023", id_card_path: `student-ids/${other.id}/seed`, status: "approved" });
+      const pay = await request(server).post("/billing/checkout").set(auth(other.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId: id });
+      expect(pay.status).toBe(201);
+      const row = (await db.from("payments").select("id").eq("public_id", pay.body.payment.id).single()).data!;
+      await db.from("student_verifications").update({ status: "awaiting" }).eq("user_id", other.id);
+      await db.from("student_verifications").update({ payment_id: row.id }).eq("user_id", other.id);
+      const sms = await ingest(bkash(pay.body.payment.amount, id));
+      expect(sms.status).toBe("matched");
+      expect((await db.from("payments").select("status").eq("id", row.id).single()).data?.status).toBe("awaiting");
+      expect((await db.from("student_verifications").select("status,reviewed_by").eq("user_id", other.id).single()).data).toMatchObject({ status: "awaiting", reviewed_by: null });
+    } finally {
+      await db.from("student_verifications").delete().eq("user_id", other.id);
+      await other.cleanup();
+    }
+  });
+});

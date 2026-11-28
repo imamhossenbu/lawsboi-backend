@@ -6,6 +6,7 @@ import { notifyTeam, smsSettings } from "../../lib/telegram.js";
 import type { Tables } from "../../types/database.js";
 import { notifyPayment } from "../admin/billing/mail.js";
 import { verifyPayment } from "../billing/service.js";
+import { verificationOfPayment } from "../billing/verification.js";
 import { normalizeTrxId } from "../billing/shared.js";
 import { parseSms } from "./parse.js";
 
@@ -79,8 +80,10 @@ export async function settle(sms: SmsRow, payment: PaymentRow, autoVerify: boole
     db.from("plans").select("*").eq("id", payment.plan_id).maybeSingle(),
   ]);
   const name = reader.data?.name ?? "a reader";
-  if (reason || !autoVerify || payment.status !== "awaiting") {
-    void notifyTeam(`⚠️ SMS matched ${payment.public_id} (${name}) but it needs a look: ${reason ?? (payment.status !== "awaiting" ? `payment is ${payment.status}` : "auto-verify is off")}.\n${taka(payment.amount)} · ${payment.trx_id}`, "payments");
+  // A Students payment with an ID card still awaiting review is never auto-verified: a person looks at the card
+  const idReview = !reason && autoVerify && payment.status === "awaiting" && (await verificationOfPayment(payment.id))?.status === "awaiting";
+  if (reason || !autoVerify || payment.status !== "awaiting" || idReview) {
+    void notifyTeam(`⚠️ SMS matched ${payment.public_id} (${name}) but it needs a look: ${reason ?? (payment.status !== "awaiting" ? `payment is ${payment.status}` : idReview ? "needs ID review" : "auto-verify is off")}.\n${taka(payment.amount)} · ${payment.trx_id}`, "payments");
     return { sms: linked, payment, verified: false };
   }
   const verified = await verifyPayment(payment, reviewerId);

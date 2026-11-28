@@ -155,6 +155,11 @@ describe("plans management", () => {
     expect(created.body.plan.cycles).toEqual(["monthly"]);
     const edited = await request(server).patch(`/admin/billing/plans/${id}`).set(auth(admin)).send({ price: { monthly: 1500, yearly: 15000 } });
     expect(edited.body.plan.price).toEqual({ monthly: 1500, yearly: 15000 });
+    const limited = await request(server).patch(`/admin/billing/plans/${id}`).set(auth(admin)).send({ limits: { dailyQuestions: 7, dailyPdfs: 3, monthlyCaseAllowance: 9 } });
+    expect(limited.status).toBe(200);
+    const { db } = await import("../src/lib/supabase.js");
+    const audit = (await db.from("audit_logs").select("changes").eq("action", "plan.edit").order("at", { ascending: false }).limit(1).single()).data;
+    expect((audit?.changes as { field: string }[]).map((c) => c.field).sort()).toEqual(["dailyPdfs", "dailyQuestions", "monthlyCaseAllowance"]);
     const copy = await request(server).post(`/admin/billing/plans/${id}/duplicate`).set(auth(admin));
     expect(copy.status).toBe(201);
     expect(copy.body.plan.active).toBe(false);

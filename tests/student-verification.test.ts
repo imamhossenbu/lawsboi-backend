@@ -110,6 +110,15 @@ describe("student ID at checkout", () => {
     expect(await rows(me.id)).toHaveLength(1);
   });
 
+  it("asks a reader currently on researcher for no ID: plain JSON succeeds and no verification is made", async () => {
+    const me = await student("sv-researcher");
+    const { db } = await import("../src/lib/supabase.js");
+    await db.from("profiles").update({ plan_id: "researcher", cycle: "monthly" }).eq("id", me.id);
+    const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ ...base, trxId: trx() });
+    expect(res.status).toBe(201);
+    expect(await rows(me.id)).toHaveLength(0);
+  });
+
   it("leaves other plans alone: a pro checkout ignores ID fields and takes no verification", async () => {
     const me = await student("sv-pro");
     const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "pro", cycle: "monthly", method: "bkash", trxId: trx(), university: "DU", session: "2023" });

@@ -61,4 +61,17 @@ describe("GET /catalogue/laws/:slug/pdf", () => {
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/pdf/);
   });
+
+  it("answers 403 to everyone, pro included, while the pdfDownload switch is off", async () => {
+    const { db } = await import("../src/lib/supabase.js");
+    await db.from("feature_flags").update({ enabled: false }).eq("id", "pdfDownload");
+    try {
+      const res = await request(server).get("/catalogue/laws/cpc-1908/pdf?sections=1").set("Authorization", `Bearer ${pro.token}`);
+      expect(res.status).toBe(403);
+      expect(res.headers["content-type"]).toMatch(/json/);
+      expect(res.body.error.message).toMatch(/[ঀ-৿]/);
+    } finally {
+      await db.from("feature_flags").update({ enabled: true }).eq("id", "pdfDownload");
+    }
+  });
 });

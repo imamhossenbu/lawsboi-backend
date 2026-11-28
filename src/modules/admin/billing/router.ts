@@ -95,6 +95,9 @@ adminBillingRouter.patch("/plans/:id", requirePermission("plans.edit"), validate
     ...(b.name && (b.name.en !== before.name || b.name.bn !== before.name_bn) ? [{ field: "name", from: { en: before.name, bn: before.name_bn }, to: plan.name }] : []),
     ...(b.price && b.price.monthly !== before.price_monthly ? [{ field: "price", from: before.price_monthly, to: b.price.monthly }] : []),
     ...(b.price && b.price.yearly !== before.price_yearly ? [{ field: "yearlyPrice", from: before.price_yearly, to: b.price.yearly }] : []),
+    ...(b.limits && b.limits.dailyQuestions !== before.daily_questions ? [{ field: "dailyQuestions", from: before.daily_questions, to: b.limits.dailyQuestions }] : []),
+    ...(b.limits && b.limits.dailyPdfs !== before.daily_pdfs ? [{ field: "dailyPdfs", from: before.daily_pdfs, to: b.limits.dailyPdfs }] : []),
+    ...(b.limits && b.limits.monthlyCaseAllowance !== before.monthly_case_allowance ? [{ field: "monthlyCaseAllowance", from: before.monthly_case_allowance, to: b.limits.monthlyCaseAllowance }] : []),
   ];
   await logAudit(req, { action: "plan.edit", target: planLabel(plan), changes });
   res.json({ plan });

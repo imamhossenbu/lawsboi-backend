@@ -3,7 +3,8 @@ import { db } from "../src/lib/supabase.js";
 import { sendMail } from "../src/lib/mail/send.js";
 import { subscriptionNoticeMail } from "../src/lib/mail/templates/subscription.js";
 
-// One-off, run by the owner BEFORE deploying the expiry job: every active subscriber whose renewal date has
+// One-off, run by the owner FROM THE BRANCH after the migrations and BEFORE the API is merged or deployed (the expiry job
+// must not be live anywhere first): every active subscriber whose renewal date has
 // already passed is told the expiry rule takes effect 7 days from now, and their renews_at moves to that date so
 // the job doesn't cut them off unannounced. Safe to re-run: a bumped row is no longer in the past, so it is skipped.
 //   npx tsx --env-file=.env scripts/notify-expired.ts

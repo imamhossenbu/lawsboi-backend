@@ -263,15 +263,18 @@ Phasing (owner approved) — each phase ships with the site working:
 
 ## Rollout
 
-Deploy in this order:
+Deploy in this order. The expiry job must not go live anywhere before the notice mail has gone out, so the script runs from the branch, ahead of the merge:
 
-1. **lawsboi-api** first. Apply its migrations with `npm run db:migrate`:
+1. **Migrations**, from the branch, with `npm run db:migrate` in lawsboi-api (they are additive; the old API keeps working on them):
    - `20261128_100` pricing plans
    - `20261128_200` subscription expiry
    - `20261128_300` feature matrix
    - `20261128_400` feature-flag plan entries
-2. Run `npx tsx --env-file=.env scripts/notify-expired.ts` **once**. It mails already-overdue subscribers a dated notice and moves their `renews_at` 7 days out. It is idempotent, so a re-run is safe but unnecessary.
-3. **lawsboi** (reader) and **lawsboi-admin**. Both deploy from main; lawsboi builds on Netlify.
+   - `20261128_500` students get unlimited saved items
+2. **Notice mail**, still from the branch and before the expiry job is live anywhere: run `npx tsx --env-file=.env scripts/notify-expired.ts` **once**. It mails already-overdue subscribers a dated notice and moves their `renews_at` 7 days out. It is idempotent, so a re-run is safe but unnecessary.
+3. **Merge and deploy lawsboi-api** (the expiry job starts now; nobody is cut off for 7 days).
+4. **Deploy lawsboi (reader) IMMEDIATELY after the API.** The old reader's `/api/pdf` sends no sign-in token, so every PDF download answers 401 from the moment the new API is live until the new reader ships. lawsboi builds on Netlify from main.
+5. **Deploy lawsboi-admin** last.
 
 After deploy, the owner should:
 
