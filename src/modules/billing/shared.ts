@@ -151,6 +151,8 @@ export function paymentOf(p: PaymentRow) {
     plan: p.plan_id,
     cycle: p.cycle,
     amount: p.amount,
+    // How many seats a team payment bought; null for a personal plan
+    seats: p.seats ?? null,
     method: p.method,
     trxId: p.trx_id,
     status: p.status,

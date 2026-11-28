@@ -41,6 +41,8 @@ const checkoutSchema = z.object({
   // For a first-time student: with the ID card, as multipart text fields. Whether they are needed depends on the reader.
   university: z.string().trim().min(1).max(120).optional(),
   session: z.string().trim().min(1).max(40).optional(),
+  // Team plans: multipart sends text, hence coerce
+  seats: z.coerce.number().int().min(2).max(5).optional(),
 });
 
 billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", checkoutSchema), async (req, res) => {

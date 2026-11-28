@@ -53,11 +53,17 @@ export interface CheckoutInput {
   cycle: Cycle;
   method: Method;
   trxId: string;
+  /** Team plans only: how many seats the payment buys. */
+  seats?: number;
 }
 
 /** The reader paid into a wallet and typed the transaction id: an awaiting payment for the team to verify. */
 export async function submitPayment(user: ProfileRow, input: CheckoutInput): Promise<PaymentRow> {
   const plan = assertSellable(await db.from("plans").select("*").eq("id", input.plan).maybeSingle().then((r) => r.data), input.cycle);
+  // A team plan is bought per seat; a personal plan has no seats to count
+  if (plan.kind === "team" && input.seats === undefined) throw badRequest("Choose how many seats.", { seats: "required" });
+  if (plan.kind !== "team" && input.seats !== undefined) throw badRequest("Seats only apply to a team plan.", { seats: "unexpected" });
+  const seats = plan.kind === "team" ? input.seats! : null;
   const wallet = await db.from("wallet_accounts").select("*").eq("method", input.method).maybeSingle();
   if (!wallet.data?.enabled) throw badRequest("That payment method isn't available right now.", { method: "unavailable" });
   if (!isTrxId(input.method, input.trxId)) throw badRequest("That doesn't look like a transaction id from that wallet.", { trxId: "shape" });
@@ -71,7 +77,7 @@ export async function submitPayment(user: ProfileRow, input: CheckoutInput): Pro
   return unwrap(
     await db
       .from("payments")
-      .insert({ user_id: user.id, plan_id: plan.id, cycle: input.cycle, amount: priceOf(plan, input.cycle), method: input.method, trx_id: trxId })
+      .insert({ user_id: user.id, plan_id: plan.id, cycle: input.cycle, amount: priceOf(plan, input.cycle) * (seats ?? 1), seats, method: input.method, trx_id: trxId })
       .select("*")
       .single(),
   );
