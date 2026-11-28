@@ -1,16 +1,18 @@
 import { dayStart, entitlementsOf } from "../../lib/entitlements.js";
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
-import { usage } from "../assistant/service.js";
+import { monthStart as dhakaMonthStart, usage } from "../assistant/service.js";
+import { nextMonth, orgUsage } from "../orgs/service.js";
 import { ALLOWANCE, monthStart } from "../catalogue/access.service.js";
 
-/** The dashboard meters, counted the way the enforcing services count so they never disagree with the wall. */
-export async function limitsOf(userId: string) {
+/** The dashboard meters, counted the way the enforcing services count so they never disagree with the wall. Own PDFs
+ * count only downloads the campus pool didn't pay for; on a licensed campus `campus` carries the org's monthly pools. */
+export async function limitsOf(userId: string, ip?: string | null) {
   const day = dayStart();
   const [questions, e, pdfRows, caseRows] = await Promise.all([
-    usage(userId),
-    entitlementsOf(userId),
-    db.from("pdf_downloads").select("kind,slug").eq("user_id", userId).gte("at", day.toISOString()),
+    usage(userId, ip),
+    entitlementsOf(userId, ip),
+    db.from("pdf_downloads").select("kind,slug").eq("user_id", userId).is("org_id", null).gte("at", day.toISOString()),
     db.from("reading_access").select("item").eq("user_id", userId).eq("kind", "judgment").gte("at", monthStart()).limit(20_000),
   ]);
   const pdfs = { used: new Set(unwrap(pdfRows).map((r) => `${r.kind}:${r.slug}`)).size, limit: e.dailyPdfs, resetsAt: questions.resetsAt };
@@ -24,5 +26,15 @@ export async function limitsOf(userId: string) {
     const now = new Date(monthStart());
     cases = { used: items.size, limit, resetsAt: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString() };
   }
-  return { questions, pdfs, cases };
+  let campus = null;
+  if (e.org) {
+    const pooled = await orgUsage(e.org.id);
+    const resetsAt = nextMonth(dhakaMonthStart()).toISOString();
+    campus = {
+      org: e.org.name,
+      questions: { used: pooled.questions, limit: e.org.monthlyQuestions, resetsAt },
+      pdfs: { used: pooled.pdfs, limit: e.org.monthlyPdfs, resetsAt },
+    };
+  }
+  return { questions, pdfs, cases, campus };
 }

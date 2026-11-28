@@ -24,3 +24,30 @@ export async function orgForIp(ip: string | null): Promise<OrgShape | null> {
     return null;
   }
 }
+
+/** The first instant of the Dhaka month after the one `start` opens. */
+export function nextMonth(start: Date) {
+  const dhaka = new Date(start.getTime() + 6 * 3_600_000);
+  return new Date(Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth() + 1, 1) - 6 * 3_600_000);
+}
+
+/** This Dhaka month's pooled use: questions asked on the org's pool, and PDFs counted like a reader's own (distinct
+ * `kind:slug` per Dhaka day, summed over the month). */
+export async function orgUsage(orgId: string): Promise<{ questions: number; pdfs: number }> {
+  // Imported here: assistant/service reaches entitlements, which imports this module
+  const [{ monthStart }, { dayStart }, { fetchAll }] = await Promise.all([
+    import("../assistant/service.js"),
+    import("../../lib/entitlements.js"),
+    import("../catalogue/shared.js"),
+  ]);
+  const since = monthStart().toISOString();
+  const [questions, pdfRows] = await Promise.all([
+    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("org_id", orgId).gte("created_at", since),
+    fetchAll<{ id: number; kind: string; slug: string; at: string }>((a, z) =>
+      db.from("pdf_downloads").select("id,kind,slug,at").eq("org_id", orgId).gte("at", since).order("id").range(a, z),
+    ),
+  ]);
+  if (questions.error) throw new Error(`Database: ${questions.error.message}`);
+  const pdfs = new Set(pdfRows.map((r) => `${dayStart(new Date(r.at)).getTime()}:${r.kind}:${r.slug}`)).size;
+  return { questions: questions.count ?? 0, pdfs };
+}

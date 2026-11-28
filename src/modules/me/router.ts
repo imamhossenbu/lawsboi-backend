@@ -9,6 +9,7 @@ import { changePassword, deleteAccount } from "../auth/service.js";
 import { updateAccount } from "../../lib/accounts.js";
 import { profileOf } from "./service.js";
 import { limitsOf } from "./limits.js";
+import { viewerIp } from "../../lib/viewer-ip.js";
 
 export const meRouter = Router();
 meRouter.use(requireReader);
@@ -18,7 +19,7 @@ meRouter.get("/", (req, res) => {
 });
 
 meRouter.get("/limits", async (req, res) => {
-  res.json(await limitsOf(req.reader!.id));
+  res.json(await limitsOf(req.reader!.id, viewerIp(req)));
 });
 
 const patchSchema = z

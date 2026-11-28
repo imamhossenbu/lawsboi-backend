@@ -7,7 +7,8 @@ import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { fetchAll } from "../catalogue/shared.js";
 import { emptyRetrieved, isAboutLawsboi, isSmallTalk, readImages, withImageTerms, retrieveForAnswer, retrieveForFollowUp, withWriting, writeAnswer, type Turn } from "./answer.js";
-import { assertAllowance, pinnedSource, usage, withPinned, type AskContext } from "./service.js";
+import { assertAllowance, onPool, pinnedSource, usage, withPinned, type AskContext } from "./service.js";
+import { viewerIp } from "../../lib/viewer-ip.js";
 
 // Readers: ask the assistant (counted against the plan's monthly allowance), see the month's usage and their history.
 // Visitors get a few rate-limited, unlogged previews (the assistant page and the floating panel).
@@ -75,8 +76,10 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
   const me = req.reader!;
   const b = req.body as z.infer<typeof askSchema>;
   const earlier = b.conversationId ? await earlierTurns(me.id, b.conversationId) : [];
-  const before = await usage(me.id);
-  assertAllowance(before);
+  const before = await usage(me.id, viewerIp(req));
+  // A campus pool with questions left pays first; otherwise the reader's own daily allowance, as off campus
+  const pooled = onPool(before);
+  if (!pooled) assertAllowance(before);
   // A follow-up ("and in a dwelling house?") is searched in the light of the chat's previous question
   const last = earlier.at(-1);
   const caller = { userId: me.id };
@@ -98,6 +101,7 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
       .from("assistant_questions")
       .insert({
         user_id: me.id,
+        org_id: pooled ? before.pool.orgId : null,
         ...(b.conversationId && { conversation_id: b.conversationId }),
         question: b.question,
         lang: written.lang,
@@ -122,12 +126,12 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
     conversationId: row.conversation_id,
     at: row.created_at,
     answer: { ...result, ...(images.length && { attachments: { images: images.length, gist: seen?.gist ?? null } }) },
-    usage: { ...before, used: before.used + 1 },
+    usage: pooled ? { ...before, pool: { ...before.pool, used: before.pool.used + 1 } } : { ...before, used: before.used + 1 },
   });
 });
 
 assistantRouter.get("/usage", requireReader, async (req, res) => {
-  res.json({ usage: await usage(req.reader!.id) });
+  res.json({ usage: await usage(req.reader!.id, viewerIp(req)) });
 });
 
 const pageQuery = z.object({ page: z.coerce.number().int().min(1).default(1), perPage: z.coerce.number().int().min(1).max(100).default(20) });

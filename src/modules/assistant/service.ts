@@ -1,6 +1,7 @@
 import { HttpError, unwrap } from "../../lib/errors.js";
 import { dayStart, entitlementsOf } from "../../lib/entitlements.js";
 import { db } from "../../lib/supabase.js";
+import { nextMonth, orgUsage } from "../orgs/service.js";
 import { summariesOf } from "../catalogue/cases.service.js";
 import { searchLaws } from "../catalogue/search.service.js";
 import { clip, courtLabel, latinDigits, normalize, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text } from "../catalogue/shared.js";
@@ -177,15 +178,37 @@ export function monthStart(now = new Date()) {
   return new Date(Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth(), 1) - 6 * 3_600_000);
 }
 
-/** Today's questions against the plan's daily allowance; resets at the next Dhaka midnight. */
-export async function usage(userId: string) {
-  const start = dayStart();
-  const [{ dailyQuestions }, used] = await Promise.all([
-    entitlementsOf(userId),
-    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", start.toISOString()),
-  ]);
-  return { used: used.count ?? 0, limit: dailyQuestions, resetsAt: new Date(start.getTime() + 86_400_000).toISOString() };
+export interface Pool {
+  orgId: string;
+  used: number;
+  limit: number;
+  resetsAt: string;
 }
+
+export interface Usage {
+  used: number;
+  limit: number | null;
+  resetsAt: string;
+  /** The campus's monthly question pool, when the reader is on a licensed network; null otherwise */
+  pool: Pool | null;
+}
+
+/** Today's own questions against the plan's daily allowance (resets at the next Dhaka midnight), plus the campus pool
+ * when the address is on one. Own use counts only questions the pool didn't pay for. */
+export async function usage(userId: string, ip?: string | null): Promise<Usage> {
+  const start = dayStart();
+  const [{ dailyQuestions, org }, used] = await Promise.all([
+    entitlementsOf(userId, ip),
+    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).is("org_id", null).gte("created_at", start.toISOString()),
+  ]);
+  const pool = org
+    ? { orgId: org.id, used: (await orgUsage(org.id)).questions, limit: org.monthlyQuestions, resetsAt: nextMonth(monthStart()).toISOString() }
+    : null;
+  return { used: used.count ?? 0, limit: dailyQuestions, resetsAt: new Date(start.getTime() + 86_400_000).toISOString(), pool };
+}
+
+/** Whether this question is paid for by the campus pool (it has questions left this month). */
+export const onPool = (u: Usage): u is Usage & { pool: Pool } => !!u.pool && u.pool.used < u.pool.limit;
 
 /** Throws when the reader's plan has no questions left today. */
 export function assertAllowance(u: { used: number; limit: number | null }) {

@@ -23,14 +23,14 @@ afterAll(async () => {
 describe("checkPdfAllowance", () => {
   it("lets students download 2 distinct documents a day, then refuses the 3rd", async () => {
     const { checkPdfAllowance } = await import("../src/modules/catalogue/pdf-allowance.js");
-    expect(await checkPdfAllowance(students.id, "law", "doc-a")).toEqual({ allowed: true, used: 1, limit: 2 });
-    expect(await checkPdfAllowance(students.id, "judgment", "doc-b")).toEqual({ allowed: true, used: 2, limit: 2 });
-    expect(await checkPdfAllowance(students.id, "law", "doc-c")).toEqual({ allowed: false, used: 2, limit: 2 });
+    expect(await checkPdfAllowance(students.id, "law", "doc-a")).toEqual({ allowed: true, used: 1, limit: 2, orgId: null });
+    expect(await checkPdfAllowance(students.id, "judgment", "doc-b")).toEqual({ allowed: true, used: 2, limit: 2, orgId: null });
+    expect(await checkPdfAllowance(students.id, "law", "doc-c")).toEqual({ allowed: false, used: 2, limit: 2, orgId: null });
   });
 
   it("counts the same document once, even past the limit", async () => {
     const { checkPdfAllowance } = await import("../src/modules/catalogue/pdf-allowance.js");
-    expect(await checkPdfAllowance(students.id, "law", "doc-a")).toEqual({ allowed: true, used: 2, limit: 2 });
+    expect(await checkPdfAllowance(students.id, "law", "doc-a")).toEqual({ allowed: true, used: 2, limit: 2, orgId: null });
     const { db } = await import("../src/lib/supabase.js");
     const { count } = await db.from("pdf_downloads").select("id", { count: "exact", head: true }).eq("user_id", students.id).eq("slug", "doc-a");
     expect(count).toBe(1);
@@ -38,7 +38,7 @@ describe("checkPdfAllowance", () => {
 
   it("refuses a free reader at 0", async () => {
     const { checkPdfAllowance } = await import("../src/modules/catalogue/pdf-allowance.js");
-    expect(await checkPdfAllowance(free.id, "law", "doc-a")).toEqual({ allowed: false, used: 0, limit: 0 });
+    expect(await checkPdfAllowance(free.id, "law", "doc-a")).toEqual({ allowed: false, used: 0, limit: 0, orgId: null });
   });
 });
 

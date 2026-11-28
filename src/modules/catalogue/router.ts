@@ -131,11 +131,11 @@ const pdfQuery = z.object({
 const pdfLimiter = rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false });
 
 /** 403 (with the day's numbers for the reader's toast) when the reader's plan has no PDFs left for this document. */
-async function assertPdfAllowed(userId: string, kind: "law" | "judgment", slug: string) {
+async function assertPdfAllowed(userId: string, kind: "law" | "judgment", slug: string, ip: string | null) {
   // The pdfDownload master switch: off means nobody downloads, whatever the plan
   const { data: flag } = await db.from("feature_flags").select("enabled").eq("id", "pdfDownload").maybeSingle();
   if (flag && !flag.enabled) throw forbidden("PDF downloads are turned off right now. / পিডিএফ ডাউনলোড এখন বন্ধ আছে।");
-  const a = await checkPdfAllowance(userId, kind, slug);
+  const a = await checkPdfAllowance(userId, kind, slug, ip);
   if (a.allowed) return;
   throw forbidden(
     a.limit === 0
@@ -150,7 +150,7 @@ catalogueRouter.get("/laws/:slug/pdf", siteOnly, pdfLimiter, requireReader, vali
   const { slug } = parsed<{ slug: string }>(req, "params");
   const q = parsed<z.infer<typeof pdfQuery>>(req, "query");
   const [detail, body] = await Promise.all([getLaw(slug), getActText(slug)]);
-  await assertPdfAllowed(req.reader!.id, "law", slug); // after the lookup: a missing slug 404s unmetered
+  await assertPdfAllowed(req.reader!.id, "law", slug, viewerIp(req)); // after the lookup: a missing slug 404s unmetered
   const { bytes, name } = await lawPdf(detail.law, body, q.lang, q.sections?.size ? q.sections : undefined);
   sendPdf(res, bytes, name);
 });
@@ -160,7 +160,7 @@ catalogueRouter.get("/cases/:slug/pdf", siteOnly, pdfLimiter, requireReader, val
   const { slug } = parsed<{ slug: string }>(req, "params");
   const { lang } = parsed<{ lang: "en" | "bn" }>(req, "query");
   const judgment = await getCase(slug);
-  await assertPdfAllowed(req.reader!.id, "judgment", slug);
+  await assertPdfAllowed(req.reader!.id, "judgment", slug, viewerIp(req));
   const { bytes, name } = await judgmentPdf(judgment, lang);
   sendPdf(res, bytes, name);
 });
