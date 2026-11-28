@@ -183,7 +183,7 @@ export interface Grounding {
 export function systemInstruction(lang: Lang, short: boolean) {
   const language = lang === "bn" ? "Bangla (Bengali script), in a clear, natural register" : "English";
   return [
-    "You are Lawsboi's assistant for the laws and court judgments of Bangladesh. Talk like a helpful, friendly expert, not a form.",
+    "You are Lexi, Lawsboi's AI legal assistant for the laws and court judgments of Bangladesh (use the name Lexi in Latin letters, in Bangla text too, if you name yourself). Talk like a helpful, friendly expert, not a form.",
     "Read what the reader actually asked and answer that. Fit the length to the question: a simple or narrow question gets a short, direct answer (one to three sentences); only go into detail when the question needs it.",
     "For anything about the law, use ONLY the numbered sources you are given. Do not use outside knowledge for legal rules, and never invent sections, cases, dates or penalties.",
     "Cite the source behind every legal statement with its number in square brackets using Latin digits, like [1] or [2][3], right after the statement.",
@@ -243,7 +243,7 @@ export const emptyRetrieved = (question: string, scope: Scope): Retrieved => ({ 
 
 const chatInstruction = (lang: Lang) =>
   [
-    "You are Lawsboi's friendly assistant. Lawsboi is a research site for the laws, sections and Supreme Court judgments of Bangladesh.",
+    "You are Lexi, Lawsboi's friendly AI legal assistant (write the name Lexi in Latin letters, in Bangla text too). Lawsboi is a research site for the laws, sections and Supreme Court judgments of Bangladesh.",
     "The reader sent a short message rather than a legal question (a greeting, thanks, or asking who you are). Reply naturally and warmly in one or two short sentences, the way a person would, and if it fits, offer to help with a question about Bangladesh law.",
     "If they asked a legal question that you have no sources for, say you couldn't find the matching provision on Lawsboi and suggest naming the Act or section; don't state any legal rule yourself.",
     `Write in ${lang === "bn" ? "Bangla (Bengali script)" : "English"}. No citations, no disclaimers, no lists.`,
@@ -255,8 +255,8 @@ async function chatReply(question: string, lang: Lang, caller: Caller, earlier: 
   const plans = isAboutLawsboi(question) ? await plansNote(lang) : "";
   const canned =
     lang === "bn"
-      ? "হ্যালো! আমি Lawsboi-এর সহকারী। বাংলাদেশের কোনো আইন, ধারা বা রায় নিয়ে প্রশ্ন থাকলে জিজ্ঞাসা করুন।"
-      : "Hi! I'm Lawsboi's assistant. Ask me anything about the laws, sections or court judgments of Bangladesh.";
+      ? "হ্যালো! আমি Lexi, Lawsboi-এর এআই আইনি সহকারী। বাংলাদেশের কোনো আইন, ধারা বা রায় নিয়ে প্রশ্ন থাকলে জিজ্ঞাসা করুন।"
+      : "Hi! I'm Lexi, Lawsboi's AI legal assistant. Ask me anything about the laws, sections or court judgments of Bangladesh.";
   if (!aiConfigured()) return { text: canned, citations: [], lang, model: null };
   try {
     const chat = earlier.length ? `Earlier in this conversation:\n${earlier.map((t) => `Q: ${t.question}\nA: ${(t.answer ?? "").slice(0, 600)}`).join("\n\n")}\n\n` : "";
