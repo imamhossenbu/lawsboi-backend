@@ -1,5 +1,6 @@
 import { env } from "../../config/env.js";
 import { badRequest, conflict, notFound, unwrap } from "../../lib/errors.js";
+import { logger } from "../../lib/logger.js";
 import { sendMail } from "../../lib/mail/send.js";
 import { subscriptionExpiredMail, subscriptionReminderMail } from "../../lib/mail/templates/subscription.js";
 import { db } from "../../lib/supabase.js";
@@ -96,7 +97,7 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
   if (current && current.plan_id === payment.plan_id && current.cycle === payment.cycle) {
     // A renewal: run on from the later of now and the old renewal date
     const from = current.renews_at && Date.parse(current.renews_at) > now.getTime() ? new Date(current.renews_at) : now;
-    subscription = unwrap(await db.from("subscriptions").update({ renews_at: renewalAfter(from, payment.cycle).toISOString(), amount: payment.amount }).eq("id", current.id).select("*").single());
+    subscription = unwrap(await db.from("subscriptions").update({ renews_at: renewalAfter(from, payment.cycle).toISOString(), amount: payment.amount, reminded_at: null, reminded_1d_at: null }).eq("id", current.id).select("*").single());
   } else {
     if (current) await db.from("subscriptions").update({ status: "canceled", canceled_at: now.toISOString(), renews_at: null }).eq("id", current.id);
     subscription = unwrap(
@@ -160,10 +161,13 @@ const dateOf = (iso: string, lang: "en" | "bn") => new Date(iso).toLocaleDateStr
  * reminders, once each. */
 export async function expireSubscriptions(now = new Date()): Promise<{ expired: number; reminded: number }> {
   const iso = now.toISOString();
-  const expired = unwrap(await db.from("subscriptions").update({ status: "expired" }).eq("status", "active").lt("renews_at", iso).select("*"));
+  const expired = unwrap(await db.from("subscriptions").update({ status: "expired", canceled_at: iso }).eq("status", "active").lt("renews_at", iso).select("*"));
   const fallback = expired.length ? ((await db.from("plans").select("id").eq("is_default", true).maybeSingle()).data?.id ?? "free") : "free";
   for (const sub of expired) {
-    if (!(await currentSubscription(sub.user_id))) await db.from("profiles").update({ plan_id: fallback, cycle: null }).eq("id", sub.user_id);
+    if (!(await currentSubscription(sub.user_id))) {
+      const { error } = await db.from("profiles").update({ plan_id: fallback, cycle: null }).eq("id", sub.user_id);
+      if (error) logger.error({ err: error, userId: sub.user_id }, "expired subscriber left on a paid plan");
+    }
     await mailSubscriber(sub, (i, lang) => subscriptionExpiredMail(i, lang));
   }
 

@@ -50,6 +50,8 @@ describe("subscription expiry", () => {
     expect(result.expired).toBeGreaterThanOrEqual(1);
     const after = await db.from("subscriptions").select("status").eq("id", sub.id).single();
     expect(after.data?.status).toBe("expired");
+    // Recurring-revenue history reads canceled_at as "ended"
+    expect((await db.from("subscriptions").select("canceled_at").eq("id", sub.id).single()).data?.canceled_at).toBeTruthy();
     const profile = await db.from("profiles").select("plan_id, cycle").eq("id", me.id).single();
     expect(profile.data).toEqual({ plan_id: "free", cycle: null });
     expect(mailsTo(me.email)).toHaveLength(1);
@@ -85,6 +87,28 @@ describe("subscription expiry", () => {
     expect(row.data?.status).toBe("active");
     expect(row.data?.reminded_at).toBeTruthy();
     expect(row.data?.reminded_1d_at).toBeTruthy();
+  });
+
+  it("starts the reminders over when the subscription is renewed in place", async () => {
+    const { db } = await import("../src/lib/supabase.js");
+    const { expireSubscriptions, verifyPayment } = await import("../src/modules/billing/service.js");
+    sent.length = 0;
+    const sub = await subscribe(me.id, hours(12));
+    await expireSubscriptions();
+    expect(mailsTo(me.email)).toHaveLength(1);
+    const payment = await db
+      .from("payments")
+      .insert({ user_id: me.id, plan_id: "students", cycle: "monthly", amount: 99, method: "bkash", trx_id: `TY${Date.now().toString(36).toUpperCase()}` })
+      .select("*")
+      .single();
+    const renewed = await verifyPayment(payment.data!, null);
+    expect(renewed.subscription_id).toBe(sub.id);
+    const row = await db.from("subscriptions").select("reminded_at, reminded_1d_at").eq("id", sub.id).single();
+    expect(row.data).toEqual({ reminded_at: null, reminded_1d_at: null });
+    // Next cycle: pull the date back in and the reminder comes again
+    await db.from("subscriptions").update({ renews_at: hours(12) }).eq("id", sub.id);
+    await expireSubscriptions();
+    expect(mailsTo(me.email)).toHaveLength(2);
   });
 
   it("sends only the 1-day reminder to a subscription that first shows up inside the last day", async () => {
