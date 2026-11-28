@@ -1,0 +1,232 @@
+# Pricing plans redesign — design
+
+Date: 2026-11-28. Decided with the owner from their handwritten pricing notes.
+Spans all three repos: most work in `lawsboi-api`, surfaces in `lawsboi` (reader)
+and `lawsboi-admin`.
+
+## Intent and why
+
+Replace the current three plans (free / researcher / professional, monthly
+question allowances) with five plans aimed at distinct buyers: free readers,
+students, practicing lawyers, small firms (teams), and universities. Question
+allowances move from monthly to **daily**; PDF downloads become a metered,
+plan-gated feature; students get a cheaper plan with a capped case diet; teams
+and universities are new group products.
+
+## The plan matrix
+
+| Plan | Price (৳) | Content | Questions | PDFs |
+|---|---|---|---|---|
+| Free | 0 | all national + international **laws**; no cases | 5/day | none |
+| Students | 99/month | all laws; all international cases; any **100 national cases per month** | 20/day | 2/day |
+| Pro (lawyers) | 299/month | everything | 50/day | 5/day |
+| Team | 249/person/month, 2–5 seats | everything | 50/day per person | 5/day per person |
+| University | 2999/month | everything | 1500/month shared pool | 1000/month shared pool |
+
+Decided by the owner:
+
+- **Students' 100 cases are not a curated list**: whichever national cases the
+  student opens count, up to 100 distinct cases, resetting monthly (same shape
+  as today's free reading allowance in `reading_access`).
+- **Students must verify with a university ID**: at checkout they give
+  university name, session, and a photo of their student ID card. Admin reviews
+  the ID alongside the payment and approves or rejects both together.
+- **Team**: the owner pays for all seats at once (e.g. 5 × 249 in one wallet
+  payment), then invites members by email. Max 5 seats including the owner.
+- **University**: access is by campus network. Admin enters the university's IP
+  ranges (given under the contract). Anyone **logged in** from those IPs gets
+  full paid access, drawing on the institution's shared monthly pools. No
+  per-student accounting. When a pool is exhausted, campus users fall back to
+  their own plan until the month resets.
+- Per-plan dashboards (see Dashboards below).
+
+Calls made by the designer (owner can overrule):
+
+- All prices are **monthly**; University's 2999 is also per month, invoiced
+  manually (sold offline, no self-serve checkout).
+- Team seats: 2 to 5. The owner occupies one seat.
+- PDF quota counts **distinct documents per day** (re-downloading the same law
+  or judgment the same day doesn't count again), consistent with how reading is
+  counted. Days run on Dhaka time like the assistant's months do today.
+- Daily question windows also run on Dhaka time.
+- **Existing subscribers are grandfathered**: `researcher` and `professional`
+  plans are marked inactive (not sellable, hidden from pricing) but keep
+  working for current subscribers until their subscription lapses; on renewal
+  they must pick a new plan. Existing researcher subscribers are NOT asked for
+  a student ID.
+- Students' ID photos go to a private Supabase storage bucket; only admin can
+  read them.
+- The Students plan is the only plan needing verification; a rejected ID
+  rejects the payment with a reason mail (existing reject flow).
+
+## Goals
+
+- Sellable Students and Pro plans with the limits above, live on the pricing
+  page, checkout, and admin.
+- Daily question metering and new PDF metering, enforced in the API.
+- Team purchase + member management from the reader dashboard.
+- University site licenses by IP range, with shared pools and an institution
+  page for the university's contact person.
+- All limits editable from the admin Plans page without a deploy.
+
+## Non-goals
+
+- No online payment gateway changes: wallet trx-id + manual verification stays.
+- No self-serve University signup; admin creates and manages those.
+- No automated student-ID OCR/verification; humans review.
+- No proration or mid-cycle seat changes beyond add/remove member (seats paid
+  for stay paid until renewal).
+- No change to admin staff accounts (`team_members` table keeps meaning staff).
+
+## Anti-goals
+
+- Don't lock out readers if a migration or counter table is missing — reading
+  should stay open on errors, as `checkAccess` does today.
+- Don't let the Students case cap or pools be bypassed by signing out
+  (device/IP counting already exists; keep it).
+- Don't break existing active subscriptions or their renewal dates.
+
+## Constraints
+
+- Backend/business logic only in `lawsboi-api` (Express + Supabase). The
+  Next.js apps call it.
+- Reader site deploys from `main` on Netlify; admin is desktop-only.
+- Bilingual (en/bn) everywhere a reader or admin sees text.
+- Payments are manual: reader submits wallet trx id, admin verifies
+  (`modules/billing/service.ts`).
+
+## Current state (what this builds on)
+
+- `plans` table: id, names, descriptions, prices, `features` JSON (display
+  lines only), flags. Admin edits plans already.
+- Assistant questions: **monthly** limits in `site_settings.assistant_limits`
+  with code defaults `{ free: 5, researcher: 30, professional: null }`
+  (`modules/assistant/service.ts`); usage counted from `assistant_questions`.
+- Reading access: `modules/catalogue/access.service.ts` — visitor/free/paid,
+  monthly allowances for free tiers counted in `reading_access` per account,
+  device, and IP; paid = everything with a 400/day anti-scrape ceiling.
+- PDFs: `/laws/:slug/pdf` and `/cases/:slug/pdf` in
+  `modules/catalogue/router.ts`, gated today only by a feature flag
+  (`pdfDownload`) and a rate limiter — no plan gating, no counting.
+- Checkout: `submitPayment` → `payments` row awaiting → admin
+  verifies/rejects → `verifyPayment` flips `profiles.plan_id` and writes
+  `subscriptions`.
+- The reader IP already reaches the API (`x-viewer-ip` from the site server,
+  validated in `catalogue/router.ts`).
+
+## Approaches considered
+
+1. **Limits as columns on `plans`, admin-editable (chosen).** New columns for
+   daily questions, daily PDFs, monthly case allowance. Admin tweaks without
+   deploys; one source of truth the sites and the API both read.
+2. Hardcoded per-plan-id limits in code (as today). Slightly faster to build;
+   every price/limit change needs a deploy. Rejected by the owner.
+
+Phasing (owner approved) — each phase ships with the site working:
+
+- **Phase 1 — new plans and limits**: plan rows + columns, daily questions,
+  PDF metering, Students case cap, student ID verification, grandfathering.
+- **Phase 2 — Team**: seat checkout, invites, owner's Team page.
+- **Phase 3 — University**: organizations, IP ranges, shared pools,
+  institution page.
+
+## The how (decided shape; details left to the builder)
+
+### Database
+
+- `plans` gains: `daily_questions int null` (null = unlimited),
+  `daily_pdfs int not null default 0`, `monthly_case_allowance int null`
+  (null = all cases), `kind text` enum-ish: `personal | team | university`
+  (free/students/pro are `personal`). Seed/update the five rows (en + bn
+  names, descriptions, feature lines, sort order, `popular` on Pro).
+- `student_verifications`: user_id, university, session, id_card_path,
+  status (awaiting/approved/rejected), payment_id, reviewed_by/at. One
+  awaiting row per user.
+- `pdf_downloads`: user_id, kind (law/judgment), slug, org_id null, at.
+  Distinct-per-day counting reads this.
+- Phase 2 — `team_groups`: id, owner_id, seats, subscription_id;
+  `team_group_members`: group_id, user_id (unique), invited_email, status
+  (invited/active), timestamps. A member's access comes from their group,
+  not their own `profiles.plan_id`.
+- Phase 3 — `organizations`: id, name (en/bn), contact_user_id, ip_ranges
+  (cidr[]), monthly_questions, monthly_pdfs, active_until, status. Pool usage
+  is counted from `assistant_questions` and `pdf_downloads` rows carrying
+  `org_id`.
+
+### API
+
+- **Entitlements resolver** (new, one place): given a user (+ request IP),
+  answer "what plan-shape applies": own plan, team membership, or org-by-IP,
+  returning the effective limits. Everything below asks it.
+- Assistant: `limits()`/`usage()` switch to per-day windows (Dhaka) and read
+  the plan columns; org users draw on the org's monthly pool
+  (`assistant_questions.org_id` set when the pool applies). Drop
+  `site_settings.assistant_limits` and its admin page section; the admin
+  Plans page edits limits now.
+- PDFs: the two PDF routes require a signed-in user whose effective plan has
+  `daily_pdfs > 0` (or an org with pool left), count distinct documents into
+  `pdf_downloads`, and refuse with a clear bilingual error when the day's (or
+  pool's) quota is spent. Reader UI already has locked/limit states to hang
+  this on (`useReadingActions`).
+- Reading access: `viewerOf` learns the new shapes — `paid` for
+  pro/team/org-IP; a new `student` tier whose judgment allowance is
+  `monthly_case_allowance` (100) counted distinct-per-month in
+  `reading_access`; international cases and all laws open for students. Free
+  plan: laws open (sections still metered as today), judgments closed
+  (paid_only wall).
+- Checkout: Students checkout requires university, session, and an ID image
+  upload before `submitPayment`; creates the `student_verifications` row tied
+  to the payment. `verifyPayment` on a Students payment also approves the
+  verification; reject carries a reason.
+- Phase 2: team checkout takes a seat count (2–5), amount = seats × price;
+  on verify, create the group. Invite/remove endpoints (owner only); invite
+  mails through the existing mail infra; invited user accepts from a link,
+  must be signed in.
+- Phase 3: admin CRUD for organizations; the entitlements resolver matches
+  the request IP against active orgs' CIDRs (the reader site already forwards
+  the viewer IP).
+
+### Reader site (lawsboi)
+
+- Pricing page: renders the five plans from the API as today; Students
+  checkout gains the verification fields + upload; Team checkout gains a seat
+  picker showing the multiplied total.
+- Dashboard, per plan: usage meters (today's questions, today's PDFs,
+  this-month's cases where capped) on the plan card; Students see a
+  verification badge while awaiting. Team owner gets a **Team page** (member
+  list, invite by email, remove); members see a "Team: name" badge and no
+  billing. Campus users see an "via <University>" badge and the institution's
+  pool meters. The university's contact account gets an **Institution page**:
+  month's usage, distinct users, IP ranges (read-only), invoices.
+
+### Admin (lawsboi-admin)
+
+- Plans page: edit the new limit fields.
+- Billing: payment review shows the student's ID card, university, session
+  inline; approve/reject handles both.
+- Phase 2: a team's group and members visible on the subscriber.
+- Phase 3: Organizations page (create, IP ranges, pools, contact account,
+  active-until, month's usage).
+
+### Migration & rollout
+
+- SQL migrations add columns/tables; seed the new plan rows; mark
+  `researcher`/`professional` inactive. `DEFAULT_LIMITS` and
+  `assistant_limits` code paths retire with a fallback for the grandfathered
+  plan ids (their old monthly behavior until lapse — simplest: give the old
+  rows equivalent daily columns, e.g. researcher 1/day? No — keep monthly for
+  them is complex; instead grandfather by setting researcher
+  `daily_questions = 5`, `professional = null`, both `daily_pdfs = 5`.
+  **Builder note:** this is the one place the designer chose approximation
+  over fidelity; the owner accepted "grandfathered until lapse" — pick the
+  simplest faithful-enough mapping and record it in the migration.)
+- Feature flag `pdfDownload` stays as the master switch; plan gating applies
+  under it.
+
+## Left to the builder
+
+- Exact component layout, copy (en + bn), and mail wording.
+- Storage bucket naming/policies for ID images.
+- CIDR matching library or Postgres `inet` operators.
+- Whether pool meters poll or load per page view.
+- Index choices on the new tables.
