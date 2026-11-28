@@ -8,12 +8,17 @@ import { changePasswordSchema } from "../auth/schemas.js";
 import { changePassword, deleteAccount } from "../auth/service.js";
 import { updateAccount } from "../../lib/accounts.js";
 import { profileOf } from "./service.js";
+import { limitsOf } from "./limits.js";
 
 export const meRouter = Router();
 meRouter.use(requireReader);
 
 meRouter.get("/", (req, res) => {
   res.json({ user: profileOf(req.reader!) });
+});
+
+meRouter.get("/limits", async (req, res) => {
+  res.json(await limitsOf(req.reader!.id));
 });
 
 const patchSchema = z

@@ -48,7 +48,7 @@ async function viewerOf(user: string | null): Promise<{ viewer: Viewer; caseAllo
   return { viewer: e.monthlyCaseAllowance !== null ? "student" : "paid", caseAllowance: e.monthlyCaseAllowance };
 }
 
-const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+export const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
 
 let warned = false;
 
