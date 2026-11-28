@@ -31,8 +31,8 @@ export function nextMonth(start: Date) {
   return new Date(Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth() + 1, 1) - 6 * 3_600_000);
 }
 
-/** This Dhaka month's pooled use: questions asked on the org's pool, and PDFs counted like a reader's own (distinct
- * `kind:slug` per Dhaka day, summed over the month). */
+/** This Dhaka month's pooled use: questions asked on the org's pool, and PDFs counted like a reader's own, per reader
+ * (distinct `user_id:kind:slug` per Dhaka day, summed over the month): two readers taking the same act are two. */
 export async function orgUsage(orgId: string): Promise<{ questions: number; pdfs: number }> {
   // Imported here: assistant/service reaches entitlements, which imports this module
   const [{ monthStart }, { dayStart }, { fetchAll }] = await Promise.all([
@@ -43,11 +43,11 @@ export async function orgUsage(orgId: string): Promise<{ questions: number; pdfs
   const since = monthStart().toISOString();
   const [questions, pdfRows] = await Promise.all([
     db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("org_id", orgId).gte("created_at", since),
-    fetchAll<{ id: number; kind: string; slug: string; at: string }>((a, z) =>
-      db.from("pdf_downloads").select("id,kind,slug,at").eq("org_id", orgId).gte("at", since).order("id").range(a, z),
+    fetchAll<{ id: number; user_id: string; kind: string; slug: string; at: string }>((a, z) =>
+      db.from("pdf_downloads").select("id,user_id,kind,slug,at").eq("org_id", orgId).gte("at", since).order("id").range(a, z),
     ),
   ]);
   if (questions.error) throw new Error(`Database: ${questions.error.message}`);
-  const pdfs = new Set(pdfRows.map((r) => `${dayStart(new Date(r.at)).getTime()}:${r.kind}:${r.slug}`)).size;
+  const pdfs = new Set(pdfRows.map((r) => `${dayStart(new Date(r.at)).getTime()}:${r.user_id}:${r.kind}:${r.slug}`)).size;
   return { questions: questions.count ?? 0, pdfs };
 }

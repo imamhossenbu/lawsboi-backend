@@ -134,3 +134,40 @@ describe("GET /me/limits campus", () => {
     expect(res.body.campus).toBeNull();
   });
 });
+
+describe("pool PDFs count per reader", () => {
+  const CAMPUS2 = "192.0.2.41";
+  let org2 = "";
+  let a: Awaited<ReturnType<typeof reader>>;
+  let b: Awaited<ReturnType<typeof reader>>;
+  beforeAll(async () => {
+    a = await reader(server, "orgmeter-a");
+    b = await reader(server, "orgmeter-b");
+    const o = await db
+      .from("organizations")
+      .insert({ name: "apitest campus meter two", name_bn: "পরীক্ষা ২", ip_ranges: ["192.0.2.0/24"], monthly_questions: 5, monthly_pdfs: 10, active_until: new Date(Date.now() + DAY).toISOString() })
+      .select("id")
+      .single();
+    if (o.error) throw o.error;
+    org2 = o.data.id;
+  }, 60_000);
+  afterAll(async () => {
+    try {
+      for (const p of [a, b]) if (p) await db.from("pdf_downloads").delete().eq("user_id", p.id);
+      if (org2) {
+        await db.from("pdf_downloads").delete().eq("org_id", org2);
+        await db.from("organizations").delete().eq("id", org2);
+      }
+    } finally {
+      for (const p of [a, b]) await p?.cleanup();
+    }
+  }, 60_000);
+
+  it("the same reader twice is 1; two readers taking the same act the same day are 2", async () => {
+    expect(await checkPdfAllowance(a.id, "law", "apitest-om-shared", CAMPUS2)).toMatchObject({ allowed: true, used: 1, orgId: org2 });
+    expect(await checkPdfAllowance(a.id, "law", "apitest-om-shared", CAMPUS2)).toMatchObject({ allowed: true, used: 1, orgId: org2 });
+    expect((await orgUsage(org2)).pdfs).toBe(1);
+    expect(await checkPdfAllowance(b.id, "law", "apitest-om-shared", CAMPUS2)).toMatchObject({ allowed: true, used: 2, orgId: org2 });
+    expect((await orgUsage(org2)).pdfs).toBe(2);
+  });
+});
