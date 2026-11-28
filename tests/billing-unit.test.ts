@@ -59,7 +59,16 @@ describe("plan limits", () => {
   });
   it("accepts limits in the admin body, null meaning unlimited", () => {
     expect(planBody.parse({ ...body, limits: { dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null } }).limits).toEqual({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null });
-    expect(planBody.parse({ ...body, limits: undefined }).limits).toEqual({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null });
+    expect(planRowOf(planBody.parse({ ...body, limits: undefined }))).toMatchObject({ daily_questions: null, daily_pdfs: 0, monthly_case_allowance: null, icon: "layers" });
+  });
+  it("leaves limits and icon out of a partial edit that does not name them", () => {
+    const partial = planBody.partial().parse({ name: { en: "Pro", bn: "প্রো" } });
+    expect(partial).not.toHaveProperty("limits");
+    expect(partial).not.toHaveProperty("icon");
+    expect(planPatchOf(partial)).not.toHaveProperty("daily_questions");
+    expect(planPatchOf(partial)).not.toHaveProperty("daily_pdfs");
+    expect(planPatchOf(partial)).not.toHaveProperty("monthly_case_allowance");
+    expect(planPatchOf(partial)).not.toHaveProperty("icon");
   });
   it("rejects negative or fractional limits and null daily PDFs", () => {
     expect(planBody.safeParse({ ...body, limits: { ...body.limits, dailyQuestions: -1 } }).success).toBe(false);

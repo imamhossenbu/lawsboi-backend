@@ -91,27 +91,29 @@ export const planBody = z.object({
   description: text,
   price: z.object({ monthly: z.number().int().min(0), yearly: z.number().int().min(0).nullable() }),
   features: z.array(text).max(20),
-  limits: z
-    .object({ dailyQuestions: z.number().int().min(0).nullable(), dailyPdfs: z.number().int().min(0), monthlyCaseAllowance: z.number().int().min(0).nullable() })
-    .default({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null }),
-  icon: z.enum(planIcons).default("layers"),
+  limits: z.object({ dailyQuestions: z.number().int().min(0).nullable(), dailyPdfs: z.number().int().min(0), monthlyCaseAllowance: z.number().int().min(0).nullable() }).optional(),
+  icon: z.enum(planIcons).optional(),
   active: z.boolean().default(true),
 });
 
-export const planRowOf = (b: z.infer<typeof planBody>) => ({
-  name: b.name.en,
-  name_bn: b.name.bn || b.name.en,
-  description: b.description.en,
-  description_bn: b.description.bn || b.description.en,
-  price_monthly: b.price.monthly,
-  price_yearly: b.price.yearly,
-  features: b.features,
-  daily_questions: b.limits.dailyQuestions,
-  daily_pdfs: b.limits.dailyPdfs,
-  monthly_case_allowance: b.limits.monthlyCaseAllowance,
-  icon: b.icon,
-  active: b.active,
-});
+/** A create without limits or icon gets unlimited, no PDFs and the default icon; a partial edit never reaches this. */
+export const planRowOf = (b: z.infer<typeof planBody>) => {
+  const limits = b.limits ?? { dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null };
+  return {
+    name: b.name.en,
+    name_bn: b.name.bn || b.name.en,
+    description: b.description.en,
+    description_bn: b.description.bn || b.description.en,
+    price_monthly: b.price.monthly,
+    price_yearly: b.price.yearly,
+    features: b.features,
+    daily_questions: limits.dailyQuestions,
+    daily_pdfs: limits.dailyPdfs,
+    monthly_case_allowance: limits.monthlyCaseAllowance,
+    icon: b.icon ?? "layers",
+    active: b.active,
+  };
+};
 
 /** The columns a partial edit touches; a field left out keeps its stored value. */
 export const planPatchOf = (b: Partial<z.infer<typeof planBody>>) => ({
