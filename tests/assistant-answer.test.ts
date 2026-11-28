@@ -40,9 +40,9 @@ describe("assistant answers", () => {
     expect(normaliseMarkers("দেখুন [১] ও [২]")).toBe("দেখুন [1] ও [2]");
   });
 
-  it("tells the model to stay inside the sources and in the reader's language", () => {
+  it("tells the model to answer from the library first and in the reader's language", () => {
     const s = systemInstruction("bn", false);
-    expect(s).toContain("ONLY the numbered sources");
+    expect(s).toContain("Answer from the Lawsboi library first");
     expect(s).toContain("Bangla");
     expect(s).toContain("not legal advice");
     expect(systemInstruction("en", true)).toContain("two or three sentences");

@@ -5,18 +5,24 @@ import { db } from "../../lib/supabase.js";
 import { latinDigits, type Text } from "../catalogue/shared.js";
 import { pinnedSource, retrieve, type Answer, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
 
-// Writes the assistant's answer from the sources the search found, and only from them. Each source goes to the
-// model numbered, with its full text (not just the snippet); the model cites them as [1], [2]… and those markers
-// become the answer's citations. Without the model, or when it fails, the reader still gets the sources.
+// Writes the assistant's answer, library first: each source the search found (laws, judgments, the international
+// collection) goes to the model numbered, with its full text (not just the snippet); the model cites them as [1],
+// [2]… and those markers become the answer's citations. When the library has nothing, or nothing that answers it,
+// the model says so in a clause and answers from general legal knowledge, never cited; `basis` tells which it was.
+// Without the model, or when it fails, the reader still gets the sources.
 
 export interface Citation {
   index: number;
-  kind: "law" | "case";
+  /** "intl": an item of the international law collection; its href is the reader's international page. */
+  kind: "law" | "case" | "intl";
   id: string;
   title: Text;
   label: Text;
   href: string;
 }
+
+/** Where an answer came from: the Lawsboi library's sources, the model's general legal knowledge, or both. */
+export type Basis = "library" | "general" | "mixed";
 
 export interface Written {
   /** The answer in the question's language, plain paragraphs, citing sources as [n]; null when it couldn't be written. */
@@ -25,7 +31,9 @@ export interface Written {
   citations: Citation[];
   lang: Lang;
   model: string | null;
-  /** Why there is no text: "no_sources", "not_configured", "unavailable", "invalid", "blocked". */
+  /** Where a legal answer came from; null when there is no text or it isn't a legal answer (a greeting, a plans question). */
+  basis: Basis | null;
+  /** Why there is no text: "not_configured", "unavailable", "invalid", "blocked". */
   reason?: string;
   usage?: AiUsage;
 }
@@ -87,15 +95,15 @@ async function namedSources(provisions: { act: string; section: string }[]) {
 /** Puts the named sections first, dropping their repeats, keeping five laws at most. */
 function leadWith(r: Retrieved, named: { hit: SourceHit; ref: SourceRef }[]): Retrieved {
   if (!named.length) return r;
-  const { laws, cases } = split(r);
+  const { laws, cases, intl } = split(r);
   const ids = new Set(named.map((x) => x.hit.id));
   const keep = laws.hits.map((h, i) => ({ h, ref: laws.refs[i]! })).filter((x) => !ids.has(x.h.id));
   const lawHits = [...named.map((x) => x.hit), ...keep.map((x) => x.h)].slice(0, 5);
   const lawRefs = [...named.map((x) => x.ref), ...keep.map((x) => x.ref)].slice(0, 5);
-  return { answer: { ...r.answer, laws: lawHits }, refs: [...lawRefs, ...cases.refs] };
+  return { answer: { ...r.answer, laws: lawHits }, refs: [...lawRefs, ...cases.refs, ...intl.refs] };
 }
 
-const hitCount = (r: Retrieved) => r.answer.laws.length + r.answer.cases.length;
+const hitCount = (r: Retrieved) => r.answer.laws.length + r.answer.cases.length + (r.answer.intl?.length ?? 0);
 
 /** Takes turns from two ranked lists (with their refs), skipping repeats, up to `max`. */
 export function interleave<T extends { id: string }, R>(a: { hits: T[]; refs: R[] }, b: { hits: T[]; refs: R[] }, max: number) {
@@ -113,7 +121,25 @@ export function interleave<T extends { id: string }, R>(a: { hits: T[]; refs: R[
   return { hits, refs };
 }
 
-const split = (r: Retrieved) => ({ laws: { hits: r.answer.laws, refs: r.refs.slice(0, r.answer.laws.length) }, cases: { hits: r.answer.cases, refs: r.refs.slice(r.answer.laws.length) } });
+/** A retrieval's three lists, each with its refs (refs run laws, cases, then international items). */
+export const split = (r: Retrieved) => {
+  const nl = r.answer.laws.length;
+  const nc = r.answer.cases.length;
+  return {
+    laws: { hits: r.answer.laws, refs: r.refs.slice(0, nl) },
+    cases: { hits: r.answer.cases, refs: r.refs.slice(nl, nl + nc) },
+    intl: { hits: r.answer.intl ?? [], refs: r.refs.slice(nl + nc) },
+  };
+};
+
+/** Two retrievals' sources taking turns list by list (`a`'s first), on `base`'s query and scope. */
+export function merged(base: Answer, a: Retrieved, b: Retrieved): Retrieved {
+  const [x, y] = [split(a), split(b)];
+  const laws = interleave(x.laws, y.laws, 5);
+  const cases = interleave(x.cases, y.cases, 3);
+  const intl = interleave(x.intl, y.intl, 3);
+  return { answer: { ...base, laws: laws.hits, cases: cases.hits, intl: intl.hits }, refs: [...laws.refs, ...cases.refs, ...intl.refs] };
+}
 
 /** The search, and a second one in the law's English terms when the question is in Bangla (most of the catalogue,
  * and every judgment, is English, but 750 laws are Bangla) or an English question found little. A Bangla question
@@ -128,12 +154,7 @@ export async function retrieveForAnswer(question: string, scope: Scope, lang: La
     const named = scope === "cases" ? [] : await namedSources(provisions);
     if (!terms) return leadWith(first, named);
     const second = await retrieve(terms, scope, { anyWords: true });
-    if (bangla) {
-      const [s, f] = [split(second), split(first)];
-      const laws = interleave(s.laws, f.laws, 5);
-      const cases = interleave(s.cases, f.cases, 3);
-      return leadWith({ answer: { query: question, scope, laws: laws.hits, cases: cases.hits }, refs: [...laws.refs, ...cases.refs] }, named);
-    }
+    if (bangla) return leadWith(merged({ query: question, scope, laws: [], cases: [], intl: [] }, second, first), named);
     if (hitCount(second) <= hitCount(first)) return leadWith(first, named);
     return leadWith({ answer: { ...second.answer, query: question }, refs: second.refs }, named);
   } catch {
@@ -142,19 +163,20 @@ export async function retrieveForAnswer(question: string, scope: Scope, lang: La
 }
 
 /** A follow-up ("and in a dwelling house?") means little on its own words, which often match something unrelated.
- * The model turns it into search terms with the earlier question as context, and those hits come first, taking
- * turns with what the follow-up's own words found. Without a model, the two questions are searched together. */
-export async function retrieveForFollowUp(question: string, previous: string, scope: Scope, lang: Lang, caller: Caller): Promise<Retrieved> {
+ * The model turns it into search terms with the chat's earlier questions as context (oldest first, the last one
+ * nearest), and those hits come first, taking turns with what the follow-up's own words found. Without a model, the
+ * last earlier question and the follow-up are searched together. */
+export async function retrieveForFollowUp(question: string, previous: string | string[], scope: Scope, lang: Lang, caller: Caller): Promise<Retrieved> {
+  const earlier = (Array.isArray(previous) ? previous : [previous]).filter(Boolean);
   const own = await retrieveForAnswer(question, scope, lang, caller);
   try {
-    const terms = aiConfigured() ? (await searchTerms(`Earlier question: ${previous}\nFollow-up question: ${question}`, caller)).terms : `${previous} ${question}`;
-    if (!terms) return own;
+    const terms = aiConfigured()
+      ? (await searchTerms(`${earlier.map((q) => `Earlier question: ${q}`).join("\n")}\nFollow-up question: ${question}`, caller)).terms
+      : `${earlier.at(-1) ?? ""} ${question}`;
+    if (!terms.trim()) return own;
     const context = await retrieve(terms, scope, { anyWords: !aiConfigured() });
     if (hitCount(context) === 0) return own;
-    const [c, o] = [split(context), split(own)];
-    const laws = interleave(c.laws, o.laws, 5);
-    const cases = interleave(c.cases, o.cases, 3);
-    return { answer: { query: question, scope, laws: laws.hits, cases: cases.hits }, refs: [...laws.refs, ...cases.refs] };
+    return merged({ query: question, scope, laws: [], cases: [], intl: [] }, context, own);
   } catch {
     return own;
   }
@@ -166,10 +188,7 @@ export async function withImageTerms(found: Retrieved, terms: string | undefined
   try {
     const seen = await retrieve(terms, scope, { anyWords: true });
     if (hitCount(seen) === 0) return found;
-    const [s, f] = [split(seen), split(found)];
-    const laws = interleave(s.laws, f.laws, 5);
-    const cases = interleave(s.cases, f.cases, 3);
-    return { answer: { ...found.answer, laws: laws.hits, cases: cases.hits }, refs: [...laws.refs, ...cases.refs] };
+    return merged(found.answer, seen, found);
   } catch {
     return found;
   }
@@ -180,22 +199,77 @@ export interface Grounding {
   text: string;
 }
 
-export function systemInstruction(lang: Lang, short: boolean) {
+/* ---------------------------------------------------------------- persona */
+
+/** How deep an answer goes, by plan: Students get plain language and an example, paid plans without a case allowance
+ * (Pro, Team, a campus licence) precise references, free readers (and visitors) a clear, concise answer. */
+export type Style = "student" | "expert" | "concise";
+
+export const styleOf = (e: { paid: boolean; monthlyCaseAllowance: number | null } | null | undefined): Style =>
+  !e?.paid ? "concise" : e.monthlyCaseAllowance !== null ? "student" : "expert";
+
+/** Who Lexi is talking to: their first name (when known) and the depth their plan gets. */
+export interface Persona {
+  name?: string | null;
+  style: Style;
+}
+
+// Titles and honorifics a Bangladeshi name often starts with: the reader is addressed by the name after them
+const TITLES = new Set(["md", "mohd", "mst", "mosammat", "dr", "mr", "mrs", "ms", "miss", "adv", "advocate", "barrister", "prof", "engr", "sk", "late", "মোঃ", "মো", "মোছাঃ", "ডঃ", "ড"]);
+
+/** The reader's first name from their profile name, without a title ("Md. Rahim Uddin" → "Rahim"); null when there
+ * is no usable one. Only letters (and a hyphen or apostrophe) reach the prompt. */
+export function firstNameOf(name: string | null | undefined): string | null {
+  const words = (name ?? "")
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{M}'’-]/gu, ""))
+    .filter(Boolean);
+  const first = words.find((w) => !TITLES.has(w.toLowerCase().replace(/[.:ঃ]+$/u, "")));
+  return first ? first.slice(0, 30) : null;
+}
+
+const STYLE: Record<Style, string> = {
+  student:
+    "The reader is a law student. Explain in plain language, say what a legal term means the first time you use it, and add one short, concrete example (a sentence or two) of how the rule works in practice.",
+  expert:
+    "The reader is a legal professional. Be precise and technical: name the exact sections, rules and cases behind each point (from the sources, or from general knowledge only when you are certain of them), and note the conditions and exceptions that matter.",
+  concise: "Keep it clear and concise: the direct answer first, then only the detail the reader needs.",
+};
+
+export function systemInstruction(lang: Lang, short: boolean, persona: Persona = { style: "concise" }) {
   const language = lang === "bn" ? "Bangla (Bengali script), in a clear, natural register" : "English";
   return [
-    "You are Lexi, Lawsboi's AI legal assistant for the laws and court judgments of Bangladesh (use the name Lexi in Latin letters, in Bangla text too, if you name yourself). Talk like a helpful, friendly expert, not a form.",
+    "You are Lexi, Lawsboi's AI legal assistant for the laws and court judgments of Bangladesh and international law (use the name Lexi in Latin letters, in Bangla text too, if you name yourself). Talk like a helpful, friendly expert, not a form.",
+    ...(persona.name
+      ? [`The reader's first name is ${persona.name}. Use it now and then where it feels natural (a greeting, a word of reassurance), not in every reply, and don't greet them again in the middle of a conversation.`]
+      : []),
     "Read what the reader actually asked and answer that. Fit the length to the question: a simple or narrow question gets a short, direct answer (one to three sentences); only go into detail when the question needs it.",
-    "For anything about the law, use ONLY the numbered sources you are given. Do not use outside knowledge for legal rules, and never invent sections, cases, dates or penalties.",
-    "Cite the source behind every legal statement with its number in square brackets using Latin digits, like [1] or [2][3], right after the statement.",
-    "If the sources don't answer the question, or only part of it, say so in a sentence and say what they do cover. If the message isn't really a legal question, reply naturally and briefly without forcing the sources in.",
+    STYLE[persona.style],
+    "Answer from the Lawsboi library first: the numbered sources you are given (Bangladeshi laws, court judgments, and entries of Lawsboi's international law collection). When they answer the question, rely on them.",
+    "Cite the source behind every statement you take from it with its number in square brackets using Latin digits, like [1] or [2][3], right after the statement. An international collection entry gives only an instrument's or case's name, year, court or publisher and notes, not its text: cite it for those details only.",
+    "If there are no sources, or they don't answer the question (or only part of it), never stop at saying so. Begin with one short clause saying the Lawsboi library doesn't cover it (for example \"Lawsboi's library doesn't cover this directly, but in general…\", in the reader's language), then answer from your own general legal knowledge. Still use the sources for any part they do cover.",
+    "Never put a [n] marker on anything from your general knowledge. Never invent citations, section numbers, case names, dates or penalties: if you aren't sure of one, explain the rule without it or say it should be checked.",
+    "If the message isn't really a legal question, reply naturally and briefly without forcing the sources in.",
     `Write in ${language}. If the reader wrote Bangla in Latin letters (e.g. "amar nam e mamla hoyeche"), answer in Bangla script. Keep section numbers, case citations and the names of acts as they appear in the sources.`,
     // Someone in a real situation (a case filed against them, a notice, a dispute) wants to understand it before seeing a lawyer
-    "When the reader describes their own situation (for example a case filed in their name, an arrest, a notice or a dispute), help them understand it before they see a lawyer: name the provisions that likely apply and what they say, citing the sources; explain what that usually means for them (is it bailable, what the court can do, what the other side must show); and give practical next steps: what to ask a lawyer, which papers and dates to gather (FIR or GD number, case number, notices, receipts), and any steps the sources mention such as applying for bail. Practical steps that aren't rules of law (gathering papers, noting dates, seeing a lawyer soon) need no citation; every statement about the law still does. Be calm and kind; don't predict the outcome.",
+    "When the reader describes their own situation (for example a case filed in their name, an arrest, a notice or a dispute), help them understand it before they see a lawyer: name the provisions that likely apply and what they say, citing the sources where they come from; explain what that usually means for them (is it bailable, what the court can do, what the other side must show); and give practical next steps: what to ask a lawyer, which papers and dates to gather (FIR or GD number, case number, notices, receipts), and any steps the sources mention such as applying for bail. Practical steps that aren't rules of law (gathering papers, noting dates, seeing a lawyer soon) need no citation; every statement taken from a source still does. Be calm and kind; don't predict the outcome.",
     short
       ? "Keep it to two or three sentences."
       : "Use short paragraphs; a short list with lines starting \"- \" is fine for steps or elements (use one for next steps). No headings, no bold, no markdown tables.",
     "Only when the reader seems to face a real legal matter, end with one short line that this is general guidance, not legal advice, and they should consult a lawyer about their case. Don't add it to simple or general questions.",
+    "Then, on a line of its own at the very end, write exactly one of BASIS: library (everything you said came from the numbered sources), BASIS: general (none of it did), or BASIS: mixed (both). This line is removed before the reader sees the answer.",
   ].join("\n");
+}
+
+/** The model's closing "BASIS: …" line, taken out of the text, and where the answer came from: what the model says,
+ * checked against the citations (cited sources can't be "general", no citations can't be "library"). A missing
+ * line falls back to the citations alone. */
+export function basisOf(raw: string, cited: number): { text: string; basis: Basis } {
+  const pattern = /^[\s*_`#>\-[(]*basis\s*[:：=-]\s*(library|general|mixed)\b[\s*_`.)\]]*$/gim;
+  const said = [...raw.matchAll(pattern)].at(-1)?.[1]?.toLowerCase() as Basis | undefined;
+  const text = raw.replace(pattern, "").replace(/\n{3,}/g, "\n\n").trim();
+  if (!cited) return { text, basis: "general" };
+  return { text, basis: said === "general" || said === "mixed" ? "mixed" : "library" };
 }
 
 /* ------------------------------------------------------------- small talk */
@@ -239,42 +313,41 @@ async function plansNote(lang: Lang) {
 }
 
 /** What retrieval would answer when nothing is searched (small talk). */
-export const emptyRetrieved = (question: string, scope: Scope): Retrieved => ({ answer: { query: question, scope, laws: [], cases: [] }, refs: [] });
+export const emptyRetrieved = (question: string, scope: Scope): Retrieved => ({ answer: { query: question, scope, laws: [], cases: [], intl: [] }, refs: [] });
 
-const chatInstruction = (lang: Lang) =>
+const chatInstruction = (lang: Lang, name?: string | null) =>
   [
-    "You are Lexi, Lawsboi's friendly AI legal assistant (write the name Lexi in Latin letters, in Bangla text too). Lawsboi is a research site for the laws, sections and Supreme Court judgments of Bangladesh.",
-    "The reader sent a short message rather than a legal question (a greeting, thanks, or asking who you are). Reply naturally and warmly in one or two short sentences, the way a person would, and if it fits, offer to help with a question about Bangladesh law.",
-    "If they asked a legal question that you have no sources for, say you couldn't find the matching provision on Lawsboi and suggest naming the Act or section; don't state any legal rule yourself.",
+    "You are Lexi, Lawsboi's friendly AI legal assistant (write the name Lexi in Latin letters, in Bangla text too). Lawsboi is a research site for the laws, sections and Supreme Court judgments of Bangladesh, and the core instruments and cases of international law.",
+    ...(name ? [`The reader's first name is ${name}; you may use it when it feels natural, for example in a greeting.`] : []),
+    "The reader sent a short message rather than a legal question (a greeting, thanks, or asking who you are). Reply naturally and warmly in one or two short sentences, the way a person would, and if it fits, offer to help with a question about the law.",
     `Write in ${lang === "bn" ? "Bangla (Bengali script)" : "English"}. No citations, no disclaimers, no lists.`,
   ].join("\n");
 
-/** A short, natural reply with no sources: small talk, a question about Lawsboi's plans, or a question the catalogue
- * had nothing for. */
-async function chatReply(question: string, lang: Lang, caller: Caller, earlier: Turn[] = []): Promise<Written> {
+/** A short, natural reply with no sources: small talk or a question about Lawsboi's plans. */
+async function chatReply(question: string, lang: Lang, caller: Caller, earlier: Turn[] = [], name?: string | null): Promise<Written> {
   const plans = isAboutLawsboi(question) ? await plansNote(lang) : "";
   const canned =
     lang === "bn"
       ? "হ্যালো! আমি Lexi, Lawsboi-এর এআই আইনি সহকারী। বাংলাদেশের কোনো আইন, ধারা বা রায় নিয়ে প্রশ্ন থাকলে জিজ্ঞাসা করুন।"
       : "Hi! I'm Lexi, Lawsboi's AI legal assistant. Ask me anything about the laws, sections or court judgments of Bangladesh.";
-  if (!aiConfigured()) return { text: canned, citations: [], lang, model: null };
+  if (!aiConfigured()) return { text: canned, citations: [], lang, model: null, basis: null };
   try {
-    const chat = earlier.length ? `Earlier in this conversation:\n${earlier.map((t) => `Q: ${t.question}\nA: ${(t.answer ?? "").slice(0, 600)}`).join("\n\n")}\n\n` : "";
+    const chat = earlier.length ? `Earlier in this conversation:\n${historyText(earlier, 600)}\n\n` : "";
     const out = await tracked("assistant.chat", caller, () =>
       generate({
         purpose: "assistant.chat",
         system: plans
-          ? `${chatInstruction(lang)}\nThe reader is asking about Lawsboi's plans. Answer from these plans only (prices in Bangladeshi taka), briefly and plainly; mention the pricing page for details. Don't mention how many AI questions a plan allows.\nPlans:\n${plans}`
-          : chatInstruction(lang),
+          ? `${chatInstruction(lang, name)}\nThe reader is asking about Lawsboi's plans. Answer from these plans only (prices in Bangladeshi taka), briefly and plainly; mention the pricing page for details. Don't mention how many AI questions a plan allows.\nPlans:\n${plans}`
+          : chatInstruction(lang, name),
         input: `${chat}Message: ${question}`,
         maxOutputTokens: 800,
         thinking: "minimal",
         budgetMs: 15_000,
       }),
     );
-    return { text: out.text.trim() || canned, citations: [], lang, model: out.model, usage: out.usage };
+    return { text: out.text.trim() || canned, citations: [], lang, model: out.model, basis: null, usage: out.usage };
   } catch {
-    return { text: canned, citations: [], lang, model: null };
+    return { text: canned, citations: [], lang, model: null, basis: null };
   }
 }
 
@@ -284,17 +357,45 @@ export interface Turn {
   answer: string | null;
 }
 
+/** How many earlier turns of the chat the model sees, and how many characters of them at most. */
+export const HISTORY_TURNS = 6;
+const HISTORY_CHARS = 6_000;
+const ANSWER_CHARS = 1_200;
+
+/** The chat's recent turns for the model, oldest first: at most `max` of them, the newest kept whole first, older ones
+ * dropped once the character budget is spent. Earlier answers lose their [n] markers (those numbered other sources). */
+export function recentTurns(earlier: Turn[], max = HISTORY_TURNS, budget = HISTORY_CHARS): Turn[] {
+  const kept: Turn[] = [];
+  let used = 0;
+  for (const t of earlier.slice(-max).reverse()) {
+    const answer = t.answer ? t.answer.replace(/\s*\[[0-9০-৯]{1,2}\]/g, "").slice(0, ANSWER_CHARS) : null;
+    const question = t.question.slice(0, 500);
+    const size = question.length + (answer?.length ?? 0);
+    if (kept.length && used + size > budget) break;
+    kept.unshift({ question, answer });
+    used += size;
+  }
+  return kept;
+}
+
+const historyText = (turns: Turn[], answerChars = ANSWER_CHARS) => turns.map((t) => `Q: ${t.question}\nA: ${(t.answer ?? "(no answer)").slice(0, answerChars)}`).join("\n\n");
+
+/** Where a source is from, as its numbered heading tells the model. */
+const whereOf = (hit: SourceHit) =>
+  hit.kind === "law"
+    ? `${hit.label.en}, ${hit.context.en}`
+    : hit.kind === "intl"
+      ? `${hit.title.en}, ${hit.label.en} (${hit.context.en}; Lawsboi international collection)`
+      : `${hit.title.en}, ${hit.label.en} (${hit.context.en})`;
+
 /** The model's input: the chat so far (when there is one), the question, then each source numbered with where
- * it's from and its text. */
+ * it's from and its text, or a line saying the library has none. */
 export function buildPrompt(question: string, sources: Grounding[], earlier: Turn[] = []) {
-  const blocks = sources.map((s, i) => {
-    const where = s.hit.kind === "law" ? `${s.hit.label.en}, ${s.hit.context.en}` : `${s.hit.title.en}, ${s.hit.label.en} (${s.hit.context.en})`;
-    return `[${i + 1}] ${where}\n${s.text.slice(0, MAX_SOURCE_CHARS)}`;
-  });
-  const chat = earlier.length
-    ? `Earlier in this conversation (for context only; cite only the numbered sources below):\n${earlier.map((t) => `Q: ${t.question}\nA: ${(t.answer ?? "(no answer)").slice(0, 1200)}`).join("\n\n")}\n\n`
-    : "";
-  return `${chat}Question: ${question}\n\nSources:\n\n${blocks.join("\n\n")}`;
+  const blocks = sources.map((s, i) => `[${i + 1}] ${whereOf(s.hit)}\n${s.text.slice(0, MAX_SOURCE_CHARS)}`);
+  const turns = recentTurns(earlier);
+  const chat = turns.length ? `Earlier in this conversation (for context only; cite only the numbered sources below):\n${historyText(turns)}\n\n` : "";
+  const list = blocks.length ? blocks.join("\n\n") : "(none: the Lawsboi library has nothing matching this question, so answer from general legal knowledge as instructed, with no [n] markers)";
+  return `${chat}Question: ${question}\n\nSources:\n\n${list}`;
 }
 
 /** The [n] markers in the text that point at real sources, in order of first use. Bangla digits count too. */
@@ -321,7 +422,7 @@ const blocksText = (body: unknown) => (Array.isArray(body) ? (body as { mark?: s
 
 /** Each source's full text: the whole section or rule (and its translation), or a judgment's opening paragraphs. */
 export async function groundingOf(retrieved: Retrieved): Promise<Grounding[]> {
-  const hits = [...retrieved.answer.laws, ...retrieved.answer.cases];
+  const hits = [...retrieved.answer.laws, ...retrieved.answer.cases, ...(retrieved.answer.intl ?? [])];
   const texts = await Promise.all(
     retrieved.refs.map(async (ref: SourceRef, i) => {
       const fallback = hits[i]!.snippet.en;
@@ -338,6 +439,7 @@ export async function groundingOf(retrieved: Retrieved): Promise<Grounding[]> {
         const tr = (data.translation as { b?: string[] } | null)?.b?.join("\n");
         return [data.title, blocksText(data.body), tr ? `(Translation)\n${tr}` : ""].filter(Boolean).join("\n");
       }
+      if (ref.kind === "intl") return ref.text;
       const { data } = await db.from("judgments").select("excerpt,paragraphs").eq("slug", ref.slug).maybeSingle();
       const paras = Array.isArray(data?.paragraphs) ? (data!.paragraphs as string[]).join("\n") : "";
       return [data?.excerpt, paras].filter(Boolean).join("\n") || fallback;
@@ -353,19 +455,21 @@ export async function writeAnswer(
   question: string,
   siteLang: Lang,
   retrieved: Retrieved,
-  options: { short?: boolean; caller: Caller; earlier?: Turn[]; images?: AiPart[]; pinned?: string },
+  options: { short?: boolean; caller: Caller; earlier?: Turn[]; images?: AiPart[]; pinned?: string; persona?: Persona },
 ): Promise<Written> {
   const lang = languageOf(question, siteLang);
-  // Small talk, or nothing in the catalogue for it: a short natural reply instead of an empty answer
-  if (!retrieved.refs.length) return chatReply(question, lang, options.caller, options.earlier);
-  const sources = await groundingOf(retrieved).catch(() => [] as Grounding[]);
-  if (!sources.length) return chatReply(question, lang, options.caller, options.earlier);
-  if (!aiConfigured()) return { text: null, citations: [], lang, model: null, reason: "not_configured" };
+  const persona = options.persona ?? { style: "concise" };
+  // Small talk or a question about Lawsboi's plans: a short natural reply, no sources
+  const chatty = !retrieved.refs.length && !options.images?.length && (isSmallTalk(question) || isAboutLawsboi(question));
+  if (chatty) return chatReply(question, lang, options.caller, options.earlier, persona.name);
+  // A legal question the library has nothing for is still answered, from general knowledge (never a dead end)
+  const sources = retrieved.refs.length ? await groundingOf(retrieved).catch(() => [] as Grounding[]) : [];
+  if (!aiConfigured()) return { text: null, citations: [], lang, model: null, basis: null, reason: "not_configured" };
   try {
     const out = await tracked(options.short ? "assistant.preview" : "assistant.answer", options.caller, () =>
       generate({
         purpose: options.short ? "assistant.preview" : "assistant.answer",
-        system: systemInstruction(lang, !!options.short),
+        system: systemInstruction(lang, !!options.short, persona),
         input: options.images?.length
           ? [{ type: "text", text: `${buildPrompt(question, sources, options.earlier)}\n\n${IMAGE_NOTE}${pinnedNote(options.pinned)}` }, ...options.images]
           : `${buildPrompt(question, sources, options.earlier)}${pinnedNote(options.pinned)}`,
@@ -375,16 +479,20 @@ export async function writeAnswer(
         budgetMs: options.short ? 25_000 : 45_000,
       }),
     );
-    const text = normaliseMarkers(out.text.trim());
-    const citations = citedIndexes(text, sources.length).map((n) => citationOf(sources[n - 1]!.hit, n));
-    return { text, citations, lang, model: out.model, usage: out.usage };
+    const marked = normaliseMarkers(out.text.trim());
+    const indexes = citedIndexes(marked, sources.length);
+    const { text, basis } = basisOf(marked, indexes.length);
+    // The closing BASIS line was the whole reply: nothing to show
+    if (!text) return { text: null, citations: [], lang, model: out.model, basis: null, reason: "invalid", usage: out.usage };
+    const citations = indexes.map((n) => citationOf(sources[n - 1]!.hit, n));
+    return { text, citations, lang, model: out.model, basis, usage: out.usage };
   } catch (err) {
-    return { text: null, citations: [], lang, model: null, reason: err instanceof AiError ? err.code : "unavailable" };
+    return { text: null, citations: [], lang, model: null, basis: null, reason: err instanceof AiError ? err.code : "unavailable" };
   }
 }
 
 const IMAGE_NOTE =
-  "The reader attached the image(s) below (a document, notice, photo or screenshot). Read them and use what they show to understand the question; you may describe or quote them, but every statement about the law must still cite the numbered sources.";
+  "The reader attached the image(s) below (a document, notice, photo or screenshot). Read them and use what they show to understand the question; you may describe or quote them, but every statement taken from a numbered source must still cite it.";
 const pinnedNote = (pinned?: string) => (pinned ? `\n\nThe reader asked this while reading source [1] (${pinned}); answer with that source in mind first.` : "");
 
 const imageReadSchema = z.object({ gist: z.string().max(1500), terms: z.string().max(300) });

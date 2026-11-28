@@ -4,6 +4,7 @@ import { db } from "../../lib/supabase.js";
 import { nextMonth, orgUsage } from "../orgs/service.js";
 import { summariesOf } from "../catalogue/cases.service.js";
 import { searchLaws } from "../catalogue/search.service.js";
+import { searchIntl } from "./intl.js";
 import { clip, courtLabel, latinDigits, normalize, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text } from "../catalogue/shared.js";
 
 // The assistant's retrieval: the provisions and judgments that best match the question, found by Postgres full-text
@@ -13,7 +14,8 @@ export type Scope = "all" | "laws" | "cases";
 export type Lang = "en" | "bn";
 
 export interface SourceHit {
-  kind: "law" | "case";
+  /** "intl": an instrument or case of the international law collection (metadata only). */
+  kind: "law" | "case" | "intl";
   id: string;
   title: Text;
   /** "Section 151" / "Order XXXIX, Rule 1" / "19 SCOB [2024] AD 1". */
@@ -23,6 +25,8 @@ export interface SourceHit {
   snippet: Text;
   /** A language-neutral site path. */
   href: string;
+  /** The official text's address (international items only). */
+  url?: string;
 }
 
 export interface Answer {
@@ -30,17 +34,21 @@ export interface Answer {
   scope: Scope;
   laws: SourceHit[];
   cases: SourceHit[];
+  /** Matching items of the international law collection. */
+  intl: SourceHit[];
 }
 
 /** Where a source's full text lives, so the answer can be written from more than its snippet. */
 export type SourceRef =
   | { kind: "section"; lawSlug: string; n: string }
   | { kind: "rule"; lawSlug: string; orderN: string; n: string }
-  | { kind: "case"; slug: string };
+  | { kind: "case"; slug: string }
+  /** International items carry their whole (metadata) text: nothing more is stored. */
+  | { kind: "intl"; text: string };
 
 export interface Retrieved {
   answer: Answer;
-  /** One per hit, laws first then cases, in the same order. */
+  /** One per hit, laws first, then cases, then international items, in the same order. */
   refs: SourceRef[];
 }
 
@@ -90,10 +98,12 @@ export async function retrieve(question: string, scope: Scope, options: { anyWor
   // Section numbers only count when the reader typed them, not in a model's list of terms
   const numbers = options.anyWords ? [] : parseQuery(question).numbers;
   const tsq = options.anyWords ? anyWordsQuery(words) : toTsQuery(words);
-  const out: Answer = { query: question, scope, laws: [], cases: [] };
+  const out: Answer = { query: question, scope, laws: [], cases: [], intl: [] };
   const lawRefs: SourceRef[] = [];
   const caseRefs: SourceRef[] = [];
   if (!tsq && !numbers.length) return { answer: out, refs: [] };
+  // The international collection alongside: instruments with the laws, international cases with the judgments
+  const intlFound = searchIntl(words, { instruments: scope !== "cases", cases: scope !== "laws" }).catch(() => []);
 
   if (scope !== "cases") {
     // The same search and ranking as the dashboard's law search, so the assistant cites what a reader would find
@@ -150,7 +160,9 @@ export async function retrieve(question: string, scope: Scope, options: { anyWor
         });
     }
   }
-  return { answer: out, refs: [...lawRefs, ...caseRefs] };
+  const intl = await intlFound;
+  out.intl = intl.map((x) => x.hit);
+  return { answer: out, refs: [...lawRefs, ...caseRefs, ...intl.map((x) => x.ref)] };
 }
 
 /** Provisions found by the most leave-one-word-out searches, best first; ties keep the better search position. */
@@ -267,11 +279,13 @@ export async function pinnedSource(ctx: AskContext): Promise<{ hit: SourceHit; r
 export function withPinned(r: Retrieved, pinned: { hit: SourceHit; ref: SourceRef } | null): Retrieved {
   if (!pinned) return r;
   const lawCount = r.answer.laws.length;
+  const caseCount = r.answer.cases.length;
   const laws = r.answer.laws.map((hit, i) => ({ hit, ref: r.refs[i]! })).filter((x) => x.hit.id !== pinned.hit.id);
   const cases = r.answer.cases.map((hit, i) => ({ hit, ref: r.refs[lawCount + i]! })).filter((x) => x.hit.id !== pinned.hit.id);
   if (pinned.hit.kind === "law") laws.unshift(pinned);
   else cases.unshift(pinned);
   const l = laws.slice(0, 5);
   const c = cases.slice(0, 4);
-  return { answer: { ...r.answer, laws: l.map((x) => x.hit), cases: c.map((x) => x.hit) }, refs: [...l.map((x) => x.ref), ...c.map((x) => x.ref)] };
+  const intlRefs = r.refs.slice(lawCount + caseCount);
+  return { answer: { ...r.answer, laws: l.map((x) => x.hit), cases: c.map((x) => x.hit) }, refs: [...l.map((x) => x.ref), ...c.map((x) => x.ref), ...intlRefs] };
 }

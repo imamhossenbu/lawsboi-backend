@@ -6,7 +6,8 @@ import { parsed, validate } from "../../middleware/validate.js";
 import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { fetchAll } from "../catalogue/shared.js";
-import { emptyRetrieved, isAboutLawsboi, isSmallTalk, readImages, withImageTerms, retrieveForAnswer, retrieveForFollowUp, withWriting, writeAnswer, type Turn } from "./answer.js";
+import { emptyRetrieved, firstNameOf, HISTORY_TURNS, isAboutLawsboi, languageOf, isSmallTalk, readImages, styleOf, withImageTerms, retrieveForAnswer, retrieveForFollowUp, withWriting, writeAnswer, type Turn } from "./answer.js";
+import { entitlementsOf } from "../../lib/entitlements.js";
 import { assertAllowance, onPool, pinnedSource, usage, withPinned, type AskContext } from "./service.js";
 import { viewerIp } from "../../lib/viewer-ip.js";
 
@@ -44,7 +45,8 @@ async function pinnedFor(context: AskContext | undefined) {
   return p && { ...p, note: `${p.hit.label.en}, ${p.hit.context.en}` };
 }
 
-const EARLIER_TURNS = 3;
+// The chat's recent turns go to the model (answer.ts trims them to a character budget)
+const EARLIER_TURNS = HISTORY_TURNS;
 
 const previews = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false });
 
@@ -76,11 +78,14 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
   const me = req.reader!;
   const b = req.body as z.infer<typeof askSchema>;
   const earlier = b.conversationId ? await earlierTurns(me.id, b.conversationId) : [];
-  const before = await usage(me.id, viewerIp(req));
+  const ip = viewerIp(req);
+  const [before, plan] = await Promise.all([usage(me.id, ip), entitlementsOf(me.id, ip).catch(() => null)]);
+  // Lexi talks to the reader by first name, at the depth their plan gets
+  const persona = { name: firstNameOf(languageOf(b.question, b.lang) === "bn" && me.name_bn ? me.name_bn : me.name), style: styleOf(plan) };
   // A campus pool with questions left pays first; otherwise the reader's own daily allowance, as off campus
   const pooled = onPool(before);
   if (!pooled) assertAllowance(before);
-  // A follow-up ("and in a dwelling house?") is searched in the light of the chat's previous question
+  // A follow-up ("and in a dwelling house?") is searched in the light of the chat's last few questions
   const last = earlier.at(-1);
   const caller = { userId: me.id };
   const images = (b.images ?? []).map((i) => ({ type: "image" as const, data: i.data, mimeType: i.mimeType }));
@@ -91,10 +96,10 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
   const asked = chatty
     ? emptyRetrieved(b.question, b.scope)
     : last
-      ? await retrieveForFollowUp(b.question, last.question, b.scope, b.lang, caller)
+      ? await retrieveForFollowUp(b.question, earlier.slice(-3).map((t) => t.question), b.scope, b.lang, caller)
       : await retrieveForAnswer(b.question, b.scope, b.lang, caller);
   const found = chatty ? asked : withPinned(await withImageTerms(asked, seen?.terms, b.scope), pinned);
-  const written = await writeAnswer(b.question, b.lang, found, { caller, earlier, ...(images.length && { images }), ...(pinned && { pinned: pinned.note }) });
+  const written = await writeAnswer(b.question, b.lang, found, { caller, earlier, persona, ...(images.length && { images }), ...(pinned && { pinned: pinned.note }) });
   const result = withWriting(found.answer, written);
   const row = unwrap(
     await db
@@ -109,9 +114,11 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
         answer: {
           laws: result.laws,
           cases: result.cases,
+          intl: result.intl,
           text: result.text,
           citations: result.citations,
           model: result.model,
+          basis: result.basis,
           reason: result.reason ?? null,
           // The images themselves aren't kept: the chat shows how many there were and what they showed
           ...(images.length && { attachments: { images: images.length, gist: seen?.gist ?? null } }),
