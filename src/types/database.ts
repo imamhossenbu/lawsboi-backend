@@ -97,17 +97,23 @@ isOneToOne: false
                   ]
                 },"assistant_questions": {
                   Row: {
-                    "answer": Json | null,"conversation_id": string,"created_at": string,"deleted_at": string | null,"flagged": boolean,"id": string,"lang": Database["public"]['Enums']["lang"],"question": string,"saved": boolean,"scope": string,"user_id": string | null
+                    "answer": Json | null,"conversation_id": string,"created_at": string,"deleted_at": string | null,"flagged": boolean,"id": string,"lang": Database["public"]['Enums']["lang"],"org_id": string | null,"question": string,"saved": boolean,"scope": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "answer"?: Json | null,"conversation_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"flagged"?: boolean,"id"?: string,"lang"?: Database["public"]['Enums']["lang"],"question": string,"saved"?: boolean,"scope"?: string,"user_id"?: string | null
+                    "answer"?: Json | null,"conversation_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"flagged"?: boolean,"id"?: string,"lang"?: Database["public"]['Enums']["lang"],"org_id"?: string | null,"question": string,"saved"?: boolean,"scope"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "answer"?: Json | null,"conversation_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"flagged"?: boolean,"id"?: string,"lang"?: Database["public"]['Enums']["lang"],"question"?: string,"saved"?: boolean,"scope"?: string,"user_id"?: string | null
+                    "answer"?: Json | null,"conversation_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"flagged"?: boolean,"id"?: string,"lang"?: Database["public"]['Enums']["lang"],"org_id"?: string | null,"question"?: string,"saved"?: boolean,"scope"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "assistant_questions_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "assistant_questions_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -629,6 +635,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"org_invoices": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"id": string,"method": string,"org_id": string,"paid_at": string,"period": string,"reference": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"method"?: string,"org_id": string,"paid_at"?: string,"period": string,"reference"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"method"?: string,"org_id"?: string,"paid_at"?: string,"period"?: string,"reference"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_invoices_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "active_until": string,"contact_user_id": string | null,"created_at": string,"id": string,"ip_ranges": (unknown)[],"monthly_pdfs": number,"monthly_questions": number,"name": string,"name_bn": string,"notes": string,"number": number,"public_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_until": string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name": string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active_until"?: string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name"?: string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organizations_contact_user_id_fkey"
+      columns: ["contact_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"created_at": string,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"method": Database["public"]['Enums']["payment_method"],"number": number,"plan_id": string,"public_id": string,"reason": Database["public"]['Enums']["reject_reason"] | null,"refunded_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"seats": number | null,"status": Database["public"]['Enums']["payment_status"],"submitted_at": string,"subscription_id": string | null,"trx_id": string,"updated_at": string,"user_id": string
@@ -679,7 +725,13 @@ isOneToOne: false
                     "at"?: string,"id"?: never,"kind"?: string,"org_id"?: string | null,"slug"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "pdf_downloads_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"plans": {
                   Row: {
@@ -1173,6 +1225,9 @@ isOneToOne: false
                            },
 "notification_on":
 { Args: { "channel": string,"settings": Json,"topic": string }; Returns: boolean
+                           },
+"org_for_ip":
+{ Args: { "ip": unknown }; Returns: string
                            },
 "payments_month_figures":
 { Args: { "month"?: string }; Returns: {
