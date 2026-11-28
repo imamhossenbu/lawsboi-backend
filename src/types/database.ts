@@ -667,16 +667,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"plans": {
+                },"pdf_downloads": {
                   Row: {
-                    "active": boolean,"created_at": string,"description": string,"description_bn": string,"features": NonNullable<Json>,"icon": string,"id": string,"is_default": boolean,"name": string,"name_bn": string,"popular": boolean,"price_monthly": number,"price_yearly": number | null,"sort_order": number,"updated_at": string
+                    "at": string,"id": number,"kind": string,"org_id": string | null,"slug": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"description"?: string,"description_bn"?: string,"features"?: NonNullable<Json>,"icon"?: string,"id": string,"is_default"?: boolean,"name": string,"name_bn": string,"popular"?: boolean,"price_monthly"?: number,"price_yearly"?: number | null,"sort_order"?: number,"updated_at"?: string
+                    "at"?: string,"id"?: never,"kind": string,"org_id"?: string | null,"slug": string,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"description"?: string,"description_bn"?: string,"features"?: NonNullable<Json>,"icon"?: string,"id"?: string,"is_default"?: boolean,"name"?: string,"name_bn"?: string,"popular"?: boolean,"price_monthly"?: number,"price_yearly"?: number | null,"sort_order"?: number,"updated_at"?: string
+                    "at"?: string,"id"?: never,"kind"?: string,"org_id"?: string | null,"slug"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"plans": {
+                  Row: {
+                    "active": boolean,"created_at": string,"daily_pdfs": number,"daily_questions": number | null,"description": string,"description_bn": string,"features": NonNullable<Json>,"icon": string,"id": string,"is_default": boolean,"kind": string,"monthly_case_allowance": number | null,"name": string,"name_bn": string,"popular": boolean,"price_monthly": number,"price_yearly": number | null,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"daily_pdfs"?: number,"daily_questions"?: number | null,"description"?: string,"description_bn"?: string,"features"?: NonNullable<Json>,"icon"?: string,"id": string,"is_default"?: boolean,"kind"?: string,"monthly_case_allowance"?: number | null,"name": string,"name_bn": string,"popular"?: boolean,"price_monthly"?: number,"price_yearly"?: number | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"daily_pdfs"?: number,"daily_questions"?: number | null,"description"?: string,"description_bn"?: string,"features"?: NonNullable<Json>,"icon"?: string,"id"?: string,"is_default"?: boolean,"kind"?: string,"monthly_case_allowance"?: number | null,"name"?: string,"name_bn"?: string,"popular"?: boolean,"price_monthly"?: number,"price_yearly"?: number | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -852,6 +866,32 @@ isOneToOne: false
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "team_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_verifications": {
+                  Row: {
+                    "created_at": string | null,"id": string,"id_card_path": string,"payment_id": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"session": string,"status": string,"university": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string | null,"id"?: string,"id_card_path": string,"payment_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session": string,"status"?: string,"university": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string | null,"id"?: string,"id_card_path"?: string,"payment_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session"?: string,"status"?: string,"university"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_verifications_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_verifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
