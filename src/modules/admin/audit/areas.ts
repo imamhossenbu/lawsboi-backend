@@ -2,7 +2,7 @@
 
 export const auditActions = {
   users: ["user.add", "user.deactivate", "user.activate", "user.export"],
-  plans: ["plan.create", "plan.edit", "plan.activate", "plan.deactivate", "plan.default", "plan.duplicate", "plan.delete", "subscription.renewOn", "subscription.renewOff"],
+  plans: ["plan.create", "plan.edit", "plan.activate", "plan.deactivate", "plan.default", "plan.duplicate", "plan.delete", "subscription.renewOn", "subscription.renewOff", "org.create", "org.edit", "org.invoice"],
   payments: ["payment.verify", "payment.reject", "payment.refund", "payment.export"],
   support: ["ticket.create", "ticket.assign", "ticket.unassign", "ticket.status", "ticket.priority", "ticket.category", "ticket.reply", "ticket.note", "ticket.message.edit", "ticket.message.unsend"],
   messages: ["contact.reply", "contact.status"],

@@ -50,8 +50,11 @@ export async function entitlementsOf(userId: string, ip?: string | null): Promis
   }
   if (!plan) plan = (await db.from("plans").select(PLAN).eq("id", "free").maybeSingle()).data;
   if (!plan) throw new Error("plans: the free plan is missing");
-  // Then a licensed campus network (only when the caller knows the address); limits stay the reader's own until the pools run out
-  const org = plan.price_monthly <= 0 && ip ? await orgForIp(ip) : null;
+  // Then a licensed campus network (only when the caller knows the address); limits stay the reader's own until the pools run out.
+  // It covers free readers and the Students plan (paid, but capped by a monthly case allowance, so a campus would otherwise
+  // give a student less than a free reader); Pro and other uncapped paid plans keep their own shape.
+  const campusEligible = plan.price_monthly <= 0 || plan.monthly_case_allowance !== null;
+  const org = campusEligible && ip ? await orgForIp(ip) : null;
   if (org) return { ...shape(plan, true, org), kind: "university", monthlyCaseAllowance: null };
   return shape(plan);
 }

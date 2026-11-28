@@ -10,7 +10,7 @@ import { casesQuery, latestQuery, lawsQuery, provisionParam, readSchema, searchQ
 import { searchLaws } from "./search.service.js";
 import { sitemapIndex, sitemapSections } from "./sitemap.service.js";
 import { sectionLabel, text } from "./shared.js";
-import { siteOnly, fromSite } from "../../middleware/site-only.js";
+import { siteOnly } from "../../middleware/site-only.js";
 import { requireReader } from "../../middleware/auth.js";
 import { forbidden } from "../../lib/errors.js";
 import { checkPdfAllowance } from "./pdf-allowance.js";
@@ -275,7 +275,7 @@ const accessLimiter = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   // The site's server calls for every visitor, so count the visitor's address it passes on
-  keyGenerator: (req) => ipKeyGenerator(fromSite(req) && typeof req.headers["x-viewer-ip"] === "string" ? req.headers["x-viewer-ip"] : (req.ip ?? "0.0.0.0")),
+  keyGenerator: (req) => ipKeyGenerator(viewerIp(req) ?? "0.0.0.0"),
   message: { error: { code: "too_many_requests", message: "Too many pages too quickly. Slow down a little." } },
 });
 

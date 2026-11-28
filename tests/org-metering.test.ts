@@ -26,7 +26,7 @@ beforeAll(async () => {
   pro = await reader(server, "orgmeter-pro", "pro");
   const org = await db
     .from("organizations")
-    .insert({ name: "apitest campus meter", name_bn: "পরীক্ষা মিটার", ip_ranges: ["203.0.113.0/24"], monthly_questions: 1, monthly_pdfs: 2, active_until: new Date(Date.now() + DAY).toISOString() })
+    .insert({ name: "apitest campus meter", name_bn: "পরীক্ষা মিটার", ip_ranges: ["203.0.113.32/28"], monthly_questions: 1, monthly_pdfs: 2, active_until: new Date(Date.now() + DAY).toISOString() })
     .select("id")
     .single();
   if (org.error) throw org.error;
@@ -145,7 +145,7 @@ describe("pool PDFs count per reader", () => {
     b = await reader(server, "orgmeter-b");
     const o = await db
       .from("organizations")
-      .insert({ name: "apitest campus meter two", name_bn: "পরীক্ষা ২", ip_ranges: ["192.0.2.0/24"], monthly_questions: 5, monthly_pdfs: 10, active_until: new Date(Date.now() + DAY).toISOString() })
+      .insert({ name: "apitest campus meter two", name_bn: "পরীক্ষা ২", ip_ranges: ["192.0.2.32/28"], monthly_questions: 5, monthly_pdfs: 10, active_until: new Date(Date.now() + DAY).toISOString() })
       .select("id")
       .single();
     if (o.error) throw o.error;

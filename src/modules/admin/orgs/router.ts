@@ -35,13 +35,17 @@ function addressBits(addr: string): { bits: bigint; width: number } | null {
   return null;
 }
 
-/** Why a CIDR is unusable, or null when it is a network address with a prefix. Host bits set are rejected (Postgres would too). */
+/** Why a CIDR is unusable, or null when it is a network address with a prefix of at least /16 (IPv4) or /32 (IPv6). Host bits
+ * set are rejected (Postgres would too). */
 export function cidrProblem(value: string): string | null {
   const m = /^([^/\s]+)\/(\d{1,3})$/.exec(value);
   if (!m) return `"${value}" is not a CIDR range like 203.0.113.0/24`;
   const a = addressBits(m[1]!);
   const prefix = Number(m[2]);
   if (!a || prefix > a.width) return `"${value}" is not a valid IPv4 or IPv6 range`;
+  // A campus is never bigger than this; a wider range would hand the licence to a whole ISP (or the internet)
+  const widest = a.width === 32 ? 16 : 32;
+  if (prefix < widest) return `Range too wide: "${value}" is larger than /${widest}; list the campus's own ranges`;
   const hostMask = (1n << BigInt(a.width - prefix)) - 1n;
   if (a.bits & hostMask) return `"${value}" has host bits set; use the network address of the range`;
   return null;

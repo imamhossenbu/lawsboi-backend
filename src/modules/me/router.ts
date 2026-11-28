@@ -23,7 +23,7 @@ meRouter.get("/", (req, res) => {
 /** The campus contact person's page: their organization's licence, pooled use and invoices. */
 meRouter.get("/institution", async (req, res) => {
   const org = (await db.from("organizations").select("*").eq("contact_user_id", req.reader!.id).order("number").limit(1).maybeSingle()).data;
-  if (!org) throw notFound("No institution");
+  if (!org) throw notFound("An institution for this account");
   const [usage, invoices] = await Promise.all([orgUsageFull(org.id), orgInvoices(org.id)]);
   res.json({
     name: { en: org.name, bn: org.name_bn || org.name },

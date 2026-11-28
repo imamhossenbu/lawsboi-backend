@@ -18,7 +18,7 @@ describe("organizations schema", () => {
   beforeAll(async () => {
     const { data, error } = await db
       .from("organizations")
-      .insert({ name: "apitest campus", ip_ranges: ["203.0.113.0/24", "2001:db8::/32"], active_until: new Date(Date.now() + DAY).toISOString() })
+      .insert({ name: "apitest campus", ip_ranges: ["203.0.113.64/28", "2001:db8:64::/48"], active_until: new Date(Date.now() + DAY).toISOString() })
       .select("id, public_id")
       .single();
     if (error) throw error;
@@ -30,31 +30,32 @@ describe("organizations schema", () => {
     try {
       if (orgId) await db.from("organizations").delete().eq("id", orgId);
     } finally {
-      await db.from("organizations").delete().like("name", "apitest campus%");
+      // Exact names: the other org test files own "apitest campus ent…" and "apitest campus meter…"
+      await db.from("organizations").delete().in("name", ["apitest campus", "apitest campus fk"]);
     }
   });
 
   it("matches an address inside a range and not one outside", async () => {
-    expect(await lookup("203.0.113.7")).toBe(orgId);
+    expect(await lookup("203.0.113.71")).toBe(orgId);
     expect(await lookup("198.51.100.7")).toBeNull();
   });
 
   it("matches IPv6 ranges", async () => {
-    expect(await lookup("2001:db8::5")).toBe(orgId);
+    expect(await lookup("2001:db8:64::5")).toBe(orgId);
   });
 
   it("ignores suspended and expired organizations", async () => {
     await db.from("organizations").update({ status: "suspended" }).eq("id", orgId);
-    expect(await lookup("203.0.113.7")).toBeNull();
+    expect(await lookup("203.0.113.71")).toBeNull();
     await db.from("organizations").update({ status: "active", active_until: new Date(Date.now() - DAY).toISOString() }).eq("id", orgId);
-    expect(await lookup("203.0.113.7")).toBeNull();
+    expect(await lookup("203.0.113.71")).toBeNull();
   });
 
   it("sets pdf_downloads.org_id to null when the organization is deleted", async () => {
     const r = await reader(await app(), "orgfk");
     const { data: org, error } = await db
       .from("organizations")
-      .insert({ name: "apitest campus fk", ip_ranges: ["198.51.100.0/24"], active_until: new Date(Date.now() + DAY).toISOString() })
+      .insert({ name: "apitest campus fk", ip_ranges: ["198.51.100.64/28"], active_until: new Date(Date.now() + DAY).toISOString() })
       .select("id")
       .single();
     if (error) throw error;

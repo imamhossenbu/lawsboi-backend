@@ -80,6 +80,7 @@ function load(): Env {
       : null;
   if (!s3 && e.NODE_ENV === "production") throw new Error("S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and S3_BUCKET are required in production.");
   if (!e.CRON_SECRET && e.NODE_ENV === "production") throw new Error("CRON_SECRET is required in production: the scheduler calls /cron/tick with it.");
+  if (!e.SITE_KEY && e.NODE_ENV === "production") throw new Error("SITE_KEY is required in production: without it the catalogue is open to anyone and X-Viewer-IP is not believed.");
   return { ...e, smtp, s3 };
 }
 

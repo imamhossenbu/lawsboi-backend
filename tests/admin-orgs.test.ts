@@ -2,11 +2,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { Express } from "express";
 import { adminToken, app, reader } from "./billing.helpers.js";
+import { areaOf } from "../src/modules/admin/audit/areas.js";
 
 vi.setConfig({ testTimeout: 90_000 });
 
 let server: Express;
 let db: typeof import("../src/lib/supabase.js").db;
+let cidrProblem: typeof import("../src/modules/admin/orgs/router.js").cidrProblem;
 type Reader = Awaited<ReturnType<typeof reader>>;
 let admin: string;
 let contact: Reader;
@@ -19,7 +21,7 @@ const body = (over: Record<string, unknown> = {}) => ({
   name: "Test University",
   nameBn: "টেস্ট",
   contactEmail: contact.email,
-  ipRanges: ["203.0.113.0/24", "2001:db8::/32"],
+  ipRanges: ["203.0.113.48/28", "2001:db8:48::/48"],
   monthlyQuestions: 500,
   monthlyPdfs: 100,
   activeUntil: "2030-01-01T00:00:00Z",
@@ -31,6 +33,7 @@ const body = (over: Record<string, unknown> = {}) => ({
 beforeAll(async () => {
   server = await app();
   ({ db } = await import("../src/lib/supabase.js"));
+  ({ cidrProblem } = await import("../src/modules/admin/orgs/router.js"));
   admin = await adminToken(server);
   contact = await reader(server, "org-contact");
   stranger = await reader(server, "org-stranger");
@@ -45,6 +48,7 @@ afterAll(async () => {
       await db.from("org_invoices").delete().eq("org_id", orgUuid);
       await db.from("organizations").delete().eq("id", orgUuid);
     }
+    if (orgId) await db.from("audit_logs").delete().eq("target_type", "organization").eq("target_id", orgId);
     if (owner) {
       const ids = ((await db.from("team_groups").select("id").eq("owner_id", owner.id)).data ?? []).map((g) => g.id);
       if (ids.length) await db.from("team_group_members").delete().in("group_id", ids);
@@ -59,11 +63,25 @@ afterAll(async () => {
 
 describe("admin organizations", () => {
   it("rejects invalid and host-bit ranges with details.ipRanges", async () => {
-    for (const bad of ["nope", "203.0.113.0/33", "203.0.113.7/24", "2001:db8::1/32", "203.0.113.0"]) {
+    for (const bad of ["nope", "203.0.113.0/33", "203.0.113.55/28", "2001:db8:48::1/48", "203.0.113.48"]) {
       const res = await request(server).post("/admin/organizations").set(as(admin)).send(body({ ipRanges: [bad] }));
       expect(res.status, bad).toBe(400);
       expect(res.body.error.details.ipRanges, bad).toBeTruthy();
     }
+  });
+
+  it("rejects ranges wider than /16 (IPv4) or /32 (IPv6)", async () => {
+    for (const wide of ["10.0.0.0/8", "0.0.0.0/0", "203.0.0.0/15", "2001:db8::/31", "::/0"]) {
+      const res = await request(server).post("/admin/organizations").set(as(admin)).send(body({ ipRanges: [wide] }));
+      expect(res.status, wide).toBe(400);
+      expect(JSON.stringify(res.body.error.details.ipRanges), wide).toContain("Range too wide");
+    }
+    expect(cidrProblem("10.1.0.0/16")).toBeNull();
+    expect(cidrProblem("2001:db8::/32")).toBeNull();
+  });
+
+  it("files org actions under the plans area of the audit log", () => {
+    for (const a of ["org.create", "org.edit", "org.invoice"]) expect(areaOf(a), a).toBe("plans");
   });
 
   it("rejects an unknown contact email", async () => {
@@ -73,19 +91,19 @@ describe("admin organizations", () => {
   });
 
   it("creates an organization and trims ranges", async () => {
-    const res = await request(server).post("/admin/organizations").set(as(admin)).send(body({ ipRanges: [" 203.0.113.0/24 ", "2001:db8::/32"] }));
+    const res = await request(server).post("/admin/organizations").set(as(admin)).send(body({ ipRanges: [" 203.0.113.48/28 ", "2001:db8:48::/48"] }));
     expect(res.status).toBe(201);
     const o = res.body.organization;
     orgId = o.id;
     expect(orgId).toMatch(/^ORG-\d+$/);
     expect(o.contact.email).toBe(contact.email);
-    expect(o.ipRanges).toEqual(["203.0.113.0/24", "2001:db8::/32"]);
+    expect(o.ipRanges).toEqual(["203.0.113.48/28", "2001:db8:48::/48"]);
     expect(o.pools).toEqual({ questions: 500, pdfs: 100 });
     orgUuid = (await db.from("organizations").select("id").eq("public_id", orgId).single()).data!.id;
   });
 
   it("patches, validating ranges again", async () => {
-    const bad = await request(server).patch(`/admin/organizations/${orgId}`).set(as(admin)).send({ ipRanges: ["203.0.113.7/24"] });
+    const bad = await request(server).patch(`/admin/organizations/${orgId}`).set(as(admin)).send({ ipRanges: ["203.0.113.55/28"] });
     expect(bad.status).toBe(400);
     const ok = await request(server).patch(`/admin/organizations/${orgId}`).set(as(admin)).send({ status: "suspended", notes: "paused" });
     expect(ok.status).toBe(200);
@@ -122,7 +140,9 @@ describe("admin organizations", () => {
   });
 
   it("serves /me/institution to the contact only", async () => {
-    expect((await request(server).get("/me/institution").set(as(stranger.token))).status).toBe(404);
+    const none = await request(server).get("/me/institution").set(as(stranger.token));
+    expect(none.status).toBe(404);
+    expect(none.body.error.message).toBe("An institution for this account wasn't found.");
     const res = await request(server).get("/me/institution").set(as(contact.token));
     expect(res.status).toBe(200);
     expect(res.body.name.en).toBe("Test University");
