@@ -287,3 +287,34 @@ Known product decisions to revisit:
 
 - Printing consumes the daily PDF quota.
 - International case gating fires on the "Open" click, because cases are external links.
+
+## Pricing page presentation (added 2026-11-28, owner approved)
+
+After Phase 1 shipped, the owner found the pricing page sparse and wanted Team
+and University visible. Researched against common SaaS patterns (Slack, Notion,
+Figma: a four-tier row with the institutional tier as a contact-sales surface):
+
+- **Four equal cards**: Free, Students, Pro (Most popular), **Team** — Team is
+  being built now (Phase 2 pulled forward) and sells directly from the card;
+  its price reads **249৳ /person/month**.
+- **University is a full-width contact banner** below the cards: campus access
+  pitch, 2,999৳/month, a "Contact us" mail button. No self-serve checkout, so
+  the banner stays even after Phase 3 ships.
+- **Richer feature lists** on every card (Pro ~6–7 lines) so the cards don't
+  look empty; still stored on the plan rows and editable in the admin.
+
+Phase 2 designer calls (owner can overrule):
+
+- The owner occupies one seat implicitly: a group of N seats holds the owner
+  plus up to N−1 invited members. Invites are blocked when full.
+- A renewal payment may carry a different seat count; verification sets the
+  group's seats to the paid count. Members beyond a reduced capacity are not
+  auto-removed; the owner removes them (invites stay blocked while over).
+- A member with their own active paid subscription keeps using their own plan;
+  team entitlements apply only while their own plan is free.
+- Each member spends their own daily quotas (50 questions, 5 PDFs per person).
+- One group membership per user. The owner of a group cannot be invited.
+- Announcements target `profiles.plan_id`, so team members (whose own plan
+  stays `free`) receive free-plan announcements — accepted for now.
+- Admin sees a subscriber's team (group, seats, members) read-only; managing
+  members stays with the owner.
