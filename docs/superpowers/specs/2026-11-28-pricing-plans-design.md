@@ -17,7 +17,7 @@ and universities are new group products.
 
 | Plan | Price (৳) | Content | Questions | PDFs |
 |---|---|---|---|---|
-| Free | 0 | all national + international **laws**; no cases | 5/day | none |
+| Free | 0 | all national + international **laws**; a taste of cases: **3/month** (visitors signed out: **1/month**), national and international counted together | 5/day | none |
 | Students | 99/month | all laws; all international cases; any **100 national cases per month** | 20/day | 2/day |
 | Pro (lawyers) | 299/month | everything | 50/day | 5/day |
 | Team | 249/person/month, 2–5 seats | everything | 50/day per person | 5/day per person |
@@ -39,6 +39,18 @@ Decided by the owner:
   per-student accounting. When a pool is exhausted, campus users fall back to
   their own plan until the month resets.
 - Per-plan dashboards (see Dashboards below).
+- **Subscriptions expire exactly on time, per person**: access ends the moment
+  the subscriber's own period (`renews_at`) passes — no grace. This needs a new
+  expiry mechanism (none exists today): a scheduled job (hourly) that
+  downgrades lapsed subscribers to the default plan, with reminder mails
+  before the end. Grandfathered researcher/professional subscribers lapse the
+  same way. **Rollout note:** the moment this ships, every already-expired
+  subscriber loses access; send them a dated heads-up mail before enabling it.
+- **Free/visitor case teaser** (owner approved the designer's proposal):
+  free accounts read **3 distinct cases per month**, signed-out visitors **1**,
+  international and national cases drawing on the same allowance — which also
+  means the `international` module gains the same access gating as national
+  cases (it has none today).
 
 Calls made by the designer (owner can overrule):
 
@@ -58,6 +70,17 @@ Calls made by the designer (owner can overrule):
   read them.
 - The Students plan is the only plan needing verification; a rejected ID
   rejects the payment with a reason mail (existing reject flow).
+- **Student ID verification happens once per user**: once approved, renewal
+  payments are reviewed as ordinary payments, no re-upload. A rejected
+  renewal payment (wrong trx id) does not touch an approved verification.
+- **University pools exhaust per meter**: when the question pool runs out,
+  only questions stop; reading (all laws and cases) and the PDF pool keep
+  working while the license is active, and vice versa.
+- **A personal paid plan beats the campus pool**: a Pro subscriber on campus
+  wifi spends their own daily quota and never drains the institution's pool.
+- **University invoices are manual records**: admin records the offline
+  payments against the organization (a simple table); the Institution page
+  lists those records, not generated `payments` invoices.
 
 ## Goals
 
@@ -172,8 +195,15 @@ Phasing (owner approved) — each phase ships with the site working:
   pro/team/org-IP; a new `student` tier whose judgment allowance is
   `monthly_case_allowance` (100) counted distinct-per-month in
   `reading_access`; international cases and all laws open for students. Free
-  plan: laws open (sections still metered as today), judgments closed
-  (paid_only wall).
+  plan and visitors: laws open (sections still metered as today), judgments
+  metered at 3/month (free) and 1/month (visitor), international cases in the
+  same count — the international routes start calling `checkAccess` too.
+- **Expiry job** (new, phase 1): a scheduled task in `modules/cron` that
+  cancels subscriptions whose `renews_at` has passed and resets
+  `profiles.plan_id` to the default plan; reminder mails before expiry
+  (e.g. 3 days and 1 day out) through the existing mail infra. Team groups
+  end the same way through the owner's subscription; organizations end by
+  `active_until`.
 - Checkout: Students checkout requires university, session, and an ID image
   upload before `submitPayment`; creates the `student_verifications` row tied
   to the payment. `verifyPayment` on a Students payment also approves the
