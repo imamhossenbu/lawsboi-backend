@@ -1,5 +1,9 @@
+import { env } from "../../config/env.js";
 import { db } from "../../lib/supabase.js";
 import { logger } from "../../lib/logger.js";
+import { sendMail } from "../../lib/mail/send.js";
+import { organizationReminderMail } from "../../lib/mail/templates/organization.js";
+import { notifyTeam } from "../../lib/telegram.js";
 import { plainIp } from "../../lib/viewer-ip.js";
 
 export interface OrgShape {
@@ -73,4 +77,56 @@ export async function orgInvoices(orgId: string) {
   const { data, error } = await db.from("org_invoices").select("*").eq("org_id", orgId).order("period", { ascending: false }).order("created_at", { ascending: false });
   if (error) throw new Error(`Database: ${error.message}`);
   return (data ?? []).map((i) => ({ id: i.id, period: i.period.slice(0, 7), amount: i.amount, method: i.method, reference: i.reference, paidAt: i.paid_at }));
+}
+
+/* -------------------------------------------------------------- reminders */
+
+const DAY = 86_400_000;
+const dateOf = (iso: string, lang: "en" | "bn") => new Date(iso).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+
+/** Mails the campus contact person 3 days and 1 day before the licence ends, once each, and tells the team so they can
+ * chase the renewal. Like expireSubscriptions: each reminder is claimed with a conditional update and only the claimer
+ * mails, so concurrent ticks never double-send. Inside the last day a missed 3-day reminder is skipped, not sent late.
+ * Returns how many reminders were claimed. */
+export async function remindOrganizations(now = new Date()): Promise<number> {
+  const iso = now.toISOString();
+  const { data, error } = await db
+    .from("organizations")
+    .select("*")
+    .eq("status", "active")
+    .not("contact_user_id", "is", null)
+    .gte("active_until", iso)
+    .lte("active_until", new Date(now.getTime() + 3 * DAY).toISOString());
+  if (error) throw new Error(`Database: ${error.message}`);
+  let reminded = 0;
+  for (const org of data ?? []) {
+    const days = Date.parse(org.active_until) - now.getTime() <= DAY ? 1 : 3;
+    if (days === 1 ? org.reminded_1d_at : org.reminded_at) continue;
+    const claim = days === 1 ? { reminded_1d_at: iso, reminded_at: org.reminded_at ?? iso } : { reminded_at: iso };
+    const claimed = await db.from("organizations").update(claim).eq("id", org.id).is(days === 1 ? "reminded_1d_at" : "reminded_at", null).select("id");
+    if (!claimed.data?.length) continue;
+    reminded++;
+    try {
+      await mailContact(org, days);
+    } catch (err) {
+      logger.error({ err: err instanceof Error ? err.message : err, org: org.public_id }, "campus licence reminder failed");
+    }
+    await notifyTeam(`Campus licence ending: ${org.name} (${org.public_id}) ends ${dateOf(org.active_until, "en")} (${days === 1 ? "1 day" : "3 days"} left). Follow up on the renewal.`, "payments");
+  }
+  return reminded;
+}
+
+async function mailContact(org: { name: string; name_bn: string; active_until: string; contact_user_id: string | null }, days: 1 | 3) {
+  const [profile, contact] = await Promise.all([
+    db.from("profiles").select("email, name, lang").eq("id", org.contact_user_id!).maybeSingle(),
+    db.from("site_settings").select("value").eq("key", "contact").maybeSingle(),
+  ]);
+  if (!profile.data) return;
+  const lang = profile.data.lang;
+  const email = (contact.data?.value as { email?: string } | null)?.email;
+  const mail = organizationReminderMail(
+    { name: profile.data.name, org: (lang === "bn" && org.name_bn) || org.name, endsOn: dateOf(org.active_until, lang), url: `${env.READER_URL}/${lang ?? "bn"}/dashboard/institution`, days, ...(email ? { contactEmail: email } : {}) },
+    lang,
+  );
+  await sendMail({ to: profile.data.email, ...mail });
 }

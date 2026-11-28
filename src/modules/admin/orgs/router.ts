@@ -7,6 +7,8 @@ import { badRequest, unwrap } from "../../../lib/errors.js";
 import { db } from "../../../lib/supabase.js";
 import type { Tables, TablesUpdate } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
+import { sendPdf } from "../../../lib/pdf/document.js";
+import { findOrgInvoice, orgInvoicePdf } from "../../orgs/invoice.js";
 import { orgInvoices, orgUsageFull } from "../../orgs/service.js";
 
 // The team's Organizations page: university site licences, their IP ranges, pools and manual invoices.
@@ -142,7 +144,8 @@ adminOrgsRouter.patch("/:id", requirePermission("plans.edit"), validate("params"
     ...(b.ipRanges !== undefined && { ip_ranges: b.ipRanges }),
     ...(b.monthlyQuestions !== undefined && { monthly_questions: b.monthlyQuestions }),
     ...(b.monthlyPdfs !== undefined && { monthly_pdfs: b.monthlyPdfs }),
-    ...(b.activeUntil !== undefined && { active_until: b.activeUntil }),
+    // A new end date is a new term: its reminders must go out again
+    ...(b.activeUntil !== undefined && { active_until: b.activeUntil, ...(new Date(b.activeUntil).getTime() !== new Date(before.active_until).getTime() && { reminded_at: null, reminded_1d_at: null }) }),
     ...(b.status !== undefined && { status: b.status }),
     ...(b.notes !== undefined && { notes: b.notes }),
   };
@@ -181,4 +184,14 @@ adminOrgsRouter.post("/:id/invoices", requirePermission("plans.edit"), validate(
   unwrap(await db.from("org_invoices").insert({ org_id: org.id, period: `${b.period}-01`, amount: b.amount, method: b.method, reference: b.reference, created_by: req.member?.id ?? null }).select("id").single());
   await logAudit(req, { action: "org.invoice", target: label(org), changes: [{ field: "invoice", to: { period: b.period, amount: b.amount, method: b.method } }] });
   res.status(201).json({ invoices: await orgInvoices(org.id) });
+});
+
+const pdfQuery = z.object({ lang: z.enum(["en", "bn"]).default("en"), inline: z.enum(["1"]).optional() });
+
+adminOrgsRouter.get("/:id/invoices/:invoiceId/pdf", requirePermission("plans.view"), validate("params", idParam.extend({ invoiceId: z.string().uuid() })), validate("query", pdfQuery), async (req, res) => {
+  const { id, invoiceId } = parsed<{ id: string; invoiceId: string }>(req, "params");
+  const q = parsed<z.infer<typeof pdfQuery>>(req, "query");
+  const org = await findOrg(id);
+  const { bytes, name } = await orgInvoicePdf(await findOrgInvoice(org.id, invoiceId), org, q.lang);
+  sendPdf(res, bytes, name, !!q.inline);
 });

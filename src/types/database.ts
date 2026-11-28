@@ -657,14 +657,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "active_until": string,"contact_user_id": string | null,"created_at": string,"id": string,"ip_ranges": (unknown)[],"monthly_pdfs": number,"monthly_questions": number,"name": string,"name_bn": string,"notes": string,"number": number,"public_id": string,"status": string,"updated_at": string
+                    "active_until": string,"contact_user_id": string | null,"created_at": string,"id": string,"ip_ranges": (unknown)[],"monthly_pdfs": number,"monthly_questions": number,"name": string,"name_bn": string,"notes": string,"number": number,"public_id": string,"reminded_1d_at": string | null,"reminded_at": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_until": string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name": string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"status"?: string,"updated_at"?: string
+                    "active_until": string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name": string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active_until"?: string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name"?: string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"status"?: string,"updated_at"?: string
+                    "active_until"?: string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name"?: string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

@@ -4,6 +4,7 @@ import { db } from "../../lib/supabase.js";
 import { sendDueAnnouncements } from "../admin/announcements/service.js";
 import { scheduledHealthRun } from "../admin/health/router.js";
 import { expireSubscriptions } from "../billing/service.js";
+import { remindOrganizations } from "../orgs/service.js";
 
 // The API's scheduled work, run by one call: an external scheduler (cron-job.org) hits /cron/tick every few
 // minutes. The call itself keeps a free Render instance from sleeping, and the queries keep a free Supabase project
@@ -18,6 +19,7 @@ export interface TickResult {
   sessionsDeleted: number;
   codesDeleted: number;
   subscriptionsExpired: number;
+  organizationsReminded: number;
   errors: string[];
 }
 
@@ -58,7 +60,8 @@ async function run(): Promise<TickResult> {
     return count ?? 0;
   });
   const subscriptionsExpired = await step("subscriptions", errors, 0, async () => (await expireSubscriptions()).expired);
-  const result = { at: new Date(start).toISOString(), ms: Date.now() - start, database, announcements, health, sessionsDeleted, codesDeleted, subscriptionsExpired, errors };
+  const organizationsReminded = await step("organizations", errors, 0, () => remindOrganizations());
+  const result = { at: new Date(start).toISOString(), ms: Date.now() - start, database, announcements, health, sessionsDeleted, codesDeleted, subscriptionsExpired, organizationsReminded, errors };
   logger.info(result, "cron tick");
   return result;
 }

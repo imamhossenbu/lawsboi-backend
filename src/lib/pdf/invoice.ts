@@ -9,9 +9,13 @@ export interface InvoiceData {
   reader: { name: string; email: string; id: string; phone?: string };
   plan: { en: string; bn: string };
   cycle: "monthly" | "yearly";
+  /** Overrides the generated "Lawsboi {plan} plan — {cycle} subscription" line (the organization invoices use it). */
+  line?: { en: string; bn: string };
+  /** Overrides the "Reader ID" / "Transaction ID" labels. */
+  labels?: { id?: { en: string; bn: string }; trx?: { en: string; bn: string } };
   period: { from: string; to: string | null };
   amount: number;
-  method: "bkash" | "nagad";
+  method: "bkash" | "nagad" | (string & {});
   trxId: string;
   submitted: string;
   wallet: string | null;
@@ -111,7 +115,7 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
     lines.forEach((l, i) => pdf.write(l, { x: x + 14, width: col - 28, size: i === 0 ? 11 : 9, bold: i === 0, color: i === 0 ? colors.primary : colors.muted, after: 1 }));
   };
   block(pdf.left, w.from, ["Lawsboi", inv.seller.address, inv.seller.email, inv.seller.phone].filter(Boolean));
-  block(pdf.left + col + 20, w.billedTo, [inv.reader.name, inv.reader.email, `${w.readerId}: ${inv.reader.id}`, inv.reader.phone ?? ""].filter(Boolean));
+  block(pdf.left + col + 20, w.billedTo, [inv.reader.name, inv.reader.email, `${inv.labels?.id?.[lang] ?? w.readerId}: ${inv.reader.id}`, inv.reader.phone ?? ""].filter(Boolean));
   doc.y = y0 + 130;
 
   // The line
@@ -122,7 +126,7 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
   pdf.write(w.period, { x: cols[1], y: th + 7, width: 140, size: 8.5, bold: true, color: "#ffffff" });
   pdf.write(w.amount, { x: cols[2], y: th + 7, width: pdf.left + pdf.width - cols[2]! - 12, size: 8.5, bold: true, color: "#ffffff", align: "right" });
   const tr = th + 34;
-  pdf.write(w.plan(inv.plan[lang], w.cycles[inv.cycle]), { x: cols[0]! + 12, y: tr, width: cols[1]! - cols[0]! - 24, size: 10 });
+  pdf.write(inv.line?.[lang] ?? w.plan(inv.plan[lang], w.cycles[inv.cycle]), { x: cols[0]! + 12, y: tr, width: cols[1]! - cols[0]! - 24, size: 10 });
   const rowEnd = doc.y;
   pdf.write(`${date(inv.period.from, lang)} – ${inv.period.to ? date(inv.period.to, lang) : w.open}`, { x: cols[1], y: tr, width: cols[2]! - cols[1]! - 10, size: 9.5, color: colors.muted });
   pdf.write(money(inv.amount, lang), { x: cols[2], y: tr, width: pdf.left + pdf.width - cols[2]! - 12, size: 10, align: "right" });
@@ -146,8 +150,8 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
     pdf.write(label, { y, width: 140, size: 9, color: colors.muted });
     pdf.write(value, { x: pdf.left + 150, y, width: pdf.width - 150, size: 9.5, after: 3 });
   };
-  detail(w.methodLabel, w.method[inv.method]);
-  detail(w.trx, inv.trxId);
+  detail(w.methodLabel, (w.method as Record<string, string>)[inv.method] ?? inv.method);
+  detail(inv.labels?.trx?.[lang] ?? w.trx, inv.trxId || "—");
   detail(w.paidOn, date(inv.submitted, lang));
   if (inv.wallet) detail(w.to, inv.wallet);
 

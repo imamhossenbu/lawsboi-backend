@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireReader } from "../../middleware/auth.js";
-import { validate } from "../../middleware/validate.js";
+import { parsed, validate } from "../../middleware/validate.js";
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { changePasswordSchema } from "../auth/schemas.js";
@@ -10,6 +10,8 @@ import { updateAccount } from "../../lib/accounts.js";
 import { profileOf } from "./service.js";
 import { limitsOf } from "./limits.js";
 import { notFound } from "../../lib/errors.js";
+import { sendPdf } from "../../lib/pdf/document.js";
+import { findOrgInvoice, orgInvoicePdf } from "../orgs/invoice.js";
 import { orgInvoices, orgUsageFull } from "../orgs/service.js";
 import { viewerIp } from "../../lib/viewer-ip.js";
 
@@ -34,6 +36,21 @@ meRouter.get("/institution", async (req, res) => {
     usage,
     invoices,
   });
+});
+
+const invoicePdfQuery = z.object({ lang: z.enum(["en", "bn"]).optional(), inline: z.enum(["1"]).optional() });
+
+/** One of the institution's invoices as a PDF; only the contact person's own organization's. */
+meRouter.get("/institution/invoices/:invoiceId/pdf", validate("params", z.object({ invoiceId: z.string().uuid() })), validate("query", invoicePdfQuery), async (req, res) => {
+  const me = req.reader!;
+  const { invoiceId } = parsed<{ invoiceId: string }>(req, "params");
+  const q = parsed<z.infer<typeof invoicePdfQuery>>(req, "query");
+  const orgs = (await db.from("organizations").select("*").eq("contact_user_id", me.id)).data ?? [];
+  const invoice = orgs.length ? (await db.from("org_invoices").select("*").eq("id", invoiceId).in("org_id", orgs.map((o) => o.id)).maybeSingle()).data : null;
+  const org = orgs.find((o) => o.id === invoice?.org_id);
+  if (!invoice || !org) throw notFound("That invoice");
+  const { bytes, name } = await orgInvoicePdf(invoice, org, q.lang ?? me.lang);
+  sendPdf(res, bytes, name, !!q.inline);
 });
 
 meRouter.get("/limits", async (req, res) => {

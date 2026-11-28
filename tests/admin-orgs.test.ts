@@ -152,6 +152,52 @@ describe("admin organizations", () => {
   });
 });
 
+describe("organization invoice PDFs", () => {
+  let invoiceId = "";
+  let otherOrg = "";
+  let otherInvoice = "";
+  const isPdf = (res: request.Response) => res.headers["content-type"]?.includes("application/pdf") && Buffer.from(res.body).subarray(0, 4).toString() === "%PDF";
+
+  it("gives the admin a PDF named by the invoice number", async () => {
+    const list = await db.from("org_invoices").select("id").eq("org_id", orgUuid).eq("period", "2030-01-01").single();
+    invoiceId = list.data!.id;
+    const other = await db.from("organizations").insert({ name: "Other Test University", active_until: "2030-01-01T00:00:00Z" }).select("id,public_id").single();
+    otherOrg = other.data!.id;
+    otherInvoice = (await db.from("org_invoices").insert({ org_id: otherOrg, period: "2030-01-01", amount: 1, method: "bank" }).select("id").single()).data!.id;
+    for (const lang of ["en", "bn"]) {
+      const res = await request(server).get(`/admin/organizations/${orgId}/invoices/${invoiceId}/pdf?lang=${lang}&inline=1`).set(as(admin)).buffer().parse((r, cb) => {
+        const chunks: Buffer[] = [];
+        r.on("data", (c) => chunks.push(c));
+        r.on("end", () => cb(null, Buffer.concat(chunks)));
+      });
+      expect(res.status, lang).toBe(200);
+      expect(isPdf(res), lang).toBe(true);
+      expect(res.headers["content-disposition"]).toContain("inline");
+    }
+    const dl = await request(server).get(`/admin/organizations/${orgId}/invoices/${invoiceId}/pdf`).set(as(admin));
+    expect(dl.headers["content-disposition"]).toContain(`Lawsboi-invoice-INV-${orgId.replace("-", "")}-203001`);
+  });
+
+  it("404s for another organization's invoice and an unknown one", async () => {
+    expect((await request(server).get(`/admin/organizations/${orgId}/invoices/${otherInvoice}/pdf`).set(as(admin))).status).toBe(404);
+    expect((await request(server).get(`/admin/organizations/${orgId}/invoices/00000000-0000-0000-0000-000000000000/pdf`).set(as(admin))).status).toBe(404);
+  });
+
+  it("gives the contact person their own invoice only", async () => {
+    const ok = await request(server).get(`/me/institution/invoices/${invoiceId}/pdf?inline=1`).set(as(contact.token));
+    expect(ok.status).toBe(200);
+    expect(ok.headers["content-type"]).toContain("application/pdf");
+    expect((await request(server).get(`/me/institution/invoices/${invoiceId}/pdf`).set(as(stranger.token))).status).toBe(404);
+    // The contact of one organization asking for another organization's invoice
+    expect((await request(server).get(`/me/institution/invoices/${otherInvoice}/pdf`).set(as(contact.token))).status).toBe(404);
+    expect((await request(server).get(`/me/institution/invoices/${invoiceId}/pdf`)).status).toBe(401);
+  });
+
+  afterAll(async () => {
+    if (otherOrg) await db.from("organizations").delete().eq("id", otherOrg);
+  });
+});
+
 describe("team guard", () => {
   it("refuses a team checkout from an active member of another team, but lets an owner renew", async () => {
     const sub = await db.from("subscriptions").insert({ user_id: owner.id, plan_id: "team", cycle: "monthly", amount: 747, status: "active", seats: 3 }).select("*").single();
