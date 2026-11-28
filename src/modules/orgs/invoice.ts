@@ -1,7 +1,11 @@
 import { notFound, unwrap } from "../../lib/errors.js";
 import { invoicePdf, type InvoiceData } from "../../lib/pdf/invoice.js";
-import type { Lang } from "../../lib/pdf/document.js";
+import { digits, type Lang } from "../../lib/pdf/document.js";
 import { db } from "../../lib/supabase.js";
+import { env } from "../../config/env.js";
+import { logger } from "../../lib/logger.js";
+import { sendMail } from "../../lib/mail/send.js";
+import { organizationInvoiceMail } from "../../lib/mail/templates/organization.js";
 import type { Tables } from "../../types/database.js";
 
 // The invoice of a campus licence payment the team recorded by hand. Made from the rows whenever asked for, like the
@@ -48,4 +52,40 @@ export async function orgInvoicePdf(invoice: Tables<"org_invoices">, org: Tables
     seller: { email: c.email ?? "", phone: c.phone ?? "", address: c.office?.[lang] ?? "Dhaka, Bangladesh" },
   };
   return invoicePdf(data, lang);
+}
+
+const MONTHS = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  bn: ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
+};
+
+/** Mails the organization's contact person the new invoice (PDF attached), in their profile language. Without holding up
+ * the admin's request: a failure to draw the PDF still sends the mail, any failure is logged. No contact, no mail. */
+export function notifyOrgInvoice(invoice: Tables<"org_invoices">, org: Tables<"organizations">) {
+  if (!org.contact_user_id) return;
+  void (async () => {
+    try {
+      const { data: profile } = await db.from("profiles").select("email,name,lang").eq("id", org.contact_user_id!).maybeSingle();
+      if (!profile?.email) return;
+      const lang = profile.lang;
+      const [y, m] = invoice.period.slice(0, 7).split("-").map(Number) as [number, number];
+      const pdf = await orgInvoicePdf(invoice, org, lang).catch((e: unknown) => {
+        logger.warn({ err: e, invoice: invoice.id }, "campus invoice PDF failed; mailing without it");
+        return null;
+      });
+      const mail = organizationInvoiceMail(
+        {
+          name: profile.name,
+          org: (lang === "bn" && org.name_bn) || org.name,
+          month: `${MONTHS[lang][m - 1]} ${digits(y, lang)}`,
+          amount: lang === "bn" ? digits(invoice.amount.toLocaleString("en-US"), "bn") : invoice.amount.toLocaleString("en-US"),
+          url: `${env.READER_URL}/${lang ?? "bn"}/dashboard/institution`,
+        },
+        lang,
+      );
+      await sendMail({ to: profile.email, ...mail, ...(pdf ? { attachments: [{ filename: `${pdf.name}.pdf`, content: pdf.bytes, contentType: "application/pdf" }] } : {}) });
+    } catch (e) {
+      logger.error({ err: e, invoice: invoice.id }, "campus invoice mail failed");
+    }
+  })();
 }

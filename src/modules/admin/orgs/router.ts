@@ -8,7 +8,7 @@ import { db } from "../../../lib/supabase.js";
 import type { Tables, TablesUpdate } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
 import { sendPdf } from "../../../lib/pdf/document.js";
-import { findOrgInvoice, orgInvoicePdf } from "../../orgs/invoice.js";
+import { findOrgInvoice, notifyOrgInvoice, orgInvoicePdf } from "../../orgs/invoice.js";
 import { orgInvoices, orgUsageFull } from "../../orgs/service.js";
 
 // The team's Organizations page: university site licences, their IP ranges, pools and manual invoices.
@@ -181,7 +181,8 @@ adminOrgsRouter.get("/:id/invoices", requirePermission("plans.view"), validate("
 adminOrgsRouter.post("/:id/invoices", requirePermission("plans.edit"), validate("params", idParam), validate("body", invoiceBody), async (req, res) => {
   const org = await findOrg(parsed<{ id: string }>(req, "params").id);
   const b = req.body as z.infer<typeof invoiceBody>;
-  unwrap(await db.from("org_invoices").insert({ org_id: org.id, period: `${b.period}-01`, amount: b.amount, method: b.method, reference: b.reference, created_by: req.member?.id ?? null }).select("id").single());
+  const invoice = unwrap(await db.from("org_invoices").insert({ org_id: org.id, period: `${b.period}-01`, amount: b.amount, method: b.method, reference: b.reference, created_by: req.member?.id ?? null }).select("*").single());
+  notifyOrgInvoice(invoice, org);
   await logAudit(req, { action: "org.invoice", target: label(org), changes: [{ field: "invoice", to: { period: b.period, amount: b.amount, method: b.method } }] });
   res.status(201).json({ invoices: await orgInvoices(org.id) });
 });

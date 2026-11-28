@@ -1,6 +1,6 @@
 import { conflict, unwrap } from "../../lib/errors.js";
 import { invoicePdf, type InvoiceData } from "../../lib/pdf/invoice.js";
-import type { Lang } from "../../lib/pdf/document.js";
+import { digits, type Lang } from "../../lib/pdf/document.js";
 import { db } from "../../lib/supabase.js";
 import type { PaymentRow } from "./shared.js";
 
@@ -9,7 +9,20 @@ import type { PaymentRow } from "./shared.js";
 
 export const invoiceNumber = (p: Pick<PaymentRow, "public_id">) => p.public_id.replace(/^PAY-/, "INV-");
 
+/** The description line of a team payment ("Team plan — 3 members × ৳249"); null for a personal plan. */
+export function seatLine(payment: Pick<PaymentRow, "seats" | "amount">): { en: string; bn: string } | null {
+  const seats = payment.seats;
+  if (!seats || seats < 1) return null;
+  const each = Math.round(payment.amount / seats);
+  return { en: `Team plan — ${seats} members × ৳${each}`, bn: `টিম প্ল্যান — ${digits(seats, "bn")} জন × ৳${digits(each, "bn")}` };
+}
+
 export async function invoiceFor(payment: PaymentRow, lang: Lang) {
+  return invoicePdf(await invoiceDataFor(payment, lang), lang);
+}
+
+/** What the invoice says, before it is drawn. */
+export async function invoiceDataFor(payment: PaymentRow, lang: Lang): Promise<InvoiceData> {
   if (payment.status !== "verified" && payment.status !== "refunded") throw conflict("An invoice is made once the payment is verified.");
   const [reader, plan, subscription, wallet, contact] = await Promise.all([
     db.from("profiles").select("*").eq("id", payment.user_id).single(),
@@ -21,12 +34,14 @@ export async function invoiceFor(payment: PaymentRow, lang: Lang) {
   const r = unwrap(reader);
   const c = (contact.data?.value ?? {}) as { email?: string; phone?: string; office?: { en: string; bn: string } };
   const issued = payment.reviewed_at ?? payment.submitted_at;
-  const data: InvoiceData = {
+  const line = seatLine(payment);
+  return {
     number: invoiceNumber(payment),
     issued,
     status: payment.status,
     reader: { name: (lang === "bn" && r.name_bn) || r.name, email: r.email, id: r.public_id, ...(r.phone ? { phone: r.phone } : {}) },
     plan: { en: plan.data?.name ?? payment.plan_id, bn: plan.data?.name_bn || plan.data?.name || payment.plan_id },
+    ...(line ? { line } : {}),
     cycle: payment.cycle,
     period: { from: subscription?.data?.started_at ?? issued, to: subscription?.data?.renews_at ?? null },
     amount: payment.amount,
@@ -36,5 +51,4 @@ export async function invoiceFor(payment: PaymentRow, lang: Lang) {
     wallet: wallet.data ? `${wallet.data.number}${wallet.data.name ? ` (${wallet.data.name})` : ""}` : null,
     seller: { email: c.email ?? "", phone: c.phone ?? "", address: c.office?.[lang] ?? "Dhaka, Bangladesh" },
   };
-  return invoicePdf(data, lang);
 }

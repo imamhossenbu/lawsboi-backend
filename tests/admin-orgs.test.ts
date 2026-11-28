@@ -5,6 +5,7 @@ import { adminToken, app, reader } from "./billing.helpers.js";
 import { areaOf } from "../src/modules/admin/audit/areas.js";
 
 vi.setConfig({ testTimeout: 90_000 });
+vi.mock("../src/lib/mail/send.js", () => ({ sendMail: vi.fn(async () => "sent") }));
 
 let server: Express;
 let db: typeof import("../src/lib/supabase.js").db;
