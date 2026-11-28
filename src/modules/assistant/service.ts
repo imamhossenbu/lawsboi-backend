@@ -1,4 +1,5 @@
 import { HttpError, unwrap } from "../../lib/errors.js";
+import { dayStart, entitlementsOf } from "../../lib/entitlements.js";
 import { db } from "../../lib/supabase.js";
 import { summariesOf } from "../catalogue/cases.service.js";
 import { searchLaws } from "../catalogue/search.service.js";
@@ -170,35 +171,26 @@ const joinLabel = (a: Text, b: Text): Text => ({ en: `${a.en}, ${b.en}`, bn: `${
 
 /* -------------------------------------------------------------- allowance */
 
-export type Limits = Record<string, number | null>;
-export const DEFAULT_LIMITS: Limits = { free: 5, researcher: 30, professional: null };
-
-export async function limits(): Promise<Limits> {
-  const { data } = await db.from("site_settings").select("value").eq("key", "assistant_limits").maybeSingle();
-  return data && typeof data.value === "object" && data.value ? { ...DEFAULT_LIMITS, ...(data.value as Limits) } : DEFAULT_LIMITS;
-}
-
 /** Months run on Bangladesh time (UTC+6, no daylight saving). */
 export function monthStart(now = new Date()) {
   const dhaka = new Date(now.getTime() + 6 * 3_600_000);
   return new Date(Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth(), 1) - 6 * 3_600_000);
 }
 
-export async function usage(userId: string, plan: string) {
-  const [all, used] = await Promise.all([
-    limits(),
-    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", monthStart().toISOString()),
+/** Today's questions against the plan's daily allowance; resets at the next Dhaka midnight. */
+export async function usage(userId: string) {
+  const start = dayStart();
+  const [{ dailyQuestions }, used] = await Promise.all([
+    entitlementsOf(userId),
+    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", start.toISOString()),
   ]);
-  const limit = all[plan] === undefined ? DEFAULT_LIMITS[plan] ?? null : all[plan]!;
-  const next = monthStart();
-  next.setUTCMonth(next.getUTCMonth() + 1);
-  return { used: used.count ?? 0, limit, resetsAt: next.toISOString() };
+  return { used: used.count ?? 0, limit: dailyQuestions, resetsAt: new Date(start.getTime() + 86_400_000).toISOString() };
 }
 
-/** Throws when the reader's plan has no questions left this month. */
+/** Throws when the reader's plan has no questions left today. */
 export function assertAllowance(u: { used: number; limit: number | null }) {
   if (u.limit !== null && u.used >= u.limit) {
-    throw new HttpError("forbidden", "You've used this month's questions. Upgrade your plan or wait for the month to end.", { allowance: "exhausted" });
+    throw new HttpError("forbidden", "You've used today's questions. Upgrade your plan or come back tomorrow.", { allowance: "exhausted" });
   }
 }
 

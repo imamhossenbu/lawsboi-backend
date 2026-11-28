@@ -1,0 +1,51 @@
+import { db } from "./supabase.js";
+
+// The one answer to "what may this account do": every gate (questions, PDFs, cases) asks here instead of reading plans itself.
+
+export interface Entitlements {
+  planId: string;
+  kind: "personal" | "team" | "university";
+  /** null = unlimited */
+  dailyQuestions: number | null;
+  dailyPdfs: number;
+  /** null = all cases */
+  monthlyCaseAllowance: number | null;
+  /** price_monthly > 0; staff count as paid, as the reading access does */
+  paid: boolean;
+}
+
+const PLAN = "id,kind,daily_questions,daily_pdfs,monthly_case_allowance,price_monthly";
+type PlanShape = { id: string; kind: string; daily_questions: number | null; daily_pdfs: number; monthly_case_allowance: number | null; price_monthly: number };
+
+const shape = (p: PlanShape, paid = p.price_monthly > 0): Entitlements => ({
+  planId: p.id,
+  kind: p.kind as Entitlements["kind"],
+  dailyQuestions: p.daily_questions,
+  dailyPdfs: p.daily_pdfs,
+  monthlyCaseAllowance: p.monthly_case_allowance,
+  paid,
+});
+
+/** The account's plan limits; site staff (team_members) get the pro plan's. */
+export async function entitlementsOf(userId: string): Promise<Entitlements> {
+  const [profile, staff] = await Promise.all([
+    db.from("profiles").select(`plan_id, plans(${PLAN})`).eq("id", userId).maybeSingle(),
+    db.from("team_members").select("id").eq("id", userId).maybeSingle(),
+  ]);
+  if (staff.data) {
+    const { data: pro } = await db.from("plans").select(PLAN).eq("id", "pro").maybeSingle();
+    if (pro) return shape(pro, true);
+  }
+  let plan = profile.data?.plans as PlanShape | null | undefined;
+  if (!plan) plan = (await db.from("plans").select(PLAN).eq("id", "free").maybeSingle()).data;
+  if (!plan) throw new Error("plans: the free plan is missing");
+  return shape(plan);
+}
+
+const DHAKA = 6 * 3_600_000;
+
+/** Days run on Bangladesh time (UTC+6, no daylight saving): the UTC instant of Dhaka's midnight. */
+export function dayStart(now = new Date()) {
+  const dhaka = new Date(now.getTime() + DHAKA);
+  return new Date(Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth(), dhaka.getUTCDate()) - DHAKA);
+}

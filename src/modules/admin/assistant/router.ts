@@ -6,9 +6,10 @@ import { notFound, unwrap } from "../../../lib/errors.js";
 import { db } from "../../../lib/supabase.js";
 import { logAudit } from "../../audit/service.js";
 import { fetchAll } from "../../catalogue/shared.js";
-import { DEFAULT_LIMITS, limits, monthStart, type Limits } from "../../assistant/service.js";
+import { dayStart } from "../../../lib/entitlements.js";
+import { monthStart } from "../../assistant/service.js";
 
-// Team: what readers asked the assistant, each plan's monthly allowance, and the questions flagged for the
+// Team: what readers asked the assistant, and the questions flagged for the
 // content team.
 
 export const adminAssistantRouter = Router();
@@ -130,6 +131,7 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
       .range(a, b) as never,
   );
   const now = new Date();
+  const today = dayStart(now).getTime();
   const local = (iso: string | Date) => new Date((typeof iso === "string" ? Date.parse(iso) : iso.getTime()) + DHAKA);
   const monthOf = (iso: string) => local(iso).toISOString().slice(0, 7);
   const thisMonth = monthOf(now.toISOString());
@@ -160,7 +162,7 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
   let withCases = 0;
   let withLaws = 0;
   let lastMonthToDate = 0;
-  const readers = new Map<string, { user: NonNullable<Row["profiles"]>; used: number; last: string }>();
+  const readers = new Map<string, { user: NonNullable<Row["profiles"]>; used: number; today: number; last: string }>();
   const top = new Map<string, { question: string; lang: string; count: number; latestId: string }>();
 
   for (const r of rows) {
@@ -184,8 +186,9 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
     if (r.lang === "bn") bangla++;
     if (r.lang === "bn" && !cases) banglaNoCases++;
     if (r.user_id && r.profiles) {
-      const seen = readers.get(r.user_id) ?? { user: r.profiles, used: 0, last: r.created_at };
+      const seen = readers.get(r.user_id) ?? { user: r.profiles, used: 0, today: 0, last: r.created_at };
       seen.used++;
+      if (Date.parse(r.created_at) >= today) seen.today++;
       seen.last = r.created_at;
       readers.set(r.user_id, seen);
     }
@@ -199,15 +202,16 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
     top.set(key, t);
   }
 
-  const allLimits = await limits();
-  const limitOf = (plan: string) => (allLimits[plan] === undefined ? (DEFAULT_LIMITS[plan] ?? null) : allLimits[plan]!);
+  // Readers who used up today's allowance on their plan
+  const plans = unwrap(await db.from("plans").select("id,daily_questions"));
+  const limitOf = (plan: string) => plans.find((p) => p.id === plan)?.daily_questions ?? null;
   const atLimit = [...readers.values()]
     .filter((x) => {
       const limit = limitOf(x.user.plan_id);
-      return limit !== null && x.used >= limit;
+      return limit !== null && x.today >= limit;
     })
     .sort((a, b) => b.last.localeCompare(a.last))
-    .map((x) => ({ user: { id: x.user.public_id, name: { en: x.user.name, bn: x.user.name_bn ?? x.user.name }, email: x.user.email, plan: x.user.plan_id }, used: x.used, last: x.last }));
+    .map((x) => ({ user: { id: x.user.public_id, name: { en: x.user.name, bn: x.user.name_bn ?? x.user.name }, email: x.user.email, plan: x.user.plan_id }, used: x.today, last: x.last }));
 
   res.json({
     months: [...months.values()],
@@ -226,24 +230,7 @@ adminAssistantRouter.get("/stats", async (_req, res) => {
     lastMonthToDate,
     topQuestions: [...top.values()].sort((a, b) => b.count - a.count).slice(0, 10),
     atLimit,
-    limits: allLimits,
   });
-});
-
-adminAssistantRouter.get("/limits", async (_req, res) => {
-  res.json({ limits: await limits() });
-});
-
-const limitsSchema = z.object({ free: z.number().int().min(0).nullable(), researcher: z.number().int().min(0).nullable(), professional: z.number().int().min(0).nullable() });
-
-adminAssistantRouter.put("/limits", requirePermission("assistant.manage"), validate("body", limitsSchema), async (req, res) => {
-  const next = req.body as Limits;
-  const before = await limits();
-  const { error } = await db.from("site_settings").upsert({ key: "assistant_limits", value: next as never, updated_by: req.member!.id }, { onConflict: "key" });
-  if (error) throw new Error(`site_settings: ${error.message}`);
-  const changes = Object.keys(DEFAULT_LIMITS).filter((p) => before[p] !== next[p]).map((p) => ({ field: "limit", of: p, from: before[p], to: next[p] }));
-  if (changes.length) await logAudit(req, { action: "assistant.limits", target: { type: "settings", id: "assistant", label: { en: "AI Assistant limits", bn: "এআই সহকারীর সীমা" } }, changes });
-  res.json({ limits: next });
 });
 
 adminAssistantRouter.post("/questions/:id/flag", requirePermission("assistant.manage"), validate("params", z.object({ id: z.uuid() })), validate("body", z.object({ flagged: z.boolean() })), async (req, res) => {

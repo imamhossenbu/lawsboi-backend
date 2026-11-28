@@ -28,5 +28,6 @@ describe("assistant", () => {
     expect(() => assertAllowance({ used: 5, limit: 5 })).toThrow();
     expect(() => assertAllowance({ used: 4, limit: 5 })).not.toThrow();
     expect(() => assertAllowance({ used: 999, limit: null })).not.toThrow();
+    expect(() => assertAllowance({ used: 5, limit: 5 })).toThrow(/today's questions/);
   });
 });

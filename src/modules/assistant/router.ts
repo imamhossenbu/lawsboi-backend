@@ -75,7 +75,7 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
   const me = req.reader!;
   const b = req.body as z.infer<typeof askSchema>;
   const earlier = b.conversationId ? await earlierTurns(me.id, b.conversationId) : [];
-  const before = await usage(me.id, me.plan_id);
+  const before = await usage(me.id);
   assertAllowance(before);
   // A follow-up ("and in a dwelling house?") is searched in the light of the chat's previous question
   const last = earlier.at(-1);
@@ -127,7 +127,7 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
 });
 
 assistantRouter.get("/usage", requireReader, async (req, res) => {
-  res.json({ usage: await usage(req.reader!.id, req.reader!.plan_id) });
+  res.json({ usage: await usage(req.reader!.id) });
 });
 
 const pageQuery = z.object({ page: z.coerce.number().int().min(1).default(1), perPage: z.coerce.number().int().min(1).max(100).default(20) });

@@ -8,19 +8,19 @@ and every SCOB judgment, is English). The text is in the question's language: Ba
 
 If the model is missing, slow or refuses, the reader still gets the sources, with `text: null` and a `reason`;
 the question still counts. Questions readers ask are logged with the whole answer and counted against their plan's
-monthly allowance; months run on Bangladesh time.
+daily allowance; days run on Bangladesh time.
 
 ## Readers
 
 | Route | Auth | Body / query | Returns |
 | --- | --- | --- | --- |
 | `POST /assistant/preview` | none (20 an hour per address) | `{ question, scope?: all\|laws\|cases, lang? }` | `{ answer: Answer }` — for the landing page; not logged |
-| `POST /assistant/ask` | reader | same, plus `conversationId?` (a follow-up in that chat) | `201 { id, conversationId, at, answer: Answer, usage }`; `403 { details: { allowance: "exhausted" } }` when the month's questions are used up; `404` for someone else's chat. A follow-up's model input carries the chat's last three questions and answers, and a short follow-up that finds little is searched together with the previous question |
+| `POST /assistant/ask` | reader | same, plus `conversationId?` (a follow-up in that chat) | `201 { id, conversationId, at, answer: Answer, usage }`; `403 { details: { allowance: "exhausted" } }` when today's questions are used up; `404` for someone else's chat. A follow-up's model input carries the chat's last three questions and answers, and a short follow-up that finds little is searched together with the previous question |
 | `GET /assistant/usage` | reader | | `{ usage: { used, limit: number \| null, resetsAt } }` |
 | `GET /assistant/history` | reader | `page`, `perPage`, `conversationId?`, `saved=true\|false` | `{ questions: [{ id, conversationId, question, lang, scope, answer, saved, at }], total, … }` |
 | `GET /assistant/conversations` | reader | `page`, `perPage` | `{ conversations: [{ id, title /* the first question */, lang, count, saved, startedAt, lastAt }], total, … }`, latest activity first |
 | `POST /assistant/history/:id/save` | reader | `{ saved?: boolean }` (default true); `id` is a chat (or a question) | `{ conversationId, saved }` |
-| `DELETE /assistant/history/:id` | reader | | `204` — erases the chat's questions and answers. The rows stay, emptied, because the month's allowance counts every question asked |
+| `DELETE /assistant/history/:id` | reader | | `204` — erases the chat's questions and answers. The rows stay, emptied, because the day's allowance counts every question asked |
 | `DELETE /assistant/history` | reader | | `204` — the same for every chat (the Danger zone's "clear history") |
 
 ```ts
@@ -34,8 +34,8 @@ SourceHit = { kind: "law"|"case", id, title: Text, label: Text /* "Section 151" 
   context: Text /* the law's title / the court */, snippet: Text, href /* /bd/laws/cpc-1908/section-151, /bd/cases/<slug> */ }
 ```
 
-Limits come from `site_settings` key `assistant_limits` (`{ free: 5, researcher: 30, professional: null }`; `null` is
-unlimited).
+Limits are daily and come from the plan (`entitlementsOf(...).dailyQuestions`; `null` is unlimited); the day rolls over at
+midnight in Dhaka.
 
 ## Team (`/admin/assistant`, permission `assistant.view`; writes need `assistant.manage`)
 
@@ -43,9 +43,7 @@ unlimited).
 | --- | --- | --- |
 | `GET /questions` | `q`, `plan`, `lang`, `coverage=both\|laws\|cases\|none`, `flagged=true\|false`, `month=YYYY-MM`, `user=USR-…`, `scope=all\|laws\|cases`, `page`, `perPage` | `{ questions: [{ id, question, lang, scope, coverage, laws, cases, text, citations, model, reason, flagged, at, user: { id, name: Text, email, plan } }], total, … }` |
 | `GET /questions/:id` | | `{ question }` — one question with its whole answer |
-| `GET /stats` | | `{ months: [{ month, total, byPlan }] (12), weeks: [{ start, byPlan }] (8, Monday start), thisMonth: { month, questions, readers, paidReaders, coverage: { both, laws, cases, none }, withCases, withLaws, bangla, banglaNoCases }, lastMonthToDate, topQuestions: [{ question, lang, count, latestId }], atLimit: [{ user, used, last }], limits }` |
-| `GET /limits` | | `{ limits }` |
-| `PUT /limits` | `{ free, researcher, professional }` (numbers or null) | `{ limits }` + audit `assistant.limits` |
+| `GET /stats` | | `{ months: [{ month, total, byPlan }] (12), weeks: [{ start, byPlan }] (8, Monday start), thisMonth: { month, questions, readers, paidReaders, coverage: { both, laws, cases, none }, withCases, withLaws, bangla, banglaNoCases }, lastMonthToDate, topQuestions: [{ question, lang, count, latestId }], atLimit: [{ user, used (today), last }] }` |
 | `POST /questions/:id/flag` | `{ flagged }` | `{ question }` + audit `assistant.flag` / `assistant.unflag` |
 
 ## Asking about a page, and images
