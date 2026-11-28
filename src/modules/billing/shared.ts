@@ -141,6 +141,7 @@ export function subscriptionOf(s: SubscriptionRow) {
     renews: s.renews_at,
     autoRenew: s.auto_renew,
     canceledAt: s.canceled_at,
+    seats: s.seats ?? null,
   };
 }
 

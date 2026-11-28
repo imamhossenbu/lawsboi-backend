@@ -9,6 +9,7 @@ import { db } from "../../../lib/supabase.js";
 import type { Tables } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
 import { paymentOf, subscriptionOf } from "../../billing/shared.js";
+import { adminTeamOf } from "../../billing/team.js";
 import { csvHeaders, toCsv } from "../billing/csv.js";
 
 // Readers, as the admin panel's Users page and the support screens see them.
@@ -127,10 +128,11 @@ async function findUser(publicId: string) {
 /** One reader with their subscriptions, payments and how many tickets they've opened. */
 usersRouter.get("/:id", validate("params", idParam), async (req, res) => {
   const user = await findUser(parsed<{ id: string }>(req, "params").id);
-  const [subscriptions, payments, tickets] = await Promise.all([
+  const [subscriptions, payments, tickets, team] = await Promise.all([
     db.from("subscriptions").select("*").eq("user_id", user.id).order("started_at", { ascending: false }),
     db.from("payments").select("*").eq("user_id", user.id).order("submitted_at", { ascending: false }),
     db.from("tickets").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    adminTeamOf(user.id),
   ]);
   res.json({
     user: {
@@ -140,6 +142,7 @@ usersRouter.get("/:id", validate("params", idParam), async (req, res) => {
       subscriptions: unwrap(subscriptions).map(subscriptionOf),
       payments: unwrap(payments).map(paymentOf),
       tickets: tickets.count ?? 0,
+      team,
     },
   });
 });

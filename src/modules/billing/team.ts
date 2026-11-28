@@ -6,7 +6,7 @@ import type { Lang } from "../../lib/mail/templates/layout.js";
 import { teamInviteMail } from "../../lib/mail/templates/team.js";
 import { db } from "../../lib/supabase.js";
 import type { Tables } from "../../types/database.js";
-import type { PaymentRow, SubscriptionRow } from "./shared.js";
+import { subscriptionStatusOf, type PaymentRow, type SubscriptionRow } from "./shared.js";
 
 // Team groups: one verified team payment makes (or renews) the owner's group; members borrow its plan.
 // Not to be confused with `team_members`, the site staff table.
@@ -59,6 +59,32 @@ export async function teamOf(userId: string) {
     seats: live.group.seats,
     renewsAt: live.renewsAt,
     members: members.map((m) => memberOf(m, m.user_id ? (nameOf.get(m.user_id) ?? null) : null)),
+  };
+}
+
+/** A user's team as the admin sees it: owner or active member, whatever the subscription's status. Never exposes tokens. */
+export async function adminTeamOf(userId: string) {
+  const owned = await db.from("team_groups").select("*").eq("owner_id", userId).maybeSingle();
+  let group = owned.data;
+  if (!group) {
+    const m = await db.from("team_group_members").select("group_id").eq("user_id", userId).eq("status", "active").maybeSingle();
+    if (!m.data) return null;
+    group = (await db.from("team_groups").select("*").eq("id", m.data.group_id).maybeSingle()).data;
+    if (!group) return null;
+  }
+  const [members, sub] = await Promise.all([
+    db.from("team_group_members").select("*").eq("group_id", group.id).order("invited_at"),
+    db.from("subscriptions").select("status").eq("id", group.subscription_id).maybeSingle(),
+  ]);
+  const rows = unwrap(members);
+  const ids = rows.map((m) => m.user_id).filter((x): x is string => !!x);
+  const profiles = ids.length ? unwrap(await db.from("profiles").select("id, name").in("id", ids)) : [];
+  const nameOf = new Map(profiles.map((p) => [p.id, p.name]));
+  return {
+    role: group.owner_id === userId ? ("owner" as const) : ("member" as const),
+    seats: group.seats,
+    status: sub.data ? subscriptionStatusOf(sub.data.status) : null,
+    members: rows.map((m) => ({ email: m.invited_email, name: m.user_id ? (nameOf.get(m.user_id) ?? null) : null, status: m.status })),
   };
 }
 
