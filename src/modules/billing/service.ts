@@ -189,6 +189,6 @@ async function mailSubscriber(sub: SubscriptionRow, build: (i: { name: string; p
   ]);
   if (!profile.data) return;
   const lang = profile.data.lang;
-  const mail = build({ name: profile.data.name, plan: (lang === "bn" && plan.data?.name_bn) || plan.data?.name || sub.plan_id, renewsOn: dateOf(sub.renews_at!, lang), url: `${env.READER_URL}/pricing` }, lang);
+  const mail = build({ name: profile.data.name, plan: (lang === "bn" && plan.data?.name_bn) || plan.data?.name || sub.plan_id, renewsOn: dateOf(sub.renews_at!, lang), url: `${env.READER_URL}/${lang ?? "bn"}/pricing` }, lang);
   await sendMail({ to: profile.data.email, ...mail });
 }

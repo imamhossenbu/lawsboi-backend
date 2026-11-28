@@ -25,7 +25,7 @@ for (const sub of data ?? []) {
   if (!profile.data) continue;
   const { email, name, lang } = profile.data;
   const date = effective.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
-  const mail = subscriptionNoticeMail({ name, plan: (lang === "bn" && plan.data?.name_bn) || plan.data?.name || sub.plan_id, renewsOn: date, url: `${env.READER_URL}/pricing` }, lang);
+  const mail = subscriptionNoticeMail({ name, plan: (lang === "bn" && plan.data?.name_bn) || plan.data?.name || sub.plan_id, renewsOn: date, url: `${env.READER_URL}/${lang ?? "bn"}/pricing` }, lang);
   const result = await sendMail({ to: email, ...mail });
   console.log(`${email}: ${result}`);
   done++;
