@@ -38,17 +38,22 @@ async function liveGroup(groupId: string) {
   return sub.data ? { group: group.data, renewsAt: sub.data.renews_at } : null;
 }
 
-/** The reader's team, as owner or active member, only while its subscription is active. Never exposes tokens. */
-export async function teamOf(userId: string) {
+/** The live group this user owns, or null when they own none or its subscription has lapsed. */
+async function ownedLiveGroup(userId: string) {
   const owned = await db.from("team_groups").select("id").eq("owner_id", userId).maybeSingle();
-  let groupId = owned.data?.id;
-  if (!groupId) {
+  return owned.data ? liveGroup(owned.data.id) : null;
+}
+
+/** The reader's team, as owner or active member, only while its subscription is active: a lapsed group they own
+ * gives way to a team they have since joined. Never exposes tokens. */
+export async function teamOf(userId: string) {
+  let live = await ownedLiveGroup(userId);
+  if (!live) {
     const m = await db.from("team_group_members").select("group_id").eq("user_id", userId).eq("status", "active").maybeSingle();
-    groupId = m.data?.group_id;
+    live = m.data ? await liveGroup(m.data.group_id) : null;
   }
-  if (!groupId) return null;
-  const live = await liveGroup(groupId);
   if (!live) return null;
+  const groupId = live.group.id;
   const members = unwrap(await db.from("team_group_members").select("*").eq("group_id", groupId).order("invited_at"));
   const ids = [live.group.owner_id, ...members.map((m) => m.user_id).filter((x): x is string => !!x)];
   const profiles = unwrap(await db.from("profiles").select("id, name").in("id", ids));
@@ -99,10 +104,13 @@ export async function inviteMember(owner: { id: string; name: string; lang: Lang
   const members = unwrap(await db.from("team_group_members").select("invited_email").eq("group_id", group.data.id));
   if (members.some((m) => m.invited_email === email)) throw conflict("That address is already invited.", { email: "exists" });
   if (members.length >= group.data.seats - 1) throw conflict("Every seat is taken.", { seats: "full" });
-  const invitee = await db.from("profiles").select("id, lang").ilike("email", email).maybeSingle();
+  // Emails are stored lowercased (auth lowercases every address it takes), so an exact match is the right one
+  const invitee = await db.from("profiles").select("id, lang").eq("email", email).maybeSingle();
   if (invitee.data) {
     const active = await db.from("team_group_members").select("id").eq("user_id", invitee.data.id).eq("status", "active").maybeSingle();
     if (active.data) throw conflict("That person is already in a team.", { email: "in_team" });
+    // A group owner is never a member anywhere else
+    if (await ownedLiveGroup(invitee.data.id)) throw conflict("That person runs their own team.", { email: "owns_team" });
   }
   const row = unwrap(await db.from("team_group_members").insert({ group_id: group.data.id, invited_email: email, token: crypto.randomUUID(), status: "invited" }).select("*").single());
   const lang = invitee.data?.lang ?? owner.lang;
@@ -128,7 +136,12 @@ export async function acceptInvite(reader: { id: string; email: string }, token:
   if (invite.status === "active" && invite.user_id === reader.id) return memberOf(invite);
   const active = await db.from("team_group_members").select("id").eq("user_id", reader.id).eq("status", "active").maybeSingle();
   if (active.data) throw conflict("You're already in a team.", { team: "joined" });
-  if (!(await liveGroup(invite.group_id))) throw gone("This team plan is no longer active.");
+  if (await ownedLiveGroup(reader.id)) throw conflict("You run your own team, so you can't join another.", { team: "owner" });
+  const live = await liveGroup(invite.group_id);
+  if (!live) throw gone("This team plan is no longer active.");
+  // The owner holds one seat; a group renewed at fewer seats may have more invites than room
+  const { count } = await db.from("team_group_members").select("id", { count: "exact", head: true }).eq("group_id", invite.group_id).eq("status", "active");
+  if ((count ?? 0) + 1 > live.group.seats - 1) throw conflict("Every seat on this team is taken.", { seats: "full" });
   const joined = unwrap(await db.from("team_group_members").update({ user_id: reader.id, status: "active", joined_at: new Date().toISOString() }).eq("id", invite.id).eq("status", "invited").select("*").single());
   return memberOf(joined);
 }

@@ -34,11 +34,11 @@ describe("team plan migration", () => {
   });
 
   it("has the seat columns and group tables", async () => {
-    for (const t of ["payments", "subscriptions"]) {
+    for (const t of ["payments", "subscriptions"] as const) {
       const { error } = await db.from(t).select("seats").limit(1);
       expect(error).toBeNull();
     }
-    for (const t of ["team_groups", "team_group_members"]) {
+    for (const t of ["team_groups", "team_group_members"] as const) {
       const { error } = await db.from(t).select("id").limit(1);
       expect(error).toBeNull();
     }

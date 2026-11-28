@@ -65,6 +65,14 @@ export async function submitPayment(user: ProfileRow, input: CheckoutInput): Pro
   if (plan.kind === "team" && input.seats === undefined) throw badRequest("Choose how many seats.", { seats: "required" });
   if (plan.kind !== "team" && input.seats !== undefined) throw badRequest("Seats only apply to a team plan.", { seats: "unexpected" });
   const seats = plan.kind === "team" ? input.seats! : null;
+  if (seats !== null) {
+    // A renewal reuses the owner's group: it can't buy fewer seats than the owner plus everyone already in or invited
+    const group = await db.from("team_groups").select("id").eq("owner_id", user.id).maybeSingle();
+    if (group.data) {
+      const { count } = await db.from("team_group_members").select("id", { count: "exact", head: true }).eq("group_id", group.data.id);
+      if (seats < (count ?? 0) + 1) throw badRequest("Your team has more people than that. Remove someone first, or keep more seats.", { seats: "below_members" });
+    }
+  }
   const wallet = await db.from("wallet_accounts").select("*").eq("method", input.method).maybeSingle();
   if (!wallet.data?.enabled) throw badRequest("That payment method isn't available right now.", { method: "unavailable" });
   if (!isTrxId(input.method, input.trxId)) throw badRequest("That doesn't look like a transaction id from that wallet.", { trxId: "shape" });
