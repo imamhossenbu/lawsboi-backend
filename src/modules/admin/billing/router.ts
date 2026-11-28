@@ -12,12 +12,13 @@ import {
   methods,
   paymentOf,
   paymentStatuses,
-  planIcons,
+  planBody,
   planOf,
+  planPatchOf,
+  planRowOf,
   recurringRevenue,
   rejectReasonFrom,
   subscriptionOf,
-  text,
   type ApiPlan,
 } from "../../billing/shared.js";
 import { adminUserOf } from "../users/router.js";
@@ -70,29 +71,7 @@ adminBillingRouter.get("/plans", requirePermission("plans.view"), async (_req, r
   });
 });
 
-const planBody = z.object({
-  id: z.string().regex(/^[a-z0-9-]{2,40}$/, "Lowercase letters, digits and dashes.").optional(),
-  name: text,
-  description: text,
-  price: z.object({ monthly: z.number().int().min(0), yearly: z.number().int().min(0).nullable() }),
-  features: z.array(text).max(20),
-  icon: z.enum(planIcons).default("layers"),
-  active: z.boolean().default(true),
-});
-
 const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "plan";
-
-const toRow = (b: z.infer<typeof planBody>) => ({
-  name: b.name.en,
-  name_bn: b.name.bn || b.name.en,
-  description: b.description.en,
-  description_bn: b.description.bn || b.description.en,
-  price_monthly: b.price.monthly,
-  price_yearly: b.price.yearly,
-  features: b.features,
-  icon: b.icon,
-  active: b.active,
-});
 
 adminBillingRouter.post("/plans", requirePermission("plans.create"), validate("body", planBody), async (req, res) => {
   const b = req.body as z.infer<typeof planBody>;
@@ -100,7 +79,7 @@ adminBillingRouter.post("/plans", requirePermission("plans.create"), validate("b
   const taken = await db.from("plans").select("id").eq("id", id).maybeSingle();
   if (taken.data) throw conflict("A plan with that id already exists.", { id: "taken" });
   const max = await db.from("plans").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
-  const plan = planOf(unwrap(await db.from("plans").insert({ id, ...toRow(b), sort_order: (max.data?.sort_order ?? 0) + 1 }).select("*").single()));
+  const plan = planOf(unwrap(await db.from("plans").insert({ id, ...planRowOf(b), sort_order: (max.data?.sort_order ?? 0) + 1 }).select("*").single()));
   await logAudit(req, { action: "plan.create", target: planLabel(plan), changes: [{ field: "price", to: plan.price.monthly }, { field: "yearlyPrice", to: plan.price.yearly }] });
   res.status(201).json({ plan });
 });
@@ -108,14 +87,7 @@ adminBillingRouter.post("/plans", requirePermission("plans.create"), validate("b
 adminBillingRouter.patch("/plans/:id", requirePermission("plans.edit"), validate("params", planIdParam), validate("body", planBody.partial()), async (req, res) => {
   const before = await findPlan(parsed<{ id: string }>(req, "params").id);
   const b = req.body as Partial<z.infer<typeof planBody>>;
-  const patch = {
-    ...(b.name && { name: b.name.en, name_bn: b.name.bn || b.name.en }),
-    ...(b.description && { description: b.description.en, description_bn: b.description.bn || b.description.en }),
-    ...(b.price && { price_monthly: b.price.monthly, price_yearly: b.price.yearly }),
-    ...(b.features && { features: b.features }),
-    ...(b.icon && { icon: b.icon }),
-  };
-  const row = unwrap(await db.from("plans").update(patch).eq("id", before.id).select("*").single());
+  const row = unwrap(await db.from("plans").update(planPatchOf(b)).eq("id", before.id).select("*").single());
   const plan = planOf(row);
   const changes = [
     ...(b.name && (b.name.en !== before.name || b.name.bn !== before.name_bn) ? [{ field: "name", from: { en: before.name, bn: before.name_bn }, to: plan.name }] : []),

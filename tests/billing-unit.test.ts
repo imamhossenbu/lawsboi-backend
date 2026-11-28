@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cyclesOf, isFree, isTrxId, normalizeTrxId, recurringRevenue, renewalAfter } from "../src/modules/billing/shared.js";
+import { cyclesOf, isFree, isTrxId, normalizeTrxId, planBody, planOf, planPatchOf, planRowOf, recurringRevenue, renewalAfter, type PlanRow } from "../src/modules/billing/shared.js";
 import { toCsv } from "../src/modules/admin/billing/csv.js";
 import { areaOf } from "../src/modules/admin/audit/areas.js";
 
@@ -40,6 +40,38 @@ describe("plans", () => {
       { price_monthly: 300, price_yearly: 2880, subscribers: 2, yearlySubscribers: 0 },
     ]);
     expect(mrr).toBe(6 * 100 + (4 * 960) / 12 + 2 * 300);
+  });
+});
+
+describe("plan limits", () => {
+  const row = (over: Partial<PlanRow> = {}) =>
+    ({ id: "pro", name: "Pro", name_bn: "প্রো", description: "d", description_bn: "ড", price_monthly: 100, price_yearly: null, features: [], icon: "layers", active: true, is_default: false, popular: false, created_at: "2026-01-01", daily_questions: null, daily_pdfs: 0, monthly_case_allowance: null, kind: "personal", ...over }) as PlanRow;
+  const body = { name: { en: "Pro", bn: "প্রো" }, description: { en: "d", bn: "ড" }, price: { monthly: 100, yearly: null }, features: [], limits: { dailyQuestions: 5, dailyPdfs: 2, monthlyCaseAllowance: 3 } };
+
+  it("maps the limit columns and kind into planOf", () => {
+    const plan = planOf(row({ daily_questions: 5, daily_pdfs: 2, monthly_case_allowance: 3, kind: "team" }));
+    expect(plan.limits).toEqual({ dailyQuestions: 5, dailyPdfs: 2, monthlyCaseAllowance: 3 });
+    expect(plan.kind).toBe("team");
+  });
+  it("keeps null for unlimited daily questions and all case allowance", () => {
+    const plan = planOf(row({ daily_questions: null, monthly_case_allowance: null }));
+    expect(plan.limits).toEqual({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null });
+  });
+  it("accepts limits in the admin body, null meaning unlimited", () => {
+    expect(planBody.parse({ ...body, limits: { dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null } }).limits).toEqual({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null });
+    expect(planBody.parse({ ...body, limits: undefined }).limits).toEqual({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null });
+  });
+  it("rejects negative or fractional limits and null daily PDFs", () => {
+    expect(planBody.safeParse({ ...body, limits: { ...body.limits, dailyQuestions: -1 } }).success).toBe(false);
+    expect(planBody.safeParse({ ...body, limits: { ...body.limits, dailyPdfs: 1.5 } }).success).toBe(false);
+    expect(planBody.safeParse({ ...body, limits: { ...body.limits, monthlyCaseAllowance: -2 } }).success).toBe(false);
+    expect(planBody.safeParse({ ...body, limits: { ...body.limits, dailyPdfs: null } }).success).toBe(false);
+  });
+  it("maps limits to columns on insert and on patch", () => {
+    const parsed = planBody.parse({ ...body, limits: { dailyQuestions: null, dailyPdfs: 4, monthlyCaseAllowance: 7 } });
+    expect(planRowOf(parsed)).toMatchObject({ daily_questions: null, daily_pdfs: 4, monthly_case_allowance: 7 });
+    expect(planPatchOf({ limits: { dailyQuestions: 9, dailyPdfs: 0, monthlyCaseAllowance: null } })).toMatchObject({ daily_questions: 9, daily_pdfs: 0, monthly_case_allowance: null });
+    expect(planPatchOf({ icon: "gift" })).not.toHaveProperty("daily_questions");
   });
 });
 

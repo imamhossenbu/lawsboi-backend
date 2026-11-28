@@ -69,6 +69,9 @@ export function planOf(p: PlanRow, counts?: { subscribers: number; yearlySubscri
     price: { monthly: p.price_monthly, yearly: p.price_yearly },
     cycles: cyclesOf(p),
     features: featuresOf(p.features),
+    // null is unlimited; the questions and case limits are per day and per month of the reader's plan
+    limits: { dailyQuestions: p.daily_questions, dailyPdfs: p.daily_pdfs, monthlyCaseAllowance: p.monthly_case_allowance },
+    kind: p.kind,
     active: p.active,
     isDefault: p.is_default,
     // The pricing page's "Most popular" mark; one plan at most, chosen on the admin's Plans page
@@ -81,6 +84,44 @@ export function planOf(p: PlanRow, counts?: { subscribers: number; yearlySubscri
 }
 
 export type ApiPlan = ReturnType<typeof planOf>;
+
+export const planBody = z.object({
+  id: z.string().regex(/^[a-z0-9-]{2,40}$/, "Lowercase letters, digits and dashes.").optional(),
+  name: text,
+  description: text,
+  price: z.object({ monthly: z.number().int().min(0), yearly: z.number().int().min(0).nullable() }),
+  features: z.array(text).max(20),
+  limits: z
+    .object({ dailyQuestions: z.number().int().min(0).nullable(), dailyPdfs: z.number().int().min(0), monthlyCaseAllowance: z.number().int().min(0).nullable() })
+    .default({ dailyQuestions: null, dailyPdfs: 0, monthlyCaseAllowance: null }),
+  icon: z.enum(planIcons).default("layers"),
+  active: z.boolean().default(true),
+});
+
+export const planRowOf = (b: z.infer<typeof planBody>) => ({
+  name: b.name.en,
+  name_bn: b.name.bn || b.name.en,
+  description: b.description.en,
+  description_bn: b.description.bn || b.description.en,
+  price_monthly: b.price.monthly,
+  price_yearly: b.price.yearly,
+  features: b.features,
+  daily_questions: b.limits.dailyQuestions,
+  daily_pdfs: b.limits.dailyPdfs,
+  monthly_case_allowance: b.limits.monthlyCaseAllowance,
+  icon: b.icon,
+  active: b.active,
+});
+
+/** The columns a partial edit touches; a field left out keeps its stored value. */
+export const planPatchOf = (b: Partial<z.infer<typeof planBody>>) => ({
+  ...(b.name && { name: b.name.en, name_bn: b.name.bn || b.name.en }),
+  ...(b.description && { description: b.description.en, description_bn: b.description.bn || b.description.en }),
+  ...(b.price && { price_monthly: b.price.monthly, price_yearly: b.price.yearly }),
+  ...(b.features && { features: b.features }),
+  ...(b.limits && { daily_questions: b.limits.dailyQuestions, daily_pdfs: b.limits.dailyPdfs, monthly_case_allowance: b.limits.monthlyCaseAllowance }),
+  ...(b.icon && { icon: b.icon }),
+});
 
 /** camelCase for the apps; the database keeps snake_case enums. */
 export const subscriptionStatusOf = (s: SubscriptionRow["status"]) => (s === "past_due" ? "pastDue" : s);
