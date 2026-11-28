@@ -260,3 +260,27 @@ Phasing (owner approved) — each phase ships with the site working:
 - CIDR matching library or Postgres `inet` operators.
 - Whether pool meters poll or load per page view.
 - Index choices on the new tables.
+
+## Rollout
+
+Deploy in this order:
+
+1. **lawsboi-api** first. Apply its migrations with `npm run db:migrate`:
+   - `20261128_100` pricing plans
+   - `20261128_200` subscription expiry
+   - `20261128_300` feature matrix
+   - `20261128_400` feature-flag plan entries
+2. Run `npx tsx --env-file=.env scripts/notify-expired.ts` **once**. It mails already-overdue subscribers a dated notice and moves their `renews_at` 7 days out. It is idempotent, so a re-run is safe but unnecessary.
+3. **lawsboi** (reader) and **lawsboi-admin**. Both deploy from main; lawsboi builds on Netlify.
+
+After deploy, the owner should:
+
+- Review the pricing feature matrix in the admin. Migration `_300` moved it to free / students / pro, and it is editable.
+- Review the feature-flag entries for students and pro. Migration `_400` seeded them from researcher / professional.
+- Hand-test the student checkout with a real ID upload.
+- Hand-test the admin payment and ID review. This is the one flow not yet clicked with real data.
+
+Known product decisions to revisit:
+
+- Printing consumes the daily PDF quota.
+- International case gating fires on the "Open" click, because cases are external links.
