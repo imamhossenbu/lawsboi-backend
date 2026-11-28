@@ -13,7 +13,9 @@ export const invoiceNumber = (p: Pick<PaymentRow, "public_id">) => p.public_id.r
 export function seatLine(payment: Pick<PaymentRow, "seats" | "amount">): { en: string; bn: string } | null {
   const seats = payment.seats;
   if (!seats || seats < 1) return null;
-  const each = Math.round(payment.amount / seats);
+  // The price per member only when it multiplies back to the total; otherwise just the count
+  if (payment.amount % seats !== 0) return { en: `Team plan — ${seats} members`, bn: `টিম প্ল্যান — ${digits(seats, "bn")} জন` };
+  const each = payment.amount / seats;
   return { en: `Team plan — ${seats} members × ৳${each}`, bn: `টিম প্ল্যান — ${digits(seats, "bn")} জন × ৳${digits(each, "bn")}` };
 }
 
