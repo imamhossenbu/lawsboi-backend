@@ -19,6 +19,7 @@ import { accessSchema } from "./schemas.js";
 import { sendPdf } from "../../lib/pdf/document.js";
 import { judgmentPdf } from "../../lib/pdf/judgment.js";
 import { lawPdf } from "../../lib/pdf/law.js";
+import { viewerIp } from "../../lib/viewer-ip.js";
 
 // Public: laws, sections, judgments and search, as the reader site reads them. No sign-in; only published rows.
 
@@ -285,7 +286,5 @@ catalogueRouter.post("/access", siteOnly, accessLimiter, validate("body", access
   const token = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : null;
   const user = token ? ((await verifyAccessToken(token).catch(() => null))?.id ?? null) : null;
   const device = typeof req.headers["x-viewer-device"] === "string" && /^[a-z0-9-]{16,64}$/i.test(req.headers["x-viewer-device"]) ? req.headers["x-viewer-device"] : null;
-  const sentIp = typeof req.headers["x-viewer-ip"] === "string" && /^[0-9a-f:.]{3,45}$/i.test(req.headers["x-viewer-ip"]) ? req.headers["x-viewer-ip"] : null;
-  const ip = fromSite(req) && sentIp ? sentIp : (req.ip ?? null);
-  res.json(await checkAccess({ ...b, user, device, ip }));
+  res.json(await checkAccess({ ...b, user, device, ip: viewerIp(req) }));
 });

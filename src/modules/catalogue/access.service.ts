@@ -41,9 +41,9 @@ export interface Access {
   limit?: number;
 }
 
-async function viewerOf(user: string | null): Promise<{ viewer: Viewer; caseAllowance: number | null }> {
+async function viewerOf(user: string | null, ip: string | null): Promise<{ viewer: Viewer; caseAllowance: number | null }> {
   if (!user) return { viewer: "visitor", caseAllowance: null };
-  const e = await entitlementsOf(user);
+  const e = await entitlementsOf(user, ip);
   if (!e.paid) return { viewer: "free", caseAllowance: null };
   return { viewer: e.monthlyCaseAllowance !== null ? "student" : "paid", caseAllowance: e.monthlyCaseAllowance };
 }
@@ -53,7 +53,7 @@ export const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFull
 let warned = false;
 
 export async function checkAccess(c: AccessCheck): Promise<Access> {
-  const { viewer, caseAllowance } = await viewerOf(c.user);
+  const { viewer, caseAllowance } = await viewerOf(c.user, c.ip);
   const open = viewer === "paid" || viewer === "student";
   if (c.kind === "text") return open ? { allowed: true, viewer } : { allowed: false, reason: "paid_only", viewer };
   if (c.kind === "intl" && open) return { allowed: true, viewer };
