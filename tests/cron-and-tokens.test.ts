@@ -10,7 +10,7 @@ process.env.JWT_SECRET = "test-jwt-secret-that-is-long-enough-1234567890";
 process.env.CRON_SECRET = "cron-test-secret";
 
 vi.mock("../src/modules/cron/service.js", () => ({
-  tick: vi.fn(async () => ({ at: new Date().toISOString(), ms: 1, database: true, announcements: 0, health: false, sessionsDeleted: 0, codesDeleted: 0, errors: [] })),
+  tick: vi.fn(async () => ({ at: new Date().toISOString(), ms: 1, database: true, announcements: 0, health: false, sessionsDeleted: 0, codesDeleted: 0, subscriptionsExpired: 0, errors: [] })),
 }));
 
 const { createApp } = await import("../src/app.js");

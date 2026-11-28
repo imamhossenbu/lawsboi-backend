@@ -171,7 +171,7 @@ adminBillingRouter.delete("/plans/:id", requirePermission("plans.delete"), valid
 const subsQuery = z.object({
   q: z.string().trim().max(120).optional(),
   plan: z.string().optional(),
-  status: z.enum(["active", "pastDue", "canceled"]).optional(),
+  status: z.enum(["active", "pastDue", "canceled", "expired"]).optional(),
   cycle: z.enum(cycles).optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(20),

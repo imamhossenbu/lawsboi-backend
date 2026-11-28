@@ -1,4 +1,7 @@
+import { env } from "../../config/env.js";
 import { badRequest, conflict, notFound, unwrap } from "../../lib/errors.js";
+import { sendMail } from "../../lib/mail/send.js";
+import { subscriptionExpiredMail, subscriptionReminderMail } from "../../lib/mail/templates/subscription.js";
 import { db } from "../../lib/supabase.js";
 import type { Tables } from "../../types/database.js";
 import {
@@ -142,6 +145,50 @@ export async function findSubscription(publicId: string): Promise<SubscriptionRo
 }
 
 export async function setAutoRenew(subscription: SubscriptionRow, autoRenew: boolean): Promise<SubscriptionRow> {
-  if (subscription.status === "canceled") throw notFound("An active subscription");
+  if (subscription.status === "canceled" || subscription.status === "expired") throw notFound("An active subscription");
   return unwrap(await db.from("subscriptions").update({ auto_renew: autoRenew }).eq("id", subscription.id).select("*").single());
+}
+
+/* ----------------------------------------------------------------- expiry */
+
+const DAY = 86_400_000;
+const dateOf = (iso: string, lang: "en" | "bn") => new Date(iso).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+
+/** A subscription stops working the moment its own renewal date passes (no grace, whatever auto-renew says:
+ * payments are manual). Run from the cron tick, so it is cheap and safe to repeat: each status change and each
+ * reminder is claimed with a conditional update, and only the claimer mails. Also sends the 3-day and 1-day
+ * reminders, once each. */
+export async function expireSubscriptions(now = new Date()): Promise<{ expired: number; reminded: number }> {
+  const iso = now.toISOString();
+  const expired = unwrap(await db.from("subscriptions").update({ status: "expired" }).eq("status", "active").lt("renews_at", iso).select("*"));
+  const fallback = expired.length ? ((await db.from("plans").select("id").eq("is_default", true).maybeSingle()).data?.id ?? "free") : "free";
+  for (const sub of expired) {
+    if (!(await currentSubscription(sub.user_id))) await db.from("profiles").update({ plan_id: fallback, cycle: null }).eq("id", sub.user_id);
+    await mailSubscriber(sub, (i, lang) => subscriptionExpiredMail(i, lang));
+  }
+
+  const soon = unwrap(await db.from("subscriptions").select("*").eq("status", "active").gte("renews_at", iso).lte("renews_at", new Date(now.getTime() + 3 * DAY).toISOString()));
+  let reminded = 0;
+  for (const sub of soon) {
+    const days = Date.parse(sub.renews_at!) - now.getTime() <= DAY ? 1 : 3;
+    if (days === 1 ? sub.reminded_1d_at : sub.reminded_at) continue;
+    // Inside the last day a missed 3-day reminder is skipped, not sent late
+    const claim = days === 1 ? { reminded_1d_at: iso, reminded_at: sub.reminded_at ?? iso } : { reminded_at: iso };
+    const claimed = await db.from("subscriptions").update(claim).eq("id", sub.id).is(days === 1 ? "reminded_1d_at" : "reminded_at", null).select("id");
+    if (!claimed.data?.length) continue;
+    reminded++;
+    await mailSubscriber(sub, (i, lang) => subscriptionReminderMail({ ...i, days }, lang));
+  }
+  return { expired: expired.length, reminded };
+}
+
+async function mailSubscriber(sub: SubscriptionRow, build: (i: { name: string; plan: string; renewsOn: string; url: string }, lang: "en" | "bn") => { subject: string; text: string; html: string }) {
+  const [profile, plan] = await Promise.all([
+    db.from("profiles").select("email, name, lang").eq("id", sub.user_id).maybeSingle(),
+    db.from("plans").select("name, name_bn").eq("id", sub.plan_id).maybeSingle(),
+  ]);
+  if (!profile.data) return;
+  const lang = profile.data.lang;
+  const mail = build({ name: profile.data.name, plan: (lang === "bn" && plan.data?.name_bn) || plan.data?.name || sub.plan_id, renewsOn: dateOf(sub.renews_at!, lang), url: `${env.READER_URL}/pricing` }, lang);
+  await sendMail({ to: profile.data.email, ...mail });
 }
