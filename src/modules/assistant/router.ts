@@ -7,6 +7,8 @@ import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { fetchAll } from "../catalogue/shared.js";
 import { emptyRetrieved, firstNameOf, HISTORY_TURNS, isAboutLawsboi, languageOf, isSmallTalk, readImages, styleOf, withImageTerms, retrieveForAnswer, retrieveForFollowUp, withWriting, writeAnswer, type Turn } from "./answer.js";
+import { logger } from "../../lib/logger.js";
+import type { Lang } from "./service.js";
 import { entitlementsOf } from "../../lib/entitlements.js";
 import { assertAllowance, onPool, pinnedSource, usage, withPinned, type AskContext } from "./service.js";
 import { viewerIp } from "../../lib/viewer-ip.js";
@@ -24,6 +26,8 @@ const askSchema = z.object({
   lang: z.enum(["en", "bn"]).default("en"),
   // A follow-up in an existing chat; without it the question starts a new one
   conversationId: z.uuid().optional(),
+  // Answer in the background and let the reader poll (see GET /ask/:id)
+  async: z.boolean().optional(),
   // The law, section or judgment the reader asked from ("Ask AI" on its page): it leads the sources
   context: z
     .discriminatedUnion("kind", [
@@ -65,27 +69,25 @@ assistantRouter.post("/preview", requireReader, previews, validate("body", askSc
 async function earlierTurns(userId: string, conversationId: string): Promise<Turn[]> {
   const { data } = await db
     .from("assistant_questions")
-    .select("question,answer")
+    .select("question,answer,lang")
     .eq("user_id", userId)
     .eq("conversation_id", conversationId)
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(EARLIER_TURNS);
   if (!data?.length) throw notFound("That conversation");
-  return data.reverse().map((r) => ({ question: r.question, answer: (r.answer as { text?: string | null } | null)?.text ?? null }));
+  return data.reverse().map((r) => ({ question: r.question, answer: (r.answer as { text?: string | null } | null)?.text ?? null, lang: r.lang }));
 }
 
-assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (req, res) => {
-  const me = req.reader!;
-  const b = req.body as z.infer<typeof askSchema>;
-  const earlier = b.conversationId ? await earlierTurns(me.id, b.conversationId) : [];
-  const ip = viewerIp(req);
-  const [before, plan] = await Promise.all([usage(me.id, ip), entitlementsOf(me.id, ip).catch(() => null)]);
-  // Lexi talks to the reader by first name, at the depth their plan gets
-  const persona = { name: firstNameOf(languageOf(b.question, b.lang) === "bn" && me.name_bn ? me.name_bn : me.name), style: styleOf(plan) };
-  // A campus pool with questions left pays first; otherwise the reader's own daily allowance, as off campus
-  const pooled = onPool(before);
-  if (!pooled) assertAllowance(before);
+/** The answer's stored shape: the sources, the text and its citations, where it came from, and (while being
+ * written) its status: "searching", "writing", then "done" or "failed". Older rows have no status: they are done. */
+type Stored = Record<string, unknown> & { status?: "searching" | "writing" | "done" | "failed" };
+
+/** Everything one question needs: the search, the writing, and the stored answer. `progress` is told the stage
+ * as it changes (the asynchronous route writes it to the row). */
+async function answerQuestion(me: { id: string; name: string; name_bn: string | null }, b: z.infer<typeof askSchema>, earlier: Turn[], plan: Awaited<ReturnType<typeof entitlementsOf>> | null, progress?: (stage: Stored) => Promise<void>) {
+  // Lexi talks to the reader by first name; the plan only sets the register
+  const persona = { name: firstNameOf(languageOf(b.question, b.lang, earlier) === "bn" && me.name_bn ? me.name_bn : me.name), style: styleOf(plan) };
   // A follow-up ("and in a dwelling house?") is searched in the light of the chat's last few questions
   const last = earlier.at(-1);
   const caller = { userId: me.id };
@@ -97,44 +99,87 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
   const asked = chatty
     ? emptyRetrieved(b.question, b.scope)
     : last
-      ? await retrieveForFollowUp(b.question, earlier.slice(-3).map((t) => t.question), b.scope, b.lang, caller)
-      : await retrieveForAnswer(b.question, b.scope, b.lang, caller);
+      ? await retrieveForFollowUp(b.question, earlier.slice(-3).map((t) => t.question), b.scope, b.lang, caller, earlier)
+      : await retrieveForAnswer(b.question, b.scope, b.lang, caller, earlier);
   const found = chatty ? asked : withPinned(await withImageTerms(asked, seen?.terms, b.scope), pinned);
+  await progress?.({ status: "writing", laws: found.answer.laws, cases: found.answer.cases, intl: found.answer.intl });
   const written = await writeAnswer(b.question, b.lang, found, { caller, earlier, persona, ...(images.length && { images }), ...(pinned && { pinned: pinned.note }) });
   const result = withWriting(found.answer, written);
-  const row = unwrap(
-    await db
-      .from("assistant_questions")
-      .insert({
-        user_id: me.id,
-        org_id: pooled ? before.pool.orgId : null,
-        ...(b.conversationId && { conversation_id: b.conversationId }),
-        question: b.question,
-        lang: written.lang,
-        scope: b.scope,
-        answer: {
-          laws: result.laws,
-          cases: result.cases,
-          intl: result.intl,
-          text: result.text,
-          citations: result.citations,
-          model: result.model,
-          basis: result.basis,
-          reason: result.reason ?? null,
-          // The images themselves aren't kept: the chat shows how many there were and what they showed
-          ...(images.length && { attachments: { images: images.length, gist: seen?.gist ?? null } }),
-          ...(b.context && { context: b.context }),
-        } as never,
-      })
-      .select("id,created_at,conversation_id")
-      .single(),
-  );
-  res.status(201).json({
-    id: row.id,
-    conversationId: row.conversation_id,
-    at: row.created_at,
-    answer: { ...result, ...(images.length && { attachments: { images: images.length, gist: seen?.gist ?? null } }) },
-    usage: pooled ? { ...before, pool: { ...before.pool, used: before.pool.used + 1 } } : { ...before, used: before.used + 1 },
+  const attachments = images.length ? { attachments: { images: images.length, gist: seen?.gist ?? null } } : {};
+  const stored: Stored = {
+    laws: result.laws,
+    cases: result.cases,
+    intl: result.intl,
+    text: result.text,
+    citations: result.citations,
+    model: result.model,
+    basis: result.basis,
+    reason: result.reason ?? null,
+    // The images themselves aren't kept: the chat shows how many there were and what they showed
+    ...attachments,
+    ...(b.context && { context: b.context }),
+    status: result.text ? "done" : "failed",
+  };
+  return { result: { ...result, ...attachments }, stored, lang: written.lang };
+}
+
+assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (req, res) => {
+  const me = req.reader!;
+  const b = req.body as z.infer<typeof askSchema>;
+  const earlier = b.conversationId ? await earlierTurns(me.id, b.conversationId) : [];
+  const ip = viewerIp(req);
+  const [before, plan] = await Promise.all([usage(me.id, ip), entitlementsOf(me.id, ip).catch(() => null)]);
+  // A campus pool with questions left pays first; otherwise the reader's own daily allowance, as off campus
+  const pooled = onPool(before);
+  if (!pooled) assertAllowance(before);
+  const usageAfter = pooled ? { ...before, pool: { ...before.pool, used: before.pool.used + 1 } } : { ...before, used: before.used + 1 };
+  const base = { user_id: me.id, org_id: pooled ? before.pool.orgId : null, ...(b.conversationId && { conversation_id: b.conversationId }), question: b.question, scope: b.scope };
+
+  if (b.async) {
+    // The row is written at once and answered in the background; the reader polls GET /assistant/ask/:id. A
+    // front end behind a short request limit (a serverless function) can't wait the half minute an answer takes.
+    const row = unwrap(
+      await db
+        .from("assistant_questions")
+        .insert({ ...base, lang: languageOf(b.question, b.lang, earlier), answer: { status: "searching" } as never })
+        .select("id,created_at,conversation_id")
+        .single(),
+    );
+    const save = async (stage: Stored, lang?: Lang) => {
+      const { error } = await db.from("assistant_questions").update({ answer: stage as never, ...(lang && { lang }) }).eq("id", row.id);
+      if (error) logger.warn({ error: error.message, id: row.id }, "assistant answer not saved");
+    };
+    void answerQuestion(me, b, earlier, plan, (stage) => save(stage))
+      .then(({ stored, lang }) => save(stored, lang))
+      .catch(async (err: unknown) => {
+        logger.error({ err: err instanceof Error ? err.message : String(err), id: row.id }, "assistant answer failed");
+        await save({ status: "failed", reason: "unavailable" });
+      });
+    res.status(202).json({ id: row.id, conversationId: row.conversation_id, at: row.created_at, status: "searching", usage: usageAfter });
+    return;
+  }
+
+  const { result, stored, lang } = await answerQuestion(me, b, earlier, plan);
+  const row = unwrap(await db.from("assistant_questions").insert({ ...base, lang, answer: stored as never }).select("id,created_at,conversation_id").single());
+  res.status(201).json({ id: row.id, conversationId: row.conversation_id, at: row.created_at, answer: result, usage: usageAfter });
+});
+
+/** An answer being written (or written): its status, and the answer once it is done. */
+assistantRouter.get("/ask/:id", requireReader, validate("params", z.object({ id: z.uuid() })), async (req, res) => {
+  const { id } = parsed<{ id: string }>(req, "params");
+  const { data } = await db.from("assistant_questions").select("id,conversation_id,question,lang,scope,answer,created_at").eq("id", id).eq("user_id", req.reader!.id).is("deleted_at", null).maybeSingle();
+  if (!data) throw notFound("That question");
+  const stored = (data.answer ?? {}) as Stored;
+  const status = stored.status ?? (stored.text || stored.laws ? "done" : "failed");
+  // A row stuck for long (the process died mid-answer) is reported failed
+  const stuck = status !== "done" && status !== "failed" && Date.now() - new Date(data.created_at).getTime() > 3 * 60_000;
+  const { status: _s, ...answer } = stored;
+  res.json({
+    id: data.id,
+    conversationId: data.conversation_id,
+    at: data.created_at,
+    status: stuck ? "failed" : status,
+    ...(status === "done" || status === "failed" || stuck ? { answer: { query: data.question, scope: data.scope, lang: data.lang, ...answer } } : { sources: { laws: stored.laws ?? [], cases: stored.cases ?? [], intl: stored.intl ?? [] } }),
   });
 });
 

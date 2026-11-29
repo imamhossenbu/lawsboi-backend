@@ -19,9 +19,9 @@ const hit = (kind: "law" | "case", label: string) => ({
 });
 
 describe("assistant answers", () => {
-  it("answers in Bangla when the question is in Bangla script", () => {
+  it("answers in the language the question is written in, whatever the site's", () => {
     expect(languageOf("চুরির শাস্তি কী?", "en")).toBe("bn");
-    expect(languageOf("What is theft?", "bn")).toBe("bn");
+    expect(languageOf("What is theft?", "bn")).toBe("en");
     expect(languageOf("What is theft?", "en")).toBe("en");
   });
 
@@ -67,5 +67,20 @@ describe("assistant answers", () => {
     expect(isAboutLawsboi("রিসার্চার প্ল্যানে কী কী পাওয়া যায়?")).toBe(true);
     expect(isAboutLawsboi("What is the court fee for a suit under the Court-fees Act?")).toBe(false);
     expect(isAboutLawsboi("What is the punishment for theft?")).toBe(false);
+  });
+});
+
+describe("the answer's language", () => {
+  it("follows the question, not the site", () => {
+    expect(languageOf("What is the punishment for theft?", "bn")).toBe("en");
+    expect(languageOf("চুরির শাস্তি কী?", "en")).toBe("bn");
+    expect(languageOf("amar nam e mamla hoyeche, ki korbo", "en")).toBe("bn");
+  });
+  it("obeys an outright request and keeps the chat's language for a wordless follow-up", () => {
+    expect(languageOf("give me in english", "bn")).toBe("en");
+    expect(languageOf("বাংলায় বলো", "en")).toBe("bn");
+    expect(languageOf("explain the same in bangla please", "en")).toBe("bn");
+    expect(languageOf("?", "en", [{ lang: "bn" }])).toBe("bn");
+    expect(languageOf("???", "bn", [])).toBe("bn");
   });
 });

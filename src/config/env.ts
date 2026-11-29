@@ -54,6 +54,8 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default("gemini-3.5-flash"),
   GEMINI_FALLBACK_MODEL: z.string().default("gemini-3.5-flash-lite"),
+  // Web search for Lexi, used only when the library has nothing on a question or it asks about something recent
+  TAVILY_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema> & {

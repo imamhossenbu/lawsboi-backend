@@ -118,7 +118,7 @@ export function intlHitOf(row: IntlRow): { hit: SourceHit; ref: SourceRef } {
       href: `/international/${row.public_id}`,
       url: row.url,
     },
-    ref: { kind: "intl", text: intlText(row) },
+    ref: { kind: "intl", id: row.public_id, text: intlText(row) },
   };
 }
 

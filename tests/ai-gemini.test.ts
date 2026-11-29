@@ -56,12 +56,21 @@ describe("gemini client", () => {
     expect(calls[0]!.body).toMatchObject({ model: "main-model", store: false, system_instruction: "Be brief.", input: "Hi" });
   });
 
-  it("retries a server error once, then falls back to the lite model", async () => {
-    const calls = mockFetch(failure(503), failure(503), candidate("From lite"));
+  it("tries the main model once, then falls back to the lite model", async () => {
+    const calls = mockFetch(failure(503), candidate("From lite"));
     const out = await g.generate({ purpose: "test", input: "Hi" });
     expect(out.text).toBe("From lite");
     expect(out.model).toBe("lite-model");
-    expect(calls.map((c) => c.url.split("/").pop())).toEqual(["interactions", "interactions", "lite-model:generateContent"]);
+    expect(calls.map((c) => c.url.split("/").pop())).toEqual(["interactions", "lite-model:generateContent"]);
+  });
+
+  it("sends a quick job to the lite model first, the main model only if it fails", async () => {
+    let calls = mockFetch(candidate("quick"));
+    expect((await g.generate({ purpose: "test", input: "Hi", fast: true })).text).toBe("quick");
+    expect(calls.map((c) => c.url.split("/").pop())).toEqual(["lite-model:generateContent"]);
+    calls = mockFetch(failure(503), interaction("from main"));
+    expect((await g.generate({ purpose: "test", input: "Hi", fast: true })).text).toBe("from main");
+    expect(calls.map((c) => c.url.split("/").pop())).toEqual(["lite-model:generateContent", "interactions"]);
   });
 
   it("goes straight to the fallback on a used-up quota or a cut-off reply", async () => {

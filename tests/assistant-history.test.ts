@@ -45,6 +45,24 @@ describe("assistant conversations", () => {
     expect(usage.body.usage.used).toBe(2);
   }, 90_000);
 
+  it("answers in the background when asked to, and reports the status", async () => {
+    const started = await request(server).post("/assistant/ask").set(auth()).send({ question: "What is theft?", async: true }).expect(202);
+    expect(started.body.status).toBe("searching");
+    expect(started.body.id).toMatch(/^[0-9a-f-]{36}$/);
+    let status = "";
+    let body: { status: string; answer?: { laws: unknown[]; text: string | null } } = { status: "" };
+    for (let i = 0; i < 40 && status !== "done" && status !== "failed"; i++) {
+      await new Promise((r) => setTimeout(r, 1_000));
+      body = (await request(server).get(`/assistant/ask/${started.body.id}`).set(auth()).expect(200)).body;
+      status = body.status;
+    }
+    // Without a model under test, the sources are found and the text is null: the answer is still "failed"
+    expect(["done", "failed"]).toContain(status);
+    expect(body.answer?.laws.length).toBeGreaterThan(0);
+    await request(server).get(`/assistant/ask/00000000-0000-4000-8000-000000000000`).set(auth()).expect(404);
+    await request(server).delete("/assistant/history").set(auth()).expect(204);
+  }, 90_000);
+
   it("refuses a follow-up in someone else's chat", async () => {
     await request(server).post("/assistant/ask").set(auth()).send({ question: "What is theft?", conversationId: "00000000-0000-4000-8000-000000000000" }).expect(404);
   }, 30_000);

@@ -1,0 +1,516 @@
+import { z } from "zod";
+import { aiConfigured, generateJson } from "../../lib/ai/gemini.js";
+import { embedQueries, vectorLiteral } from "../../lib/ai/embed.js";
+import { tracked, type Caller } from "../../lib/ai/usage.js";
+import { logger } from "../../lib/logger.js";
+import { webSearch } from "../../lib/ai/web.js";
+import { db } from "../../lib/supabase.js";
+import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text } from "../catalogue/shared.js";
+import { intlHitOf, type IntlRow } from "./intl.js";
+import { provisionText, type ChunkKind } from "./chunking.js";
+import { pinnedSource, retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
+
+// Lexi's retrieval: what the library holds that answers the question. The model first turns the question into a
+// search plan (two to four queries in the law's own English terms, and the provisions it thinks apply); those run as
+// semantic searches over the embedded chunks (ai_chunks) and as keyword searches; the candidates are read back from
+// their sources and a quick model pass keeps the ten that actually help, in the order they help. Each kept source
+// then reaches the answer with the passages the search found (not just its opening), so the written answer can
+// quote the section, the exception and the holding.
+
+export type Turn = { question: string; answer: string | null };
+
+/* ------------------------------------------------------------------ plan */
+
+const planSchema = z.object({
+  // Retrieval queries in the statute's own English words, each a different angle on the question
+  queries: z.array(z.string().max(200)).max(4),
+  // The provisions that most likely answer it: the act's usual short name and the section number
+  provisions: z.array(z.object({ act: z.string().max(120), section: z.string().max(12) })).max(6).optional(),
+});
+export type Plan = z.infer<typeof planSchema>;
+
+const PLAN_INSTRUCTION = [
+  "You plan a search of a library of Bangladeshi law (acts and their sections, the Code of Civil Procedure's Orders and Rules, Supreme Court judgments) and international law (treaties and the judgments of international courts).",
+  "Given the reader's question (English, Bangla, or Bangla in Latin letters), and the chat so far when there is one, write 2 to 4 short English search queries that together cover what a complete answer needs: the definition, the rule, the exceptions, the punishment or remedy, the procedure, the leading cases. Use the words a statute or judgment would use (\"culpable homicide\", \"grave and sudden provocation\", \"anticipatory bail\"), not the reader's everyday words. No section numbers in the queries.",
+  "In `provisions`, name up to six sections of Bangladeshi statutes that most directly answer it (act's usual short name and section number, e.g. Penal Code 299, 300, 302, 304; Code of Criminal Procedure 497). Leave it empty when unsure.",
+  "For a follow-up, read it in the light of the earlier turns: the queries must be about what the follow-up asks.",
+].join("\n");
+
+/** The search plan for a question, or null without a model (or when it fails): the keyword search still runs. */
+export async function searchPlan(question: string, earlier: Turn[], caller: Caller): Promise<Plan | null> {
+  if (!aiConfigured()) return null;
+  const chat = earlier.length ? `${earlier.slice(-3).map((t) => `Earlier question: ${t.question.slice(0, 300)}`).join("\n")}\n` : "";
+  try {
+    const out = await tracked("assistant.plan", caller, () =>
+      generateJson({ purpose: "assistant.plan", fast: true, system: PLAN_INSTRUCTION, input: `${chat}Question: ${question}`, maxOutputTokens: 800, thinking: "minimal", budgetMs: 12_000 }, planSchema),
+    );
+    return out.value;
+  } catch (err) {
+    logger.warn({ err: (err as Error).message }, "search plan failed");
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------ candidates */
+
+interface Candidate {
+  kind: ChunkKind;
+  ref: string;
+  score: number;
+  /** Named by the reader or the plan (a section number with its act): always kept, ahead of the ranking. */
+  pinned?: boolean;
+  /** The chunk spans the semantic search found (judgments: paragraph indexes; others: characters). */
+  spans: [number, number][];
+  /** A keyword hit already built by the catalogue search, so it needn't be read again. */
+  hit?: SourceHit;
+  sourceRef?: SourceRef;
+}
+
+const kindsFor = (scope: Scope): ChunkKind[] =>
+  scope === "laws" ? ["section", "rule", "intl_instrument"] : scope === "cases" ? ["judgment", "intl_case"] : ["section", "rule", "judgment", "intl_instrument", "intl_case"];
+
+const key = (kind: ChunkKind, ref: string) => `${kind}:${ref}`;
+
+/** The chunk kind and reference a keyword search's source points at. */
+function keyOf(ref: SourceRef): { kind: ChunkKind; ref: string } | null {
+  if (ref.kind === "section") return { kind: "section", ref: `${ref.lawSlug}|${ref.n}` };
+  if (ref.kind === "rule") return { kind: "rule", ref: `${ref.lawSlug}|${ref.orderN}|${ref.n}` };
+  if (ref.kind === "case") return { kind: "judgment", ref: ref.slug };
+  if (ref.kind === "web") return null;
+  return { kind: ref.id.startsWith("INS-") ? "intl_instrument" : "intl_case", ref: ref.id };
+}
+
+const PER_QUERY = 24;
+/** Below this cosine similarity a semantic hit is noise (the nearest chunk of an unrelated act). */
+const MIN_SIMILARITY = 0.55;
+const CANDIDATES = 36;
+const KEEP = 10;
+const SPANS_PER_SOURCE = 3;
+
+/** Semantic hits for the queries, merged by source: the best similarity, a little more for each query that found it. */
+async function semanticCandidates(queries: string[], scope: Scope): Promise<Map<string, Candidate>> {
+  const out = new Map<string, Candidate>();
+  const vectors = await embedQueries(queries);
+  if (!vectors.length) return out;
+  const kinds = kindsFor(scope);
+  const results = await Promise.all(vectors.map((v) => db.rpc("match_chunks", { query: vectorLiteral(v), kinds, max_rows: PER_QUERY })));
+  for (const r of results) {
+    if (r.error) {
+      logger.warn({ err: r.error.message }, "semantic search failed");
+      continue;
+    }
+    for (const row of r.data) {
+      if (row.similarity < MIN_SIMILARITY) continue;
+      const k = key(row.kind as ChunkKind, row.ref);
+      const c = out.get(k) ?? { kind: row.kind as ChunkKind, ref: row.ref, score: 0, spans: [] };
+      c.score = Math.max(c.score, row.similarity) + (out.has(k) ? 0.03 : 0);
+      if (!c.spans.some(([a, b]) => a === row.span_from && b === row.span_to) && c.spans.length < SPANS_PER_SOURCE) c.spans.push([row.span_from, row.span_to]);
+      out.set(k, c);
+    }
+  }
+  return out;
+}
+
+/** Keyword hits (the catalogue's own search) and the plan's named provisions, as candidates with a fixed score. */
+function addKnown(into: Map<string, Candidate>, found: { hit: SourceHit; ref: SourceRef }[], score: number, pinned = false) {
+  found.forEach(({ hit, ref }, i) => {
+    const k0 = keyOf(ref);
+    if (!k0) return;
+    const k = key(k0.kind, k0.ref);
+    const c = into.get(k) ?? { kind: k0.kind, ref: k0.ref, score: 0, spans: [] };
+    c.score = Math.max(c.score, score - i * 0.01) + (into.has(k) ? 0.05 : 0);
+    c.pinned ||= pinned;
+    c.hit ??= hit;
+    c.sourceRef ??= ref;
+    into.set(k, c);
+  });
+}
+
+/** The section numbers the reader typed ("section 375 of the crpc", "ধারা ৩০২"), with Latin digits. */
+const numbersIn = (question: string) => [...new Set([...latinDigits(question).matchAll(/\b(\d{1,4}[A-Za-z]{0,2})\b/g)].map((m) => m[1]!.toLowerCase()))];
+
+/** The act the reader named, as the catalogue titles it ("crpc" → Code of Criminal Procedure), or null. */
+function actIn(question: string): string | null {
+  const q = question.toLowerCase();
+  const names = Object.keys(ACT_ALIASES).sort((a, b) => b.length - a.length);
+  const hit = names.find((a) => new RegExp(`(?:^|[^a-z])${a.replace(/[.]/g, "\\.")}(?:$|[^a-z])`).test(q));
+  return hit ? ACT_ALIASES[hit]! : null;
+}
+
+/** A keyword hit for a section whose number the reader typed, of the act they named when they named one. */
+const typedProvision = (hit: SourceHit, numbers: string[], act: string | null) =>
+  hit.kind === "law" && numbers.some((n) => hit.label.en.toLowerCase().endsWith(` ${n}`)) && (!act || hit.context.en.toLowerCase().includes(act.toLowerCase()));
+
+const pairs = (r: Retrieved) => {
+  const hits = [...r.answer.laws, ...r.answer.cases, ...(r.answer.intl ?? [])];
+  return hits.map((hit, i) => ({ hit, ref: r.refs[i]! }));
+};
+
+/* --------------------------------------------------------------- sources */
+
+/** A candidate read back from its source: how the reader sees it, where its text lives, and the text for ranking. */
+interface Loaded {
+  hit: SourceHit;
+  ref: SourceRef;
+  excerpt: string;
+}
+
+const lawKey = (slug: string, n: string) => `${slug}|${n}`;
+
+async function loadSections(cands: Candidate[]): Promise<Map<string, Loaded>> {
+  const out = new Map<string, Loaded>();
+  if (!cands.length) return out;
+  const bySlug = new Map<string, string[]>();
+  for (const c of cands) {
+    const [slug, n] = c.ref.split("|") as [string, string];
+    bySlug.set(slug, [...(bySlug.get(slug) ?? []), n]);
+  }
+  const { data: laws } = await db.from("laws").select("slug,title,title_bn,unit").in("slug", [...bySlug.keys()]).eq("published", true);
+  const heads = new Map((laws ?? []).map((l) => [l.slug, l]));
+  await Promise.all(
+    [...bySlug].map(async ([slug, ns]) => {
+      const law = heads.get(slug);
+      if (!law) return;
+      const { data } = await db.from("law_sections").select("n,title,title_tr,body").eq("law_slug", slug).in("n", ns);
+      for (const s of data ?? []) {
+        const unit = law.unit === "articles" ? "articles" : "sections";
+        const body = provisionText(s.body);
+        out.set(key("section", lawKey(slug, s.n)), {
+          hit: {
+            kind: "law",
+            id: `${slug}-s-${s.n}`,
+            title: text(s.title, s.title_tr),
+            label: sectionLabel(s.n, unit),
+            context: text(law.title, law.title_bn),
+            snippet: { en: clip(body, 240), bn: clip(body, 240) },
+            href: `/bd/laws/${slug}/section-${s.n}`,
+          },
+          ref: { kind: "section", lawSlug: slug, n: s.n },
+          excerpt: `${s.title}\n${body}`,
+        });
+      }
+    }),
+  );
+  return out;
+}
+
+async function loadRules(cands: Candidate[]): Promise<Map<string, Loaded>> {
+  const out = new Map<string, Loaded>();
+  if (!cands.length) return out;
+  const slugs = [...new Set(cands.map((c) => c.ref.split("|")[0]!))];
+  const [{ data: laws }, { data: orders }] = await Promise.all([
+    db.from("laws").select("slug,title,title_bn").in("slug", slugs).eq("published", true),
+    db.from("law_orders").select("id,law_slug,n,roman").in("law_slug", slugs),
+  ]);
+  const heads = new Map((laws ?? []).map((l) => [l.slug, l]));
+  const orderOf = new Map((orders ?? []).map((o) => [`${o.law_slug}|${o.n}`, o]));
+  await Promise.all(
+    cands.map(async (c) => {
+      const [slug, orderN, n] = c.ref.split("|") as [string, string, string];
+      const law = heads.get(slug);
+      const order = orderOf.get(`${slug}|${orderN}`);
+      if (!law || !order) return;
+      const { data: r } = await db.from("law_rules").select("n,title,body,translation").eq("order_id", order.id).eq("n", n).maybeSingle();
+      if (!r) return;
+      const body = provisionText(r.body);
+      out.set(key("rule", c.ref), {
+        hit: {
+          kind: "law",
+          id: `${slug}-o-${orderN}-${n}`,
+          title: text(r.title, (r.translation as { t?: string } | null)?.t ?? null),
+          label: { en: `${orderLabel(order.roman, order.n).en}, ${ruleLabel(n).en}`, bn: `${orderLabel(order.roman, order.n).bn}, ${ruleLabel(n).bn}` },
+          context: text(law.title, law.title_bn),
+          snippet: { en: clip(body, 240), bn: clip(body, 240) },
+          href: `/bd/laws/${slug}/order-${orderN}#rule-${n}`,
+        },
+        ref: { kind: "rule", lawSlug: slug, orderN, n },
+        excerpt: `${r.title}\n${body}`,
+      });
+    }),
+  );
+  return out;
+}
+
+async function loadJudgments(cands: Candidate[]): Promise<Map<string, Loaded>> {
+  const out = new Map<string, Loaded>();
+  if (!cands.length) return out;
+  const { data } = await db.from("judgments").select("slug,title,title_tr,citation,case_no,court,excerpt,paragraphs,published").in("slug", cands.map((c) => c.ref)).eq("published", true);
+  for (const j of data ?? []) {
+    const c = cands.find((x) => x.ref === j.slug)!;
+    const paras = Array.isArray(j.paragraphs) ? (j.paragraphs as string[]) : [];
+    const passages = c.spans.length ? c.spans.map(([a, b]) => paras.slice(a, b).join("\n\n")) : [paras.slice(0, 3).join("\n\n")];
+    out.set(key("judgment", j.slug), {
+      hit: {
+        kind: "case",
+        id: j.slug,
+        title: text(j.title || j.case_no || j.citation, j.title_tr),
+        label: { en: j.citation, bn: latinDigits(j.citation) },
+        context: courtLabel(j.court),
+        snippet: { en: clip(passages[0] ?? j.excerpt ?? "", 240), bn: clip(passages[0] ?? j.excerpt ?? "", 240) },
+        href: `/bd/cases/${j.slug}`,
+      },
+      ref: { kind: "case", slug: j.slug, ...(c.spans.length && { paragraphs: c.spans }) },
+      excerpt: `${j.title} (${j.citation})\n${passages.join("\n…\n")}`,
+    });
+  }
+  return out;
+}
+
+async function loadIntl(cands: Candidate[]): Promise<Map<string, Loaded>> {
+  const out = new Map<string, Loaded>();
+  if (!cands.length) return out;
+  const instruments = cands.filter((c) => c.kind === "intl_instrument");
+  const cases = cands.filter((c) => c.kind === "intl_case");
+  const [a, b] = await Promise.all([
+    instruments.length ? db.from("intl_instruments").select("public_id,name,name_bn,year,url,notes,notes_bn,category,publisher").in("public_id", instruments.map((c) => c.ref)).eq("published", true) : null,
+    cases.length ? db.from("intl_cases").select("public_id,name,name_bn,year,url,notes,notes_bn,court,kind,case_ref").in("public_id", cases.map((c) => c.ref)).eq("published", true) : null,
+  ]);
+  const rows: IntlRow[] = [
+    ...(a?.data ?? []).map((r) => ({ ...r, kind: "instrument" as const })),
+    ...(b?.data ?? []).map(({ kind, ...r }) => ({ ...r, kind: "case" as const, case_kind: kind })),
+  ];
+  await Promise.all(
+    rows.map(async (row) => {
+      const c = cands.find((x) => x.ref === row.public_id)!;
+      const { hit, ref } = intlHitOf(row);
+      const spans = c.spans.length ? c.spans : ([[0, 1_800]] as [number, number][]);
+      const slices = await Promise.all(spans.map(([from, to]) => db.rpc("intl_body_slice", { kind: c.kind, item: row.public_id, from_at: from, to_at: to })));
+      const passages = slices.map((s) => (typeof s.data === "string" ? s.data : "")).filter(Boolean);
+      out.set(key(c.kind, row.public_id), {
+        hit: { ...hit, snippet: { en: clip(passages[0] ?? row.notes, 240), bn: clip(passages[0] ?? row.notes_bn ?? row.notes, 240) } },
+        ref: ref.kind === "intl" ? { ...ref, spans } : ref,
+        excerpt: `${row.name}\n${passages.join("\n…\n")}`,
+      });
+    }),
+  );
+  return out;
+}
+
+async function loadAll(cands: Candidate[]): Promise<Map<string, Loaded>> {
+  const by = (kind: ChunkKind) => cands.filter((c) => c.kind === kind);
+  const maps = await Promise.all([loadSections(by("section")), loadRules(by("rule")), loadJudgments(by("judgment")), loadIntl([...by("intl_instrument"), ...by("intl_case")])]);
+  return new Map(maps.flatMap((m) => [...m]));
+}
+
+/* ---------------------------------------------------------------- rerank */
+
+// One grade per passage: 0 unrelated, 1 loosely related, 2 relevant, 3 answers the question directly
+const rerankSchema = z.object({ grades: z.array(z.number().int().min(0).max(3)) });
+
+/** The candidates that actually help, best first: a quick model pass grades every passage (0 unrelated … 3 answers
+ * it directly) and those graded 2 or more are kept; the score order when the model can't be reached. Grading each
+ * passage is steadier than asking which to drop. */
+async function rerank(question: string, earlier: Turn[], items: { excerpt: string }[], caller: Caller): Promise<number[]> {
+  const byScore = items.map((_, i) => i);
+  if (!aiConfigured() || items.length <= 2) return byScore;
+  const list = items.map((it, i) => `[${i + 1}] ${it.excerpt.replace(/\s+/g, " ").slice(0, 700)}`).join("\n\n");
+  const chat = earlier.length ? `Earlier questions in this chat: ${earlier.slice(-3).map((t) => t.question.slice(0, 200)).join(" | ")}\n` : "";
+  try {
+    const out = await tracked("assistant.rerank", caller, () =>
+      generateJson(
+        {
+          purpose: "assistant.rerank",
+          fast: true,
+          system: [
+            "Grade how much each numbered library passage helps answer the question, in \"grades\": one integer per passage, in order, exactly as many as there are passages.",
+            "3 = it answers the question directly (the provision that defines, governs, punishes or excepts what is asked; a judgment or treaty passage on the very point). 2 = it covers a necessary part of the answer (an exception, the punishment, the procedure, the other side of a comparison). 1 = it is loosely related, the same area of law but not what was asked. 0 = it merely shares words with the question or is about something else.",
+            "Be strict: a passage from a different act or a different subject is 0 even if it mentions a word of the question.",
+          ].join("\n"),
+          input: `${chat}Question: ${question}\n\nPassages:\n\n${list}`,
+          maxOutputTokens: 400,
+          thinking: "minimal",
+          budgetMs: 15_000,
+        },
+        rerankSchema,
+      ),
+    );
+    const grades = out.value.grades;
+    if (grades.length !== items.length) throw new Error(`graded ${grades.length} of ${items.length}`);
+    const ranked = byScore.map((i) => ({ i, g: grades[i]! })).sort((a, b) => b.g - a.g || a.i - b.i);
+    const good = ranked.filter((x) => x.g >= 2).map((x) => x.i);
+    // Nothing really fits: the few loosely related ones still give the model something of the library to lean on
+    return good.length ? good : ranked.filter((x) => x.g >= 1).slice(0, 3).map((x) => x.i);
+  } catch (err) {
+    logger.warn({ err: (err as Error).message }, "rerank failed");
+    return byScore;
+  }
+}
+
+/* ------------------------------------------------------------- retrieval */
+
+/** The sources for a question: semantic and keyword searches merged, read back and reranked. */
+export async function retrieveWithRag(question: string, scope: Scope, lang: Lang, caller: Caller, earlier: Turn[] = []): Promise<Retrieved> {
+  const plan = await searchPlan(question, earlier, caller);
+  logger.debug({ queries: plan?.queries, provisions: plan?.provisions }, "rag plan");
+  const queries = [...new Set([question, ...(plan?.queries ?? [])].map((q) => q.trim()).filter(Boolean))].slice(0, 5);
+  const [semantic, keyword, named] = await Promise.all([
+    semanticCandidates(queries, scope),
+    // The catalogue's own keyword search, on the question and on the plan's terms
+    // The catalogue's own keyword search, on the question and on each of the plan's queries
+    Promise.all([retrieve(question, scope), ...(plan?.queries ?? []).slice(0, 4).map((q) => retrieve(q, scope, { anyWords: true }))]).catch(() => [] as Retrieved[]),
+    scope === "cases" || !plan?.provisions?.length ? Promise.resolve([]) : namedProvisions(plan.provisions),
+  ]);
+  const cands = semantic;
+  // The question's own keyword hits count more than the plan's (an any-word search is noisier); an international
+  // item found by its name is a strong match either way
+  keyword.forEach((r, i) => {
+    const found = pairs(r);
+    addKnown(cands, found.filter((x) => x.hit.kind !== "intl"), i === 0 ? 0.6 : 0.45);
+    addKnown(cands, found.filter((x) => x.hit.kind === "intl"), 0.65);
+  });
+  // A section the reader asked for by number (and act) stays whatever the ranking says
+  const numbers = numbersIn(question);
+  const act = actIn(question);
+  const typed = keyword[0] ? pairs(keyword[0]).filter((x) => typedProvision(x.hit, numbers, act)).slice(0, 3) : [];
+  addKnown(cands, typed, 0.95, true);
+  addKnown(cands, named, 0.9, true);
+  // The best candidates, with room kept for each kind (one law's chunks mustn't crowd out the judgments and treaties)
+  const sorted = [...cands.values()].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.score - a.score);
+  const room: Record<ChunkKind, number> = { section: 18, rule: 8, judgment: 8, intl_instrument: 6, intl_case: 6 };
+  const top: Candidate[] = [];
+  for (const c of sorted) {
+    if (top.length >= CANDIDATES) break;
+    if (c.pinned || room[c.kind] > 0) {
+      top.push(c);
+      room[c.kind]--;
+    }
+  }
+  const loaded = await loadAll(top);
+  const items = top.map((c) => ({ c, l: loaded.get(key(c.kind, c.ref)) })).filter((x): x is { c: Candidate; l: Loaded } => !!x.l);
+  const pinnedItems = items.filter((x) => x.c.pinned);
+  const rest = items.filter((x) => !x.c.pinned);
+  const order = await rerank(question, earlier, rest.map((x) => x.l), caller);
+  const kept = [...pinnedItems, ...order.map((i) => rest[i]!)].slice(0, KEEP);
+  logger.debug({ kept: kept.map((x) => `${x.l.hit.label.en} · ${x.l.hit.context.en}`.slice(0, 60)) }, "rag kept");
+  // The answer lists laws, then cases, then international items; the refs follow the same order
+  const laws = kept.filter((x) => x.l.hit.kind === "law");
+  const cases = kept.filter((x) => x.l.hit.kind === "case");
+  const intl = kept.filter((x) => x.l.hit.kind === "intl");
+  const ordered = [...laws, ...cases, ...intl];
+  // The web, as a last resort: the library had nothing that helps, or the question is about something recent
+  const web = ordered.length === 0 || RECENT.test(question) ? await webSources(plan?.queries[0] ?? question) : [];
+  logger.info({ question: question.slice(0, 80), queries: queries.length, candidates: cands.size, kept: ordered.length, web: web.length, lang }, "rag retrieval");
+  return {
+    answer: { query: question, scope, laws: laws.map((x) => x.l.hit), cases: cases.map((x) => x.l.hit), intl: intl.map((x) => x.l.hit), ...(web.length && { web: web.map((w) => w.hit) }) },
+    refs: [...ordered.map((x) => x.l.ref), ...web.map((w) => w.ref)],
+  };
+}
+
+/** A question about something the library can't hold yet: the latest, this year's, a new amendment or law. */
+const RECENT = /\b(?:latest|recent|recently|new|newly|current|currently|this year|today|202[4-9]|amend(?:ed|ment)s?\s+in\s+20\d\d)\b|সাম্প্রতিক|সর্বশেষ|নতুন\s*আইন|চলতি|এ\s*বছর/i;
+
+/** Web extracts as sources: a title, the page's address as its link, and the extract as its text. */
+async function webSources(query: string): Promise<{ hit: SourceHit; ref: SourceRef }[]> {
+  const results = await webSearch(query);
+  return results.map((r) => {
+    const host = (() => {
+      try {
+        return new URL(r.url).hostname.replace(/^www\./, "");
+      } catch {
+        return r.url;
+      }
+    })();
+    return {
+      hit: { kind: "web" as const, id: r.url, title: { en: r.title, bn: r.title }, label: { en: host, bn: host }, context: { en: "Web", bn: "ওয়েব" }, snippet: { en: r.content.slice(0, 240), bn: r.content.slice(0, 240) }, href: r.url },
+      ref: { kind: "web" as const, text: `${r.title}\n${r.content}` },
+    };
+  });
+}
+
+/** The usual short names of the acts readers and the model name, as the catalogue titles them. */
+const ACT_ALIASES: Record<string, string> = {
+  crpc: "Code of Criminal Procedure",
+  "cr.p.c": "Code of Criminal Procedure",
+  "code of criminal procedure": "Code of Criminal Procedure",
+  cpc: "Code of Civil Procedure",
+  "c.p.c": "Code of Civil Procedure",
+  "code of civil procedure": "Code of Civil Procedure",
+  "penal code": "Penal Code",
+  pc: "Penal Code",
+  ipc: "Penal Code",
+  bpc: "Penal Code",
+  "evidence act": "Evidence Act",
+  "contract act": "Contract Act",
+  constitution: "Constitution of the People",
+  "ni act": "Negotiable Instruments Act",
+  "negotiable instruments act": "Negotiable Instruments Act",
+  "specific relief act": "Specific Relief Act",
+  "limitation act": "Limitation Act",
+  "transfer of property act": "Transfer of Property Act",
+  "companies act": "Companies Act",
+  "family courts ordinance": "Family Courts Ordinance",
+  "muslim family laws ordinance": "Muslim Family Laws Ordinance",
+  "arbitration act": "Arbitration Act",
+  "digital security act": "Digital Security Act",
+  "cyber security act": "Cyber Security Act",
+  "nari o shishu nirjatan daman ain": "Nari-O-Shishu Nirjatan Daman Ain",
+  "dowry prohibition act": "Dowry Prohibition Act",
+  "labour act": "Labour Act",
+  "income tax act": "Income Tax Act",
+};
+
+/** The catalogue's law for an act's name as the plan (or the reader) wrote it: an alias, else the title; the
+ * principal act over its amendment acts, the most read first. */
+async function lawFor(act: string): Promise<string[]> {
+  const raw = act.replace(/^the\s+/i, "").replace(/,?\s*\d{4}$/, "").replace(/\s+/g, " ").trim();
+  const name = ACT_ALIASES[raw.toLowerCase().replace(/\.$/, "")] ?? raw;
+  if (name.length < 2) return [];
+  const { data } = await db.from("laws").select("slug,title,views").eq("published", true).ilike("title", `%${name}%`).order("views", { ascending: false }).limit(6);
+  return (data ?? [])
+    .sort((a, b) => Number(/amendment|সংশোধন/i.test(a.title)) - Number(/amendment|সংশোধন/i.test(b.title)) || (b.views ?? 0) - (a.views ?? 0))
+    .map((l) => l.slug);
+}
+
+/** The sections the plan named, found in the catalogue (the act by its name, the section by number). */
+async function namedProvisions(provisions: { act: string; section: string }[]) {
+  const found = await Promise.all(
+    provisions.map(async ({ act, section }) => {
+      const n = section.replace(/^(?:s(?:ection)?\.?\s*)/i, "").trim().toLowerCase();
+      if (!n) return null;
+      for (const slug of (await lawFor(act)).slice(0, 3)) {
+        const hit = await pinnedSource({ kind: "law", slug, n }).catch(() => null);
+        if (hit) return hit;
+      }
+      return null;
+    }),
+  );
+  return found.filter((x): x is NonNullable<typeof x> => !!x);
+}
+
+/* ------------------------------------------------------------- grounding */
+
+/** How much of one source the answer's model sees. */
+export const MAX_SOURCE_CHARS = 6_000;
+
+/** A source's text for the answer: the whole provision; a judgment's found passages (its first paragraph for
+ * context) or opening; an international item's found passages under its metadata line. */
+export async function sourceText(ref: SourceRef, fallback: string): Promise<string> {
+  if (ref.kind === "web") return ref.text;
+  if (ref.kind === "section") {
+    const { data } = await db.from("law_sections").select("title,body,translation").eq("law_slug", ref.lawSlug).eq("n", ref.n).maybeSingle();
+    if (!data) return fallback;
+    const tr = (data.translation as { b?: string[] } | null)?.b?.join("\n");
+    return [data.title, provisionText(data.body), tr ? `(Translation)\n${tr}` : ""].filter(Boolean).join("\n");
+  }
+  if (ref.kind === "rule") {
+    const { data: order } = await db.from("law_orders").select("id").eq("law_slug", ref.lawSlug).eq("n", ref.orderN).maybeSingle();
+    const { data } = order ? await db.from("law_rules").select("title,body,translation").eq("order_id", order.id).eq("n", ref.n).maybeSingle() : { data: null };
+    if (!data) return fallback;
+    const tr = (data.translation as { b?: string[] } | null)?.b?.join("\n");
+    return [data.title, provisionText(data.body), tr ? `(Translation)\n${tr}` : ""].filter(Boolean).join("\n");
+  }
+  if (ref.kind === "intl") {
+    if (!ref.spans?.length) return ref.text;
+    const slices = await Promise.all(ref.spans.map(([from, to]) => db.rpc("intl_body_slice", { kind: ref.id.startsWith("INS-") ? "intl_instrument" : "intl_case", item: ref.id, from_at: from, to_at: to })));
+    const passages = slices.map((s) => (typeof s.data === "string" ? s.data.trim() : "")).filter(Boolean);
+    return passages.length ? `${ref.text}\n\nPassages:\n${passages.join("\n[…]\n")}` : ref.text;
+  }
+  const { data } = await db.from("judgments").select("excerpt,paragraphs").eq("slug", ref.slug).maybeSingle();
+  const paras = Array.isArray(data?.paragraphs) ? (data!.paragraphs as string[]) : [];
+  if (ref.paragraphs?.length) {
+    const first = ref.paragraphs.some(([a]) => a === 0) ? "" : paras[0] ?? "";
+    const passages = ref.paragraphs.map(([a, b]) => paras.slice(a, b).join("\n\n"));
+    return [first, ...passages].filter(Boolean).join("\n[…]\n");
+  }
+  return [data?.excerpt, paras.join("\n")].filter(Boolean).join("\n") || fallback;
+}

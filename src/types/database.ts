@@ -23,6 +23,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"ai_chunks": {
+                  Row: {
+                    "embedding": unknown,"hash": string,"id": number,"kind": string,"part": number,"ref": string,"span_from": number,"span_to": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "embedding": unknown,"hash": string,"id"?: number,"kind": string,"part"?: number,"ref": string,"span_from"?: number,"span_to"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "embedding"?: unknown,"hash"?: string,"id"?: number,"kind"?: string,"part"?: number,"ref"?: string,"span_from"?: number,"span_to"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"ai_usage": {
                   Row: {
                     "at": string,"error": string | null,"id": string,"input_tokens": number,"member_id": string | null,"model": string | null,"ms": number,"ok": boolean,"output_tokens": number,"purpose": string,"total_tokens": number,"user_id": string | null
@@ -1234,6 +1248,9 @@ isOneToOne: false
 "dhaka_month":
 { Args: { "ts": string }; Returns: string
                            },
+"intl_body_slice":
+{ Args: { "from_at": number,"item": string,"kind": string,"to_at": number }; Returns: string
+                           },
 "is_owner":
 { Args: { "owner": string }; Returns: boolean
                            },
@@ -1242,6 +1259,11 @@ isOneToOne: false
                            },
 "latin_digits":
 { Args: { "value": string }; Returns: string
+                           },
+"match_chunks":
+{ Args: { "kinds"?: (string)[],"max_rows"?: number,"query": string }; Returns: {
+              "id": number,"kind": string,"part": number,"ref": string,"similarity": number,"span_from": number,"span_to": number,"title": string
+            }[]
                            },
 "notification_on":
 { Args: { "channel": string,"settings": Json,"topic": string }; Returns: boolean

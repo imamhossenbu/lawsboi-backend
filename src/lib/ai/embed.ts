@@ -1,0 +1,78 @@
+import { env } from "../../config/env.js";
+import { logger } from "../logger.js";
+import { AiError } from "./gemini.js";
+
+// Text embeddings for the library's semantic search: Gemini's embedding model, asked for short vectors (256 numbers
+// each, the model's Matryoshka training keeps them meaningful at that size) so tens of thousands of chunks fit the
+// database. Documents and queries are embedded with their own task types, as the model expects.
+
+const BASE = "https://generativelanguage.googleapis.com/v1beta";
+export const EMBED_MODEL = "gemini-embedding-001";
+export const EMBED_DIMS = 256;
+/** The model's batch endpoint takes this many texts at once. */
+const BATCH = 100;
+
+export type EmbedTask = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
+
+function normalise(v: number[]) {
+  const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
+  return v.map((x) => x / norm);
+}
+
+async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0): Promise<number[][]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60_000);
+  try {
+    const res = await fetch(`${BASE}/models/${EMBED_MODEL}:batchEmbedContents`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY! },
+      body: JSON.stringify({
+        requests: texts.map((text) => ({ model: `models/${EMBED_MODEL}`, content: { parts: [{ text }] }, taskType: task, outputDimensionality: EMBED_DIMS })),
+      }),
+      signal: controller.signal,
+    });
+    const json = (await res.json().catch(() => ({}))) as { embeddings?: { values: number[] }[]; error?: { message?: string } };
+    if (!res.ok) {
+      // Rate limits and server trouble pass; wait and try again a few times
+      if ((res.status === 429 || res.status >= 500) && attempt < 5) {
+        await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
+        return batchEmbed(texts, task, attempt + 1);
+      }
+      throw new AiError("unavailable", `embedding: ${json.error?.message ?? `HTTP ${res.status}`}`);
+    }
+    const out = json.embeddings ?? [];
+    if (out.length !== texts.length) throw new AiError("invalid", "embedding: the model returned the wrong number of vectors");
+    // Vectors shorter than the model's full size aren't unit length until normalised
+    return out.map((e) => normalise(e.values));
+  } catch (err) {
+    if (err instanceof AiError) throw err;
+    if ((err as Error).name === "AbortError" && attempt < 3) return batchEmbed(texts, task, attempt + 1);
+    throw new AiError("unavailable", `embedding: ${(err as Error).message}`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** One vector per text, in order. Long texts are cut at about 8,000 characters (the chunker keeps them shorter). */
+export async function embedTexts(texts: string[], task: EmbedTask = "RETRIEVAL_DOCUMENT"): Promise<number[][]> {
+  if (!env.GEMINI_API_KEY) throw new AiError("not_configured", "No AI model is connected (GEMINI_API_KEY).");
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += BATCH) {
+    const slice = texts.slice(i, i + BATCH).map((t) => t.slice(0, 8_000) || " ");
+    out.push(...(await batchEmbed(slice, task)));
+  }
+  return out;
+}
+
+/** The reader's search queries as vectors; [] when the model can't be reached (the keyword search still runs). */
+export async function embedQueries(queries: string[]): Promise<number[][]> {
+  try {
+    return await embedTexts(queries, "RETRIEVAL_QUERY");
+  } catch (err) {
+    logger.warn({ err: (err as Error).message }, "query embedding failed");
+    return [];
+  }
+}
+
+/** A vector as Postgres reads it: "[0.1,0.2,…]". */
+export const vectorLiteral = (v: number[]) => `[${v.map((x) => x.toFixed(6)).join(",")}]`;

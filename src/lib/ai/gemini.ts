@@ -36,6 +36,8 @@ export interface AiRequest {
   thinking?: "minimal" | "low" | "medium" | "high";
   /** The whole call, retries and fallback included. */
   budgetMs?: number;
+  /** A small, quick job (search terms, ranking): the lighter model first, the main one only if it fails. */
+  fast?: boolean;
 }
 
 export interface AiUsage {
@@ -169,11 +171,17 @@ export async function generate(req: AiRequest): Promise<AiResult> {
   if (!aiConfigured()) throw new AiError("not_configured", "No AI model is connected (GEMINI_API_KEY).");
   const started = Date.now();
   const deadline = started + (req.budgetMs ?? DEFAULT_BUDGET);
-  const plan: { door: Attempt; model: string; share: number }[] = [
-    { door: viaInteractions, model: env.GEMINI_MODEL, share: 0.45 },
-    { door: viaInteractions, model: env.GEMINI_MODEL, share: 0.5 },
-    { door: viaGenerateContent, model: env.GEMINI_FALLBACK_MODEL, share: 1 },
-  ];
+  // The main model through the Interactions API can be slow: one attempt with most of the budget, then the
+  // lighter model, which answers in seconds. Quick jobs go to the lighter model straight away.
+  const plan: { door: Attempt; model: string; share: number }[] = req.fast
+    ? [
+        { door: viaGenerateContent, model: env.GEMINI_FALLBACK_MODEL, share: 0.6 },
+        { door: viaInteractions, model: env.GEMINI_MODEL, share: 1 },
+      ]
+    : [
+        { door: viaInteractions, model: env.GEMINI_MODEL, share: 0.6 },
+        { door: viaGenerateContent, model: env.GEMINI_FALLBACK_MODEL, share: 1 },
+      ];
   let last = "";
   for (let i = 0; i < plan.length; i++) {
     const step = plan[i]!;
@@ -189,8 +197,7 @@ export async function generate(req: AiRequest): Promise<AiResult> {
       last = e.message;
       logger.warn({ purpose: req.purpose, model: step.model, attempt: i + 1, reason: e.message }, "ai attempt failed");
       if (e.blocked) throw new AiError("blocked", "The model declined to answer that.");
-      // A failure that would happen again skips the main model's retry and goes straight to the fallback
-      if (!e.retry && i === 0) i = 1;
+      // Nothing to skip any more: each model is tried once, in order
     }
   }
   throw new AiError("unavailable", `The AI model couldn't answer just now (${last || "out of time"}).`);

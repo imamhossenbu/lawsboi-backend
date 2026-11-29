@@ -14,8 +14,8 @@ export type Scope = "all" | "laws" | "cases";
 export type Lang = "en" | "bn";
 
 export interface SourceHit {
-  /** "intl": an instrument or case of the international law collection (metadata only). */
-  kind: "law" | "case" | "intl";
+  /** "intl": an instrument or case of the international law collection; "web": a page from the web search. */
+  kind: "law" | "case" | "intl" | "web";
   id: string;
   title: Text;
   /** "Section 151" / "Order XXXIX, Rule 1" / "19 SCOB [2024] AD 1". */
@@ -36,19 +36,24 @@ export interface Answer {
   cases: SourceHit[];
   /** Matching items of the international law collection. */
   intl: SourceHit[];
+  /** Pages from the web search, only when the library had nothing (or the question is about something recent). */
+  web?: SourceHit[];
 }
 
 /** Where a source's full text lives, so the answer can be written from more than its snippet. */
 export type SourceRef =
   | { kind: "section"; lawSlug: string; n: string }
   | { kind: "rule"; lawSlug: string; orderN: string; n: string }
-  | { kind: "case"; slug: string }
-  /** International items carry their whole (metadata) text: nothing more is stored. */
-  | { kind: "intl"; text: string };
+  /** A judgment: the whole opening, or the paragraph ranges the semantic search found (indexes, end exclusive). */
+  | { kind: "case"; slug: string; paragraphs?: [number, number][] }
+  /** An international item: its metadata line (`text`), and the character spans of its text to read, if any. */
+  | { kind: "intl"; id: string; text: string; spans?: [number, number][] }
+  /** A web page's extract, as the search returned it. */
+  | { kind: "web"; text: string };
 
 export interface Retrieved {
   answer: Answer;
-  /** One per hit, laws first, then cases, then international items, in the same order. */
+  /** One per hit, laws first, then cases, then international items, then web pages, in the same order. */
   refs: SourceRef[];
 }
 
