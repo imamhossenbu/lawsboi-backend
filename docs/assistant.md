@@ -56,6 +56,7 @@ midnight in Dhaka.
 | `GET /questions` | `q`, `plan`, `lang`, `coverage=both\|laws\|cases\|none`, `flagged=true\|false`, `month=YYYY-MM`, `user=USR-…`, `scope=all\|laws\|cases`, `page`, `perPage` | `{ questions: [{ id, question, lang, scope, coverage, laws, cases, text, citations, model, reason, flagged, at, user: { id, name: Text, email, plan } }], total, … }` |
 | `GET /questions/:id` | | `{ question }` — one question with its whole answer |
 | `GET /stats` | | `{ months: [{ month, total, byPlan }] (12), weeks: [{ start, byPlan }] (8, Monday start), thisMonth: { month, questions, readers, paidReaders, coverage: { both, laws, cases, none }, withCases, withLaws, bangla, banglaNoCases }, lastMonthToDate, topQuestions: [{ question, lang, count, latestId }], atLimit: [{ user, used (today), last }] }` |
+| `GET /embedding` | | `{ phases: [{ phase: "core-sections"\|"rules"\|"judgments"\|"other-sections"\|"intl-instruments"\|"intl-cases", total /* sources with text */, done /* with at least one chunk */, chunks }], daily: { day, startedAt, finishedAt?, embedded?, kept?, removed?, stoppedIn?, reason?: "limit"\|"quota", done? } \| null, dailyLimit }` — the semantic index's progress, in the order the daily run takes it |
 | `POST /questions/:id/flag` | `{ flagged }` | `{ question }` + audit `assistant.flag` / `assistant.unflag` |
 
 ## Asking about a page, and images

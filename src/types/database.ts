@@ -1248,6 +1248,11 @@ isOneToOne: false
 "dhaka_month":
 { Args: { "ts": string }; Returns: string
                            },
+"embedding_progress":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "chunks": number,"done": number,"phase": string,"total": number
+            }[]
+                           },
 "intl_body_slice":
 { Args: { "from_at": number,"item": string,"kind": string,"to_at": number }; Returns: string
                            },

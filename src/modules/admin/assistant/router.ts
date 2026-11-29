@@ -4,6 +4,7 @@ import { requirePermission, requireTeam } from "../../../middleware/auth.js";
 import { parsed, validate } from "../../../middleware/validate.js";
 import { notFound, unwrap } from "../../../lib/errors.js";
 import { db } from "../../../lib/supabase.js";
+import { env } from "../../../config/env.js";
 import { logAudit } from "../../audit/service.js";
 import { fetchAll } from "../../catalogue/shared.js";
 import { dayStart } from "../../../lib/entitlements.js";
@@ -241,4 +242,28 @@ adminAssistantRouter.post("/questions/:id/flag", requirePermission("assistant.ma
   const row = unwrap(await db.from("assistant_questions").update({ flagged }).eq("id", id).select(QUESTION).maybeSingle(), "That question");
   await logAudit(req, { action: flagged ? "assistant.flag" : "assistant.unflag", target: { type: "question", id, label: { en: row.question, bn: row.question } } });
   res.json({ question: questionOf(row as never) });
+});
+
+/** How far Lexi's semantic index has got: each phase's sources and how many are embedded, in the order the daily
+ * run takes them, and what the last daily run did (site_settings.embedding_daily, written by indexer.ts). Counting
+ * reads every provision, so the phases are kept for ten minutes (they change once a day) and the last count is
+ * served if a new one times out. */
+const PHASE_ORDER = ["core-sections", "rules", "judgments", "other-sections", "intl-instruments", "intl-cases"];
+let phaseCache: { at: number; phases: { phase: string; total: number; done: number; chunks: number }[] } | null = null;
+
+async function embeddingPhases() {
+  if (phaseCache && Date.now() - phaseCache.at < 10 * 60_000) return phaseCache.phases;
+  const { data, error } = await db.rpc("embedding_progress");
+  if (error) {
+    if (phaseCache) return phaseCache.phases;
+    throw error;
+  }
+  const phases = [...data].sort((a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase)).map((p) => ({ phase: p.phase, total: Number(p.total), done: Number(p.done), chunks: Number(p.chunks) }));
+  phaseCache = { at: Date.now(), phases };
+  return phases;
+}
+
+adminAssistantRouter.get("/embedding", async (_req, res) => {
+  const [phases, daily] = await Promise.all([embeddingPhases(), db.from("site_settings").select("value").eq("key", "embedding_daily").maybeSingle()]);
+  res.json({ phases, daily: daily.data?.value ?? null, dailyLimit: env.EMBED_DAILY_LIMIT });
 });
