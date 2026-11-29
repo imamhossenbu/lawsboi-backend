@@ -42,7 +42,7 @@ export async function searchPlan(question: string, earlier: Turn[], caller: Call
   const chat = earlier.length ? `${earlier.slice(-3).map((t) => `Earlier question: ${t.question.slice(0, 300)}`).join("\n")}\n` : "";
   try {
     const out = await tracked("assistant.plan", caller, () =>
-      generateJson({ purpose: "assistant.plan", fast: true, system: PLAN_INSTRUCTION, input: `${chat}Question: ${question}`, maxOutputTokens: 800, thinking: "minimal", budgetMs: 12_000 }, planSchema),
+      generateJson({ purpose: "assistant.plan", fast: true, system: PLAN_INSTRUCTION, input: `${chat}Question: ${question}`, maxOutputTokens: 800, thinking: "minimal", budgetMs: 8_000 }, planSchema),
     );
     return out.value;
   } catch (err) {
@@ -126,8 +126,29 @@ function addKnown(into: Map<string, Candidate>, found: { hit: SourceHit; ref: So
   });
 }
 
-/** The section numbers the reader typed ("section 375 of the crpc", "ধারা ৩০২"), with Latin digits. */
-const numbersIn = (question: string) => [...new Set([...latinDigits(question).matchAll(/\b(\d{1,4}[A-Za-z]{0,2})\b/g)].map((m) => m[1]!.toLowerCase()))];
+const ROMAN: Record<string, number> = { i: 1, v: 5, x: 10, l: 50, c: 100 };
+const fromRoman = (r: string) => [...r.toLowerCase()].reduce((n, ch, i, a) => (ROMAN[ch]! < (ROMAN[a[i + 1]!] ?? 0) ? n - ROMAN[ch]! : n + ROMAN[ch]!), 0);
+const toRoman = (n: number) =>
+  [[100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce<[number, string]>(([left, out], [v, s]) => {
+    let l = left as number;
+    let o = out;
+    while (l >= (v as number)) {
+      o += s as string;
+      l -= v as number;
+    }
+    return [l, o];
+  }, [n, ""])[1];
+
+/** The CPC Orders the reader named ("order 21", "Order XXI", "আদেশ ২১"), as Roman numerals. */
+export const ordersIn = (question: string) =>
+  [...new Set([...latinDigits(question).matchAll(/(?:\border|আদেশ)\s*(\d{1,2}|[ivxlc]{1,7})\b/gi)].map((m) => (/^\d+$/.test(m[1]!) ? toRoman(Number(m[1])) : toRoman(fromRoman(m[1]!)))))];
+
+/** The section numbers the reader typed ("section 375 of the crpc", "ধারা ৩০২", "s. 21"), with Latin digits; a number
+ * that names an Order or a Rule ("order 21", "rule 5") isn't a section. */
+export const numbersIn = (question: string) => {
+  const plain = latinDigits(question).replace(/(?:\border|\brule|আদেশ|বিধি)\s*(?:\d{1,3}|[ivxlc]{1,7})\b/gi, " ");
+  return [...new Set([...plain.matchAll(/\b(\d{1,4}[A-Za-z]{0,2})\b/g)].map((m) => m[1]!.toLowerCase()))];
+};
 
 /** The act the reader named, as the catalogue titles it ("crpc" → Code of Criminal Procedure), or null. */
 function actIn(question: string): string | null {
@@ -319,7 +340,7 @@ async function rerank(question: string, earlier: Turn[], items: { excerpt: strin
           input: `${chat}Question: ${question}\n\nPassages:\n\n${list}`,
           maxOutputTokens: 400,
           thinking: "minimal",
-          budgetMs: 15_000,
+          budgetMs: 10_000,
         },
         rerankSchema,
       ),
@@ -363,6 +384,16 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
   const act = actIn(question);
   const typed = keyword[0] ? pairs(keyword[0]).filter((x) => typedProvision(x.hit, numbers, act)).slice(0, 3) : [];
   addKnown(cands, typed, 0.95, true);
+  // An Order the reader named: its rules, from every search, the first rules first (they set out what the Order is about)
+  const orders = ordersIn(question);
+  if (orders.length) {
+    const ofOrder = keyword
+      .flatMap(pairs)
+      .filter((x) => x.hit.kind === "law" && orders.some((o) => x.hit.label.en.startsWith(`Order ${o},`)))
+      .sort((a, b) => Number(a.hit.label.en.match(/Rule (\d+)/)?.[1] ?? 999) - Number(b.hit.label.en.match(/Rule (\d+)/)?.[1] ?? 999));
+    const seen = new Set<string>();
+    addKnown(cands, ofOrder.filter((x) => !seen.has(x.hit.id) && seen.add(x.hit.id)).slice(0, 6), 0.93, true);
+  }
   addKnown(cands, named, 0.9, true);
   // The best candidates, with room kept for each kind (one law's chunks mustn't crowd out the judgments and treaties)
   const sorted = [...cands.values()].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.score - a.score);
@@ -382,8 +413,20 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
   const order = await rerank(question, earlier, rest.map((x) => x.l), caller);
   const kept = [...pinnedItems, ...order.map((i) => rest[i]!)].slice(0, KEEP);
   logger.debug({ kept: kept.map((x) => `${x.l.hit.label.en} · ${x.l.hit.context.en}`.slice(0, 60)) }, "rag kept");
-  // The answer lists laws, then cases, then international items; the refs follow the same order
-  const laws = kept.filter((x) => x.l.hit.kind === "law");
+  // The answer lists laws, then cases, then international items; the refs follow the same order. The rules of an
+  // Order the reader named come first, by rule number
+  const ruleNo = (label: string) => Number(label.match(/Rule (\d+)/)?.[1] ?? 9999);
+  const inOrder = (label: string) => orders.some((o) => label.startsWith(`Order ${o},`));
+  const laws = kept
+    .filter((x) => x.l.hit.kind === "law")
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => {
+      const ao = inOrder(a.x.l.hit.label.en);
+      const bo = inOrder(b.x.l.hit.label.en);
+      if (ao !== bo) return Number(bo) - Number(ao);
+      return ao ? ruleNo(a.x.l.hit.label.en) - ruleNo(b.x.l.hit.label.en) : a.i - b.i;
+    })
+    .map((y) => y.x);
   const cases = kept.filter((x) => x.l.hit.kind === "case");
   const intl = kept.filter((x) => x.l.hit.kind === "intl");
   const ordered = [...laws, ...cases, ...intl];

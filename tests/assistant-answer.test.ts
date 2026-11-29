@@ -84,3 +84,15 @@ describe("the answer's language", () => {
     expect(languageOf("???", "bn", [])).toBe("bn");
   });
 });
+
+describe("provisions the reader names", async () => {
+  const { numbersIn, ordersIn } = await import("../src/modules/assistant/rag.js");
+  it("tells an Order from a section", () => {
+    expect(ordersIn("give a summary of order 21 of the CPC")).toEqual(["XXI"]);
+    expect(numbersIn("give a summary of order 21 of the CPC")).toEqual([]);
+    expect(ordersIn("What does Order XXXIX rule 1 say?")).toEqual(["XXXIX"]);
+    expect(numbersIn("What does Order XXXIX rule 1 say?")).toEqual([]);
+    expect(numbersIn("Summaries section 375 of the crpc")).toEqual(["375"]);
+    expect(ordersIn("আদেশ ৩৯ এর বিধি ১")).toEqual(["XXXIX"]);
+  });
+});

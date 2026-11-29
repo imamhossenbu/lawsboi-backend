@@ -503,7 +503,9 @@ export async function writeAnswer(
         // Thinking tokens count against the cap, so it is set well above the answer's own length
         maxOutputTokens: options.short ? 2_000 : 9_000,
         thinking: options.short ? "minimal" : "low",
-        budgetMs: options.short ? 25_000 : 70_000,
+        // The live API runs in a serverless function stopped at 60 s: the search takes up to ~15 s, so the writing
+        // gets about 40 (the main model most of it, then the lighter one)
+        budgetMs: options.short ? 25_000 : 40_000,
       }),
     );
     const marked = normaliseMarkers(out.text.trim());
