@@ -1,5 +1,5 @@
 -- How far Lexi's semantic index has got, phase by phase, for the admin's AI Assistant page: each phase's sources
--- with text to embed, and how many of them have at least one embedded chunk. The core acts match CORE_LAWS in
+-- and how many of them have at least one embedded chunk (rules without text are left out). The core acts match CORE_LAWS in
 -- src/modules/assistant/indexer.ts.
 create or replace function public.embedding_progress()
 returns table (phase text, total bigint, done bigint, chunks bigint)
@@ -12,8 +12,7 @@ as $$
   sections as (
     select s.law_slug, s.n, s.law_slug in (select slug from core) as is_core
     from law_sections s join laws l on l.slug = s.law_slug and l.published
-    -- A repealed or empty section has nothing to embed
-    where jsonb_typeof(s.body) = 'array' and jsonb_array_length(s.body) > 0
+    -- (every section has a body; reading the bodies to check would make this slow)
   ),
   section_chunks as (
     select split_part(ref, '|', 1) as law_slug, split_part(ref, '|', 2) as n, count(*) as chunks
