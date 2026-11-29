@@ -81,8 +81,8 @@ const common = {
   url: z.union([z.url().max(1000), z.literal("")]).default(""),
   // Left out (the list's show/hide toggle, which has no text in hand) keeps what is stored
   sourceUrl: z.union([z.url().max(1000), z.literal("")]).optional(),
-  body: z.string().max(4_000_000).optional(),
-  bodyBn: z.string().max(4_000_000).optional(),
+  body: z.string().max(20_000_000).optional(),
+  bodyBn: z.string().max(20_000_000).optional(),
   linkStatus: z.enum(linkStatuses).default("pattern"),
   notes: z.string().trim().max(1000).default(""),
   notesBn: z.string().trim().max(1000).default(""),

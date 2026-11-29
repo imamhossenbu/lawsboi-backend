@@ -52,8 +52,10 @@ export function createApp() {
   // The assistant takes a few small images inline (the reader site shrinks them first); everything else 1 MB
   const json = express.json({ limit: "1mb" });
   const assistantJson = express.json({ limit: "5mb" });
+  // Whole tribunal judgements saved from the admin editor run past 10 MB
+  const intlJson = express.json({ limit: "25mb" });
   // Lexi's attachments and the full texts of international instruments and cases need more room
-  app.use((req, res, next) => (req.path === "/assistant/ask" || req.path.startsWith("/admin/international/") ? assistantJson : json)(req, res, next));
+  app.use((req, res, next) => (req.path.startsWith("/admin/international/") ? intlJson : req.path === "/assistant/ask" ? assistantJson : json)(req, res, next));
   app.use(
     pinoHttp({
       logger,
