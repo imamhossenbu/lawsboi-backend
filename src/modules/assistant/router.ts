@@ -50,7 +50,8 @@ const EARLIER_TURNS = HISTORY_TURNS;
 
 const previews = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false });
 
-assistantRouter.post("/preview", previews, validate("body", askSchema), async (req, res) => {
+// Lexi answers signed-in readers only: the preview is closed to visitors too
+assistantRouter.post("/preview", requireReader, previews, validate("body", askSchema), async (req, res) => {
   const b = req.body as z.infer<typeof askSchema>;
   const pinned = await pinnedFor(b.context);
   // "hi", "thanks": a friendly line, no search

@@ -2,8 +2,8 @@ import { db } from "../../lib/supabase.js";
 import { logger } from "../../lib/logger.js";
 import { dayStart, entitlementsOf } from "../../lib/entitlements.js";
 
-// Who may read what. Free readers get a monthly allowance of sections and a small teaser of cases (national and
-// international together); signed-out visitors a smaller one. Students read sections, whole acts and international
+// Who may read what. Free readers get a monthly allowance of sections and no cases (national or international);
+// signed-out visitors a smaller sections allowance and no cases. Students read sections, whole acts and international
 // cases freely and national cases up to their plan's monthly allowance; paid plans read everything. Reads are
 // counted per account, per device and (signed out) per address, and a device's count holds whoever is signed in on
 // it, so rotating free accounts on one phone, or signing out, doesn't open more. Paid plans have a daily ceiling no
@@ -14,9 +14,10 @@ export type AccessKind = "section" | "order" | "judgment" | "text" | "intl";
 export type Viewer = "visitor" | "free" | "student" | "paid";
 export type Denied = "signin" | "upgrade" | "paid_only" | "daily";
 
+// Cases (national and international) are for paid plans only: visitors and free accounts read none
 export const ALLOWANCE = {
-  visitor: { section: 10, judgment: 1 },
-  free: { section: 30, judgment: 3 },
+  visitor: { section: 10, judgment: 0 },
+  free: { section: 30, judgment: 0 },
 } as const;
 /** A shared address (an office, a mobile network) counts many people, so it gets several visitors' allowance. */
 export const ADDRESS_FACTOR = 4;
@@ -63,6 +64,10 @@ export async function checkAccess(c: AccessCheck): Promise<Access> {
   // International cases share the national judgments' bucket (and so the teaser's)
   const kind = c.kind === "judgment" || c.kind === "intl" ? "judgment" : "section";
   const item = c.kind === "intl" ? `intl:${c.slug}` : c.kind === "judgment" ? c.slug : `${c.slug}#${c.kind === "order" ? "O" : ""}${c.n ?? ""}`;
+
+  // No allowance at all (cases for visitors and free accounts): refused outright, nothing counted, even a case read before
+  if ((viewer === "visitor" || viewer === "free") && ALLOWANCE[viewer][kind] === 0)
+    return { allowed: false, reason: viewer === "visitor" ? "signin" : "upgrade", viewer, used: 0, limit: 0 };
 
   // Paid: only the daily ceiling, on the account; students: the month's cases, on the account
   // Free and visitors: the month's reads by this account, this device and (signed out) this address

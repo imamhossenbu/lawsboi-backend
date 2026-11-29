@@ -64,35 +64,36 @@ describe("free reading allowance", () => {
   });
 });
 
-describe("case teaser, students and international cases", () => {
+describe("cases: paid plans only, students and international cases", () => {
   const judgment = (slug: string) => ({ kind: "judgment", slug });
 
-  it("refuses a free reader's 4th distinct case this month with upgrade, 3/3", async (ctx) => {
+  it("refuses every case to a free reader with upgrade, counting nothing", async (ctx) => {
     if (!ready) ctx.skip();
+    const { db } = await import("../src/lib/supabase.js");
     const a = await reader(server, "teaser-free");
     people.push(a);
     const who = fresh("tf", 11);
-    for (const n of [1, 2, 3]) expect((await ask(judgment(`apitest-case-${n}`), a.token, who)).body.allowed).toBe(true);
-    expect((await ask(judgment("apitest-case-1"), a.token, who)).body.allowed).toBe(true);
-    expect((await ask(judgment("apitest-case-4"), a.token, who)).body).toMatchObject({ allowed: false, reason: "upgrade", used: 3, limit: 3 });
+    expect((await ask(judgment("apitest-case-1"), a.token, who)).body).toMatchObject({ allowed: false, reason: "upgrade", viewer: "free", limit: 0 });
+    expect((await ask({ kind: "intl", slug: "apitest-icj" }, a.token, who)).body).toMatchObject({ allowed: false, reason: "upgrade" });
+    const { count } = await db.from("reading_access").select("id", { count: "exact", head: true }).eq("user_id", a.id);
+    expect(count).toBe(0);
   });
 
-  it("refuses a visitor's 2nd case with signin", async (ctx) => {
+  it("refuses every case to a visitor with signin", async (ctx) => {
     if (!ready) ctx.skip();
     const who = fresh("tv", 12);
-    expect((await ask(judgment("apitest-case-1"), undefined, who)).body).toMatchObject({ allowed: true, viewer: "visitor", limit: 1 });
-    expect((await ask(judgment("apitest-case-2"), undefined, who)).body).toMatchObject({ allowed: false, reason: "signin" });
+    expect((await ask(judgment("apitest-case-1"), undefined, who)).body).toMatchObject({ allowed: false, reason: "signin", viewer: "visitor" });
+    expect((await ask({ kind: "intl", slug: "apitest-icj" }, undefined, who)).body).toMatchObject({ allowed: false, reason: "signin" });
   });
 
-  it("counts an international case in the free reader's same bucket", async (ctx) => {
+  it("refuses a case a free reader opened before the change", async (ctx) => {
     if (!ready) ctx.skip();
-    const a = await reader(server, "teaser-intl");
+    const { db } = await import("../src/lib/supabase.js");
+    const a = await reader(server, "teaser-before");
     people.push(a);
-    const who = fresh("ti", 13);
-    expect((await ask(judgment("apitest-case-1"), a.token, who)).body.allowed).toBe(true);
-    expect((await ask(judgment("apitest-case-2"), a.token, who)).body.allowed).toBe(true);
-    expect((await ask({ kind: "intl", slug: "apitest-icj" }, a.token, who)).body).toMatchObject({ allowed: true, used: 3, limit: 3 });
-    expect((await ask(judgment("apitest-case-3"), a.token, who)).body).toMatchObject({ allowed: false, reason: "upgrade" });
+    const who = fresh("tb", 13);
+    await db.from("reading_access").insert({ kind: "judgment", item: "apitest-case-old", user_id: a.id, device: null, ip: null });
+    expect((await ask(judgment("apitest-case-old"), a.token, who)).body).toMatchObject({ allowed: false, reason: "upgrade" });
   });
 
   it("lets a student read international cases without touching the 100, and refuses the 101st national case", async (ctx) => {
@@ -117,17 +118,5 @@ describe("case teaser, students and international cases", () => {
     people.push(st, pro);
     expect((await ask({ kind: "text", slug: "apitest-law" }, st.token)).body).toMatchObject({ allowed: true, viewer: "student" });
     expect((await ask({ kind: "text", slug: "apitest-law" }, pro.token)).body).toMatchObject({ allowed: true, viewer: "paid" });
-  });
-
-  it("refuses without crashing when a free reader already has more rows than the allowance (5 seeded, limit 3)", async (ctx) => {
-    if (!ready) ctx.skip();
-    const { db } = await import("../src/lib/supabase.js");
-    const a = await reader(server, "teaser-over");
-    people.push(a);
-    const who = fresh("to", 15);
-    await db.from("reading_access").insert(Array.from({ length: 5 }, (_, i) => ({ kind: "judgment", item: `apitest-old-${i}`, user_id: a.id, device: null, ip: null })));
-    const res = await ask(judgment("apitest-case-new"), a.token, who);
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ allowed: false, reason: "upgrade", used: 5, limit: 3 });
   });
 });

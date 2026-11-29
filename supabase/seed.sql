@@ -4,8 +4,8 @@ update public.plans set popular = false where popular and id <> 'pro';
 
 insert into public.plans (id, name, name_bn, description, description_bn, price_monthly, price_yearly, features, active, is_default, popular, icon, sort_order, daily_questions, daily_pdfs, monthly_case_allowance)
 values
-  ('free', 'Free', 'ফ্রি', 'Read the laws and a few judgments, and ask the assistant a few questions each day.', 'আইন আর কয়েকটি রায় পড়ুন, আর রোজ কয়েকটি প্রশ্ন করুন সহকারীকে।', 0, null,
-   '[{"en":"All laws","bn":"সব আইন"},{"en":"5 questions a day","bn":"দিনে ৫টি প্রশ্ন"},{"en":"3 cases a month","bn":"মাসে ৩টি মামলা"},{"en":"5 saved items","bn":"৫টি সংরক্ষিত আইটেম"}]',
+  ('free', 'Free', 'ফ্রি', 'Read the laws and ask Lexi a few questions each day. Case judgments come with a paid plan.', 'আইন পড়ুন আর রোজ Lexi-কে কয়েকটি প্রশ্ন করুন। মামলার রায় পেইড প্ল্যানে।', 0, null,
+   '[{"en":"All laws","bn":"সব আইন"},{"en":"5 questions a day","bn":"দিনে ৫টি প্রশ্ন"},{"en":"Cases on paid plans","bn":"মামলা পেইড প্ল্যানে"},{"en":"5 saved items","bn":"৫টি সংরক্ষিত আইটেম"}]',
    true, true, false, 'gift', 0, 5, 0, null),
   ('students', 'Students', 'শিক্ষার্থী', 'For law students: more questions, PDF downloads and national cases. Needs a student ID.', 'আইনের শিক্ষার্থীদের জন্য: বেশি প্রশ্ন, পিডিএফ ডাউনলোড আর দেশের মামলা। ছাত্র পরিচয়পত্র লাগবে।', 99, null,
    '[{"en":"All laws & international cases","bn":"সব আইন ও আন্তর্জাতিক মামলা"},{"en":"Any 100 national cases a month","bn":"মাসে যেকোনো ১০০টি দেশীয় মামলা"},{"en":"20 questions a day","bn":"দিনে ২০টি প্রশ্ন"},{"en":"2 PDF downloads a day","bn":"দিনে ২টি পিডিএফ ডাউনলোড"},{"en":"Unlimited saved items","bn":"সীমাহীন সংরক্ষিত আইটেম"}]',
