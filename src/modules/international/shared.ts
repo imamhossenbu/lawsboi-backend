@@ -29,6 +29,8 @@ export const instrumentCategories = [
   "aviation",
   "intellectual-property",
   "labour",
+  "health",
+  "private-international",
   "other",
 ] as const;
 export const intlCourts = ["icj", "itlos", "icc", "pca", "irmct", "ecthr", "iacthr", "african", "cjeu", "wto", "pcij", "investment", "hybrid"] as const;

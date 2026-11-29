@@ -141,7 +141,9 @@ HEAD = re.compile(r"^(article|art\.|part|chapter|section|annex|appendix|schedule
 def unclutter(text):
     """Running heads, page numbers, document job numbers and footnotes of UN documents and secretariat booklets."""
     text = text.replace("\u0391", "\u201c").replace("\u2245", "\u201d").replace("\u220b", "\u2019")
-    # Footnote anchors as some UN documents export them: "Rights 1F\n\n2 proclaims", "Rights 1F proclaims"
+    # Common OCR misreadings of the word "Article" in old UN documents ("A rticfe 1")
+    text = re.sub(r"\bA\s?rtic[lf1]e\b", "Article", text)
+        # Footnote anchors as some UN documents export them: "Rights 1F\n\n2 proclaims", "Rights 1F proclaims"
     text = re.sub(r"[ \t]\d{1,2}F[ \t]*\n\s*\n\s*\d{1,2}[ \t]+", " ", text)
     text = re.sub(r"(\w)[ \t]\d{1,2}F\d{0,2}\b", r"\1", text)
     keep = []
@@ -339,21 +341,47 @@ def ozone(index, prefix):
         if text: parts.append(text)
     return "\n\n".join(parts)
 
+def icrc_rules():
+    """The ICRC study's rules of customary IHL, from its database: each rule's number, title and the rule itself
+    (the first paragraph of its page; the commentary and practice are left out)."""
+    rules, off = {}, 0
+    while True:
+        r = requests.get(f"https://ihl-databases.icrc.org/en/jsonapi/index/cihl_rule_search?page[limit]=50&page[offset]={off}", headers=ext.UA, timeout=90).json()
+        if not r["data"]: break
+        for x in r["data"]:
+            a = x["attributes"]
+            intro = BeautifulSoup(a.get("body") or "", "html.parser").find(class_="Intro")
+            if a.get("field_rule_number") and intro: rules[a["field_rule_number"]] = (a["title"], intro.get_text(" ", strip=True))
+        off += len(r["data"])
+        time.sleep(1)
+    parts = []
+    for n in sorted(rules):
+        title, text = rules[n]
+        parts.append(f"Rule {n}. {title}")
+        parts.append(re.sub(rf"^Rule {n}\.\s*", "", text))
+    return "\n\n".join(parts)
+
 def html_text(b, o):
     s = BeautifulSoup(b, "html.parser")
     for t in s(["script", "style", "nav", "header", "footer", "noscript", "form"]): t.decompose()
-    main = s.find("main") or s.find(id=re.compile("content|main", re.I)) or s.body or s
-    blocks = []
-    for el in main.find_all(["h1", "h2", "h3", "h4", "h5", "p", "li", "td", "blockquote", "pre"]):
-        if el.find(["p", "li", "td"]): continue
-        tx = el.get_text(" ", strip=True)
-        if tx: blocks.append(tx)
-    return "\n\n".join(blocks)
+    def blocks_of(main):
+        blocks = []
+        for el in main.find_all(["h1", "h2", "h3", "h4", "h5", "p", "li", "td", "blockquote", "pre"]):
+            if el.find(["p", "li", "td"]): continue
+            tx = el.get_text(" ", strip=True)
+            if tx: blocks.append(tx)
+        return "\n\n".join(blocks)
+    # The page's own text block, else its main part, else the whole page: the first that holds real text
+    for main in [s.select_one(".field-name-body"), s.find("main"), s.find("article"), s.find(id=re.compile("content|main", re.I)), s.body or s]:
+        if main is not None:
+            text = blocks_of(main)
+            if len(text) > 1500: return text
+    return blocks_of(s.body or s)
 
 def verify(text, item, o={}):
     # CCW Protocols I and IV are a sentence or two; everything else runs to pages
     if len(text) < {17: 150, 20: 800}.get(item["number"], 2500): return "too short to be the text (%d characters)" % len(text)
-    if not re.search(r"\b(Article|ARTICLE|Art\.)\s*(1|I|one|premier)\b|\bArticle\s+1\b|\bRegulation\s+1\b|\bRule\s+1\b|\bSection\s+1\b|\bparagraph\s+1\b", text) and item["number"] not in (17, 66, 80, 81, 82):
+    if not re.search(r"\b(Article|ARTICLE|Art\.)\s*(1|I|one|premier)\b|\bArticle\s+1\b|\b(Regulation|Rule|Section|Principle|Conclusion|Guideline|paragraph)\s+1\b|^\s*1\.1\b|^\s*1\.\s", text, re.M) and item["number"] not in (17, 66, 80, 81, 82):
         return "no Article 1 in what was downloaded"
     if re.search(r"(?i)enable javascript|access denied|just a moment|cookies? (policy|settings)", text[:2000]): return "a landing or consent page, not the text"
     # Clean enough to read: the articles come in order, and little of the other languages is left
@@ -368,7 +396,8 @@ def verify(text, item, o={}):
     return None
 
 def run(only=None):
-    data = json.load(open(DATA + "instruments-2026-11.json"))["instruments"]
+    # The November list, then the core instruments (numbers 201+)
+    data = json.load(open(DATA + "instruments-2026-11.json"))["instruments"] + json.load(open(DATA + "instruments-core-2026-11.json"))["instruments"]
     bodies = json.load(open("bodies.json")) if __import__("os").path.exists("bodies.json") else {}
     report = []
     last_host = None
@@ -381,7 +410,7 @@ def run(only=None):
         n = it["number"]
         if only and n not in only:
             prev = bodies.get(str(n))
-            ocr = bool(spec.get(n, ("", "", {}))[2].get("unts"))
+            ocr = bool(spec.get(n, ("", "", {}))[2].get("unts") or spec.get(n, ("", "", {}))[2].get("ocr"))
             q = "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters" if ocr else "clean"
             report.append({"number": n, "name": it["name"], **({"status": "fetched", "url": prev["url"], "characters": len(prev["body"]), "quality": q} if prev else {"status": "failed", "reason": prev_reason.get(n) or blocked.get(str(n), "no openly downloadable official text found")})})
             continue
@@ -397,6 +426,8 @@ def run(only=None):
             if kind == "icrc":
                 raw = icrc(url); src = f"https://ihl-databases.icrc.org/en/ihl-treaties/{url}"
                 text = raw
+            elif kind == "icrc_rules":
+                text = icrc_rules(); src = url
             elif kind == "ozone":
                 text = ozone(url, o["prefix"]); src = url
             else:
@@ -409,7 +440,7 @@ def run(only=None):
                         raw = ext.pdftext(b); open(tp, "w").write(raw)
                     if o.get("unts"):
                         # A whole volume: cut the treaty out first, then keep its English
-                        t = norm(english_only(slice_text(raw, o) if o.get("start") else raw))
+                        t = norm(english_only(slice_text(raw, o) if o.get("start") or o.get("end") else raw))
                         text = norm(unts_tidy(t, {**o, "volume": bool(o.get("start"))}))
                     else:
                         text = norm(slice_text(raw, o))
@@ -436,9 +467,9 @@ def run(only=None):
             bad = verify(text, it, o)
             if bad: raise Exception(bad)
             bodies[str(n)] = {"url": src, "body": text}
-            ocr = bool(o.get("unts"))
+            ocr = bool(o.get("unts") or o.get("ocr"))
             report.append({"number": n, "name": it["name"], "status": "fetched", "url": src, "characters": len(text),
-                           "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters" if ocr else "clean"})
+                           "quality": ("ocr: read from a scanned " + ("UN Treaty Series volume" if o.get("unts") else "UN document") + "; worth a look for misplaced headings or stray characters") if ocr else "clean"})
             print(n, "ok", len(text), flush=True)
             json.dump(bodies, open("bodies.json", "w"), ensure_ascii=False)
         except Exception as e:

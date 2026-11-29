@@ -1,0 +1,1059 @@
+{
+ "instruments": [
+  {
+   "number": 201,
+   "group": "A",
+   "backupNumber": 1,
+   "name": "Charter of the United Nations",
+   "year": 1945,
+   "category": "foundational",
+   "sourceLabel": "United Nations",
+   "sourceUrl": "https://www.un.org/en/about-us/un-charter/full-text",
+   "notes": ""
+  },
+  {
+   "number": 202,
+   "group": "A",
+   "backupNumber": 3,
+   "name": "Statute of the International Court of Justice",
+   "year": 1945,
+   "category": "foundational",
+   "sourceLabel": "ICJ",
+   "sourceUrl": "https://www.icj-cij.org/statute",
+   "notes": ""
+  },
+  {
+   "number": 203,
+   "group": "A",
+   "backupNumber": 4,
+   "name": "Statute of the International Law Commission",
+   "year": 1947,
+   "category": "foundational",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/statute/statute.pdf",
+   "notes": ""
+  },
+  {
+   "number": 204,
+   "group": "A",
+   "backupNumber": 5,
+   "name": "Vienna Convention on the Law of Treaties",
+   "year": 1969,
+   "category": "treaty-law",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf",
+   "notes": ""
+  },
+  {
+   "number": 205,
+   "group": "A",
+   "backupNumber": 6,
+   "name": "Vienna Convention on the Law of Treaties between States and International Organizations or between International Organizations",
+   "year": 1986,
+   "category": "treaty-law",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_2_1986.pdf",
+   "notes": ""
+  },
+  {
+   "number": 206,
+   "group": "A",
+   "backupNumber": 7,
+   "name": "Guide to Practice on Reservations to Treaties",
+   "year": 2011,
+   "category": "treaty-law",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/publications/yearbooks/english/ilc_2011_v2_p3.pdf",
+   "notes": "Adopted by the International Law Commission in 2011; not a treaty."
+  },
+  {
+   "number": 207,
+   "group": "A",
+   "backupNumber": 8,
+   "name": "Conclusions on subsequent agreements and subsequent practice in relation to the interpretation of treaties",
+   "year": 2018,
+   "category": "treaty-law",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/commentaries/1_11_2018.pdf",
+   "notes": "Adopted by the International Law Commission in 2018; not a treaty."
+  },
+  {
+   "number": 208,
+   "group": "A",
+   "backupNumber": 9,
+   "name": "Conclusions on identification of customary international law",
+   "year": 2018,
+   "category": "custom",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/commentaries/1_13_2018.pdf",
+   "notes": "Adopted by the International Law Commission in 2018; not a treaty."
+  },
+  {
+   "number": 209,
+   "group": "A",
+   "backupNumber": 10,
+   "name": "Customary International Humanitarian Law: the ICRC study's rules",
+   "year": 2005,
+   "category": "custom",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/customary-ihl",
+   "notes": "The ICRC's study of customary international humanitarian law (2005, kept up to date in its database); not a treaty."
+  },
+  {
+   "number": 210,
+   "group": "A",
+   "backupNumber": 11,
+   "name": "Declaration on Principles of International Law concerning Friendly Relations and Co-operation among States in accordance with the Charter of the United Nations",
+   "year": 1970,
+   "category": "custom",
+   "sourceLabel": "UN General Assembly",
+   "sourceUrl": "https://docs.un.org/en/A/RES/2625(XXV)",
+   "notes": "General Assembly resolution 2625 (XXV); not a treaty."
+  },
+  {
+   "number": 211,
+   "group": "A",
+   "backupNumber": 12,
+   "name": "Definition of Aggression",
+   "year": 1974,
+   "category": "custom",
+   "sourceLabel": "UN General Assembly",
+   "sourceUrl": "https://docs.un.org/en/A/RES/3314(XXIX)",
+   "notes": "General Assembly resolution 3314 (XXIX); not a treaty."
+  },
+  {
+   "number": 212,
+   "group": "A",
+   "backupNumber": 13,
+   "name": "General Treaty for Renunciation of War as an Instrument of National Policy (Kellogg-Briand Pact)",
+   "year": 1928,
+   "category": "custom",
+   "sourceLabel": "Yale Avalon Project (not an official source)",
+   "sourceUrl": "https://avalon.law.yale.edu/20th_century/kbpact.asp",
+   "notes": "Text from the Avalon Project (Yale Law School), with the United States proclamation; the official text is in the League of Nations Treaty Series, vol. 94."
+  },
+  {
+   "number": 213,
+   "group": "A",
+   "backupNumber": 14,
+   "name": "Articles on Responsibility of States for Internationally Wrongful Acts",
+   "year": 2001,
+   "category": "state-responsibility",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_6_2001.pdf",
+   "notes": "Adopted by the International Law Commission in 2001 and annexed to General Assembly resolution 56/83; not a treaty."
+  },
+  {
+   "number": 214,
+   "group": "A",
+   "backupNumber": 15,
+   "name": "Commentaries to the Articles on Responsibility of States for Internationally Wrongful Acts",
+   "year": 2001,
+   "category": "state-responsibility",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/commentaries/9_6_2001.pdf",
+   "notes": ""
+  },
+  {
+   "number": 215,
+   "group": "A",
+   "backupNumber": 16,
+   "name": "Articles on Prevention of Transboundary Harm from Hazardous Activities",
+   "year": 2001,
+   "category": "state-responsibility",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_7_2001.pdf",
+   "notes": "Adopted by the International Law Commission in 2001; not a treaty."
+  },
+  {
+   "number": 216,
+   "group": "A",
+   "backupNumber": 17,
+   "name": "Articles on the Responsibility of International Organizations",
+   "year": 2011,
+   "category": "state-responsibility",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_11_2011.pdf",
+   "notes": "Adopted by the International Law Commission in 2011; not a treaty."
+  },
+  {
+   "number": 217,
+   "group": "A",
+   "backupNumber": 18,
+   "name": "Universal Declaration of Human Rights",
+   "year": 1948,
+   "category": "human-rights",
+   "sourceLabel": "United Nations",
+   "sourceUrl": "https://www.un.org/en/about-us/universal-declaration-of-human-rights",
+   "notes": "General Assembly resolution 217 A (III); not a treaty."
+  },
+  {
+   "number": 218,
+   "group": "A",
+   "backupNumber": 19,
+   "name": "International Covenant on Civil and Political Rights",
+   "year": 1966,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-civil-and-political-rights",
+   "notes": ""
+  },
+  {
+   "number": 219,
+   "group": "A",
+   "backupNumber": 23,
+   "name": "Optional Protocol to the International Covenant on Civil and Political Rights",
+   "year": 1966,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-international-covenant-civil-and-political",
+   "notes": ""
+  },
+  {
+   "number": 220,
+   "group": "A",
+   "backupNumber": 25,
+   "name": "International Covenant on Economic, Social and Cultural Rights",
+   "year": 1966,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-economic-social-and-cultural-rights",
+   "notes": ""
+  },
+  {
+   "number": 221,
+   "group": "A",
+   "backupNumber": 27,
+   "name": "Convention on the Elimination of All Forms of Discrimination against Women",
+   "year": 1979,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-elimination-all-forms-discrimination-against-women",
+   "notes": ""
+  },
+  {
+   "number": 222,
+   "group": "A",
+   "backupNumber": 29,
+   "name": "Convention on the Rights of the Child",
+   "year": 1989,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-child",
+   "notes": ""
+  },
+  {
+   "number": 223,
+   "group": "A",
+   "backupNumber": 31,
+   "name": "Convention on the Rights of Persons with Disabilities",
+   "year": 2006,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-persons-disabilities",
+   "notes": ""
+  },
+  {
+   "number": 224,
+   "group": "A",
+   "backupNumber": 33,
+   "name": "Declaration on the Rights of Persons Belonging to National or Ethnic, Religious and Linguistic Minorities",
+   "year": 1992,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/declaration-rights-persons-belonging-national-or-ethnic",
+   "notes": "General Assembly resolution 47/135; not a treaty."
+  },
+  {
+   "number": 225,
+   "group": "A",
+   "backupNumber": 34,
+   "name": "Principles relating to the Status of National Institutions (Paris Principles)",
+   "year": 1993,
+   "category": "human-rights",
+   "sourceLabel": "OHCHR",
+   "sourceUrl": "https://www.ohchr.org/en/instruments-mechanisms/instruments/principles-relating-status-national-institutions-paris",
+   "notes": "General Assembly resolution 48/134; not a treaty."
+  },
+  {
+   "number": 226,
+   "group": "A",
+   "backupNumber": 35,
+   "name": "United Nations Declaration on the Rights of Indigenous Peoples",
+   "year": 2007,
+   "category": "human-rights",
+   "sourceLabel": "UN DESA",
+   "sourceUrl": "https://www.un.org/development/desa/indigenouspeoples/declaration-on-the-rights-of-indigenous-peoples.html",
+   "notes": "General Assembly resolution 61/295; not a treaty."
+  },
+  {
+   "number": 227,
+   "group": "A",
+   "backupNumber": 39,
+   "name": "Convention for the Protection of Human Rights and Fundamental Freedoms (European Convention on Human Rights)",
+   "year": 1950,
+   "category": "regional-human-rights",
+   "sourceLabel": "Council of Europe",
+   "sourceUrl": "https://www.echr.coe.int/documents/d/echr/convention_eng",
+   "notes": ""
+  },
+  {
+   "number": 228,
+   "group": "A",
+   "backupNumber": 40,
+   "name": "American Convention on Human Rights",
+   "year": 1969,
+   "category": "regional-human-rights",
+   "sourceLabel": "Organization of American States",
+   "sourceUrl": "https://www.oas.org/dil/treaties_B-32_American_Convention_on_Human_Rights.htm",
+   "notes": ""
+  },
+  {
+   "number": 229,
+   "group": "A",
+   "backupNumber": 41,
+   "name": "African Charter on Human and Peoples' Rights (Banjul Charter)",
+   "year": 1981,
+   "category": "regional-human-rights",
+   "sourceLabel": "African Union",
+   "sourceUrl": "https://au.int/en/treaties/african-charter-human-and-peoples-rights",
+   "notes": ""
+  },
+  {
+   "number": 230,
+   "group": "A",
+   "backupNumber": 42,
+   "name": "Geneva Convention (I) for the Amelioration of the Condition of the Wounded and Sick in Armed Forces in the Field",
+   "year": 1949,
+   "category": "ihl",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gci-1949",
+   "notes": ""
+  },
+  {
+   "number": 231,
+   "group": "A",
+   "backupNumber": 43,
+   "name": "Geneva Convention (II) for the Amelioration of the Condition of Wounded, Sick and Shipwrecked Members of Armed Forces at Sea",
+   "year": 1949,
+   "category": "ihl",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gcii-1949",
+   "notes": ""
+  },
+  {
+   "number": 232,
+   "group": "A",
+   "backupNumber": 44,
+   "name": "Geneva Convention (III) relative to the Treatment of Prisoners of War",
+   "year": 1949,
+   "category": "ihl",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gciii-1949",
+   "notes": ""
+  },
+  {
+   "number": 233,
+   "group": "A",
+   "backupNumber": 45,
+   "name": "Geneva Convention (IV) relative to the Protection of Civilian Persons in Time of War",
+   "year": 1949,
+   "category": "ihl",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/gciv-1949",
+   "notes": ""
+  },
+  {
+   "number": 234,
+   "group": "A",
+   "backupNumber": 46,
+   "name": "Protocol Additional to the Geneva Conventions of 12 August 1949, and relating to the Protection of Victims of International Armed Conflicts (Protocol I)",
+   "year": 1977,
+   "category": "ihl",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/api-1977",
+   "notes": ""
+  },
+  {
+   "number": 235,
+   "group": "A",
+   "backupNumber": 47,
+   "name": "Protocol Additional to the Geneva Conventions of 12 August 1949, and relating to the Protection of Victims of Non-International Armed Conflicts (Protocol II)",
+   "year": 1977,
+   "category": "ihl",
+   "sourceLabel": "ICRC",
+   "sourceUrl": "https://ihl-databases.icrc.org/en/ihl-treaties/apii-1977",
+   "notes": ""
+  },
+  {
+   "number": 236,
+   "group": "A",
+   "backupNumber": 51,
+   "name": "Rome Statute of the International Criminal Court",
+   "year": 1998,
+   "category": "criminal",
+   "sourceLabel": "ICC",
+   "sourceUrl": "https://www.icc-cpi.int/resource-library/core-legal-texts",
+   "notes": ""
+  },
+  {
+   "number": 237,
+   "group": "A",
+   "backupNumber": 52,
+   "name": "Draft articles on Prevention and Punishment of Crimes Against Humanity",
+   "year": 2019,
+   "category": "criminal",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/reports/2019/english/chp4.pdf",
+   "notes": "Adopted by the International Law Commission in 2019; a draft, not a treaty."
+  },
+  {
+   "number": 238,
+   "group": "A",
+   "backupNumber": 53,
+   "name": "Charter of the International Military Tribunal (London Charter)",
+   "year": 1945,
+   "category": "criminal",
+   "sourceLabel": "Yale Avalon Project (not an official source)",
+   "sourceUrl": "https://avalon.law.yale.edu/imt/imtconst.asp",
+   "notes": ""
+  },
+  {
+   "number": 239,
+   "group": "A",
+   "backupNumber": 54,
+   "name": "Statute of the International Criminal Tribunal for the former Yugoslavia",
+   "year": 1993,
+   "category": "criminal",
+   "sourceLabel": "UN Security Council",
+   "sourceUrl": "https://docs.un.org/en/S/RES/827(1993)",
+   "notes": ""
+  },
+  {
+   "number": 240,
+   "group": "A",
+   "backupNumber": 55,
+   "name": "Statute of the International Criminal Tribunal for Rwanda",
+   "year": 1994,
+   "category": "criminal",
+   "sourceLabel": "UN Security Council",
+   "sourceUrl": "https://docs.un.org/en/S/RES/955(1994)",
+   "notes": ""
+  },
+  {
+   "number": 241,
+   "group": "A",
+   "backupNumber": 56,
+   "name": "United Nations Convention on the Law of the Sea",
+   "year": 1982,
+   "category": "sea",
+   "sourceLabel": "UN Division for Ocean Affairs",
+   "sourceUrl": "https://www.un.org/depts/los/convention_agreements/texts/unclos/unclos_e.pdf",
+   "notes": ""
+  },
+  {
+   "number": 242,
+   "group": "A",
+   "backupNumber": 60,
+   "name": "Agreement under the United Nations Convention on the Law of the Sea on the Conservation and Sustainable Use of Marine Biological Diversity of Areas beyond National Jurisdiction (BBNJ Agreement)",
+   "year": 2023,
+   "category": "sea",
+   "sourceLabel": "United Nations",
+   "sourceUrl": "https://www.un.org/bbnjagreement/en",
+   "notes": ""
+  },
+  {
+   "number": 243,
+   "group": "A",
+   "backupNumber": 63,
+   "name": "United Nations Convention on Jurisdictional Immunities of States and Their Property",
+   "year": 2004,
+   "category": "diplomatic",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/4_1_2004.pdf",
+   "notes": ""
+  },
+  {
+   "number": 244,
+   "group": "A",
+   "backupNumber": 64,
+   "name": "Treaty on the Non-Proliferation of Nuclear Weapons",
+   "year": 1968,
+   "category": "disarmament",
+   "sourceLabel": "UN Office for Disarmament Affairs",
+   "sourceUrl": "https://disarmament.unoda.org/en/our-work/weapons-mass-destruction/nuclear-weapons/treaty-non-proliferation-nuclear-weapons",
+   "notes": ""
+  },
+  {
+   "number": 245,
+   "group": "A",
+   "backupNumber": 65,
+   "name": "Convention on the Prohibition of the Development, Production, Stockpiling and Use of Chemical Weapons and on their Destruction (Chemical Weapons Convention)",
+   "year": 1993,
+   "category": "disarmament",
+   "sourceLabel": "OPCW",
+   "sourceUrl": "https://www.opcw.org/chemical-weapons-convention",
+   "notes": ""
+  },
+  {
+   "number": 246,
+   "group": "A",
+   "backupNumber": 66,
+   "name": "Convention on the Prohibition of the Use, Stockpiling, Production and Transfer of Anti-Personnel Mines and on their Destruction (Ottawa Convention)",
+   "year": 1997,
+   "category": "disarmament",
+   "sourceLabel": "Implementation Support Unit",
+   "sourceUrl": "https://www.apminebanconvention.org/en/",
+   "notes": ""
+  },
+  {
+   "number": 247,
+   "group": "A",
+   "backupNumber": 67,
+   "name": "Convention on Cluster Munitions",
+   "year": 2008,
+   "category": "disarmament",
+   "sourceLabel": "Convention secretariat",
+   "sourceUrl": "https://www.clusterconvention.org/",
+   "notes": ""
+  },
+  {
+   "number": 248,
+   "group": "A",
+   "backupNumber": 76,
+   "name": "Convention on the Law of the Non-navigational Uses of International Watercourses",
+   "year": 1997,
+   "category": "environment",
+   "sourceLabel": "UN ILC",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/8_3_1997.pdf",
+   "notes": ""
+  },
+  {
+   "number": 249,
+   "group": "A",
+   "backupNumber": 77,
+   "name": "Rio Declaration on Environment and Development",
+   "year": 1992,
+   "category": "environment",
+   "sourceLabel": "United Nations",
+   "sourceUrl": "https://sdgs.un.org/sites/default/files/documents/1709riodeclarationeng.pdf",
+   "notes": "Adopted at the UN Conference on Environment and Development, Rio de Janeiro, 1992; not a treaty."
+  },
+  {
+   "number": 250,
+   "group": "A",
+   "backupNumber": 79,
+   "name": "Understanding on Rules and Procedures Governing the Settlement of Disputes (DSU)",
+   "year": 1994,
+   "category": "trade",
+   "sourceLabel": "WTO",
+   "sourceUrl": "https://www.wto.org/english/docs_e/legal_e/28-dsu_e.htm",
+   "notes": ""
+  },
+  {
+   "number": 251,
+   "group": "A",
+   "backupNumber": 85,
+   "name": "United Nations Convention on International Settlement Agreements Resulting from Mediation (Singapore Convention on Mediation)",
+   "year": 2018,
+   "category": "trade",
+   "sourceLabel": "UNCITRAL",
+   "sourceUrl": "https://uncitral.un.org/en/texts/mediation/conventions/international_settlement_agreements",
+   "notes": ""
+  },
+  {
+   "number": 252,
+   "group": "A",
+   "backupNumber": 90,
+   "name": "Constitutive Act of the African Union",
+   "year": 2000,
+   "category": "regional-orgs",
+   "sourceLabel": "African Union",
+   "sourceUrl": "https://au.int/en/treaties/constitutive-act-african-union",
+   "notes": ""
+  },
+  {
+   "number": 253,
+   "group": "B",
+   "name": "Convention on the Prohibition of the Development, Production and Stockpiling of Bacteriological (Biological) and Toxin Weapons and on their Destruction (Biological Weapons Convention)",
+   "year": 1972,
+   "category": "disarmament",
+   "sourceLabel": "",
+   "sourceUrl": "https://disarmament.unoda.org/biological-weapons/",
+   "notes": ""
+  },
+  {
+   "number": 254,
+   "group": "B",
+   "name": "Comprehensive Nuclear-Test-Ban Treaty",
+   "year": 1996,
+   "category": "disarmament",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.ctbto.org/our-mission/the-treaty",
+   "notes": "Not yet in force."
+  },
+  {
+   "number": 255,
+   "group": "B",
+   "name": "Treaty on the Prohibition of Nuclear Weapons",
+   "year": 2017,
+   "category": "disarmament",
+   "sourceLabel": "",
+   "sourceUrl": "https://disarmament.unoda.org/wmd/nuclear/tpnw/",
+   "notes": ""
+  },
+  {
+   "number": 256,
+   "group": "B",
+   "name": "Convention for the Protection of Cultural Property in the Event of Armed Conflict (Hague Convention of 1954)",
+   "year": 1954,
+   "category": "ihl",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.unesco.org/en/heritage-armed-conflicts",
+   "notes": ""
+  },
+  {
+   "number": 257,
+   "group": "B",
+   "name": "Protocol for the Protection of Cultural Property in the Event of Armed Conflict (First Protocol to the Hague Convention of 1954)",
+   "year": 1954,
+   "category": "ihl",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.unesco.org/en/heritage-armed-conflicts",
+   "notes": ""
+  },
+  {
+   "number": 258,
+   "group": "B",
+   "name": "Second Protocol to the Hague Convention of 1954 for the Protection of Cultural Property in the Event of Armed Conflict",
+   "year": 1999,
+   "category": "ihl",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.unesco.org/en/heritage-armed-conflicts",
+   "notes": ""
+  },
+  {
+   "number": 259,
+   "group": "B",
+   "name": "International Convention on the Suppression and Punishment of the Crime of Apartheid",
+   "year": 1973,
+   "category": "criminal",
+   "sourceLabel": "",
+   "sourceUrl": "https://treaties.un.org/",
+   "notes": ""
+  },
+  {
+   "number": 260,
+   "group": "B",
+   "name": "International Convention against the Taking of Hostages",
+   "year": 1979,
+   "category": "transnational-crime",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.un.org/counterterrorism/international-legal-instruments",
+   "notes": ""
+  },
+  {
+   "number": 261,
+   "group": "B",
+   "name": "Convention for the Suppression of Unlawful Acts against the Safety of Maritime Navigation (SUA Convention)",
+   "year": 1988,
+   "category": "transnational-crime",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.imo.org/en/about/conventions/pages/sua-treaties.aspx",
+   "notes": ""
+  },
+  {
+   "number": 262,
+   "group": "B",
+   "name": "Convention on the Physical Protection of Nuclear Material",
+   "year": 1980,
+   "category": "transnational-crime",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.iaea.org/publications/documents/conventions/convention-physical-protection-nuclear-material-and-its-amendment",
+   "notes": "Amended in 2005 (the Amendment is not included in the text shown)."
+  },
+  {
+   "number": 263,
+   "group": "B",
+   "name": "Convention on Cybercrime (Budapest Convention)",
+   "year": 2001,
+   "category": "transnational-crime",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.coe.int/en/web/cybercrime/the-budapest-convention",
+   "notes": "Council of Europe Treaty Series No. 185; open to non-member States."
+  },
+  {
+   "number": 264,
+   "group": "B",
+   "name": "United Nations Convention against Cybercrime; Strengthening International Cooperation for Combating Certain Crimes Committed by Means of Information and Communications Technology Systems and for the Sharing of Evidence in Electronic Form of Serious Crimes",
+   "year": 2024,
+   "category": "transnational-crime",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.unodc.org/unodc/en/cybercrime/convention/home.html",
+   "notes": ""
+  },
+  {
+   "number": 265,
+   "group": "B",
+   "name": "United Nations Convention to Combat Desertification in Those Countries Experiencing Serious Drought and/or Desertification, Particularly in Africa",
+   "year": 1994,
+   "category": "environment",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.unccd.int/convention/overview",
+   "notes": ""
+  },
+  {
+   "number": 266,
+   "group": "B",
+   "name": "Declaration of the United Nations Conference on the Human Environment (Stockholm Declaration)",
+   "year": 1972,
+   "category": "environment",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.un.org/en/conferences/environment/stockholm1972",
+   "notes": "Not a treaty."
+  },
+  {
+   "number": 267,
+   "group": "B",
+   "name": "Constitution of the World Health Organization",
+   "year": 1946,
+   "category": "health",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.who.int/about/governance/constitution",
+   "notes": ""
+  },
+  {
+   "number": 268,
+   "group": "B",
+   "name": "International Health Regulations (2005)",
+   "year": 2005,
+   "category": "health",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.who.int/publications/i/item/9789241580496",
+   "notes": "Adopted by the World Health Assembly; amended since (2014, 2022, 2024)."
+  },
+  {
+   "number": 269,
+   "group": "B",
+   "name": "WHO Framework Convention on Tobacco Control",
+   "year": 2003,
+   "category": "health",
+   "sourceLabel": "",
+   "sourceUrl": "https://fctc.who.int/convention",
+   "notes": ""
+  },
+  {
+   "number": 270,
+   "group": "B",
+   "name": "Convention on Offences and Certain Other Acts Committed on Board Aircraft (Tokyo Convention)",
+   "year": 1963,
+   "category": "aviation",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.icao.int/",
+   "notes": ""
+  },
+  {
+   "number": 271,
+   "group": "B",
+   "name": "Convention for the Unification of Certain Rules relating to International Carriage by Air (Warsaw Convention)",
+   "year": 1929,
+   "category": "aviation",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.icao.int/",
+   "notes": "Largely replaced, between its parties, by the Montreal Convention of 1999."
+  },
+  {
+   "number": 272,
+   "group": "B",
+   "name": "Maritime Labour Convention, 2006",
+   "year": 2006,
+   "category": "labour",
+   "sourceLabel": "",
+   "sourceUrl": "https://normlex.ilo.org/",
+   "notes": ""
+  },
+  {
+   "number": 273,
+   "group": "B",
+   "name": "Occupational Safety and Health Convention, 1981 (No. 155)",
+   "year": 1981,
+   "category": "labour",
+   "sourceLabel": "",
+   "sourceUrl": "https://normlex.ilo.org/",
+   "notes": ""
+  },
+  {
+   "number": 274,
+   "group": "B",
+   "name": "Promotional Framework for Occupational Safety and Health Convention, 2006 (No. 187)",
+   "year": 2006,
+   "category": "labour",
+   "sourceLabel": "",
+   "sourceUrl": "https://normlex.ilo.org/",
+   "notes": ""
+  },
+  {
+   "number": 275,
+   "group": "B",
+   "name": "Protocol of 2014 to the Forced Labour Convention, 1930",
+   "year": 2014,
+   "category": "labour",
+   "sourceLabel": "",
+   "sourceUrl": "https://normlex.ilo.org/",
+   "notes": ""
+  },
+  {
+   "number": 276,
+   "group": "B",
+   "name": "Convention on the Civil Aspects of International Child Abduction",
+   "year": 1980,
+   "category": "private-international",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.hcch.net/en/instruments/conventions/full-text/?cid=24",
+   "notes": "Hague Conference on Private International Law."
+  },
+  {
+   "number": 277,
+   "group": "B",
+   "name": "Convention Abolishing the Requirement of Legalisation for Foreign Public Documents (Apostille Convention)",
+   "year": 1961,
+   "category": "private-international",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.hcch.net/en/instruments/conventions/full-text/?cid=41",
+   "notes": "Hague Conference on Private International Law."
+  },
+  {
+   "number": 278,
+   "group": "B",
+   "name": "Convention on Rights and Duties of States (Montevideo Convention)",
+   "year": 1933,
+   "category": "foundational",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.oas.org/",
+   "notes": "Text from the Avalon Project (Yale Law School); the official text is in the League of Nations Treaty Series, vol. 165."
+  },
+  {
+   "number": 279,
+   "group": "B",
+   "name": "Vienna Convention on Succession of States in respect of Treaties",
+   "year": 1978,
+   "category": "treaty-law",
+   "sourceLabel": "",
+   "sourceUrl": "https://legal.un.org/ilc/texts/instruments/english/conventions/3_2_1978.pdf",
+   "notes": ""
+  },
+  {
+   "number": 280,
+   "group": "B",
+   "name": "Charter of the South Asian Association for Regional Cooperation (SAARC Charter)",
+   "year": 1985,
+   "category": "regional-orgs",
+   "sourceLabel": "",
+   "sourceUrl": "https://www.saarc-sec.org/",
+   "notes": ""
+  },
+  {
+   "number": 281,
+   "group": "B",
+   "name": "Charter of the Association of Southeast Asian Nations (ASEAN Charter)",
+   "year": 2007,
+   "category": "regional-orgs",
+   "sourceLabel": "",
+   "sourceUrl": "https://asean.org/",
+   "notes": ""
+  }
+ ],
+ "skippedFromBackup": [
+  {
+   "backupNumber": 2,
+   "name": "Charter of the United Nations (copy hosted by the ICJ)",
+   "why": "the UN Charter again (copy hosted by the ICJ); one row kept"
+  },
+  {
+   "backupNumber": 20,
+   "name": "ICCPR - authentic text in United Nations Treaty Series vol. 999",
+   "why": "the ICCPR again (its UN Treaty Series copy); one row kept"
+  },
+  {
+   "backupNumber": 21,
+   "name": "ICCPR - UN Audiovisual Library of International Law page",
+   "why": "the ICCPR again (UN Audiovisual Library page); one row kept"
+  },
+  {
+   "backupNumber": 22,
+   "name": "General Assembly resolution 2200A (XXI) adopting ICESCR, ICCPR and Optional Protocol",
+   "why": "the GA resolution that adopted the ICESCR, ICCPR and Optional Protocol, which have their own rows"
+  },
+  {
+   "backupNumber": 24,
+   "name": "Second Optional Protocol to the ICCPR (abolition of the death penalty)",
+   "why": "already in the collection: Second Optional Protocol to the ICCPR (November list no. 2)"
+  },
+  {
+   "backupNumber": 26,
+   "name": "International Convention on the Elimination of All Forms of Racial Discrimination (ICERD)",
+   "why": "already in the collection: ICERD (November list no. 120)"
+  },
+  {
+   "backupNumber": 28,
+   "name": "Convention against Torture and Other Cruel, Inhuman or Degrading Treatment or Punishment (CAT)",
+   "why": "already in the collection: CAT (November list no. 34)"
+  },
+  {
+   "backupNumber": 30,
+   "name": "International Convention on the Protection of the Rights of All Migrant Workers and Members of Their Families (ICRMW)",
+   "why": "already in the collection: Migrant Workers Convention (November list no. 9)"
+  },
+  {
+   "backupNumber": 32,
+   "name": "International Convention for the Protection of All Persons from Enforced Disappearance (CED)",
+   "why": "already in the collection: Enforced Disappearance Convention (November list no. 10)"
+  },
+  {
+   "backupNumber": 36,
+   "name": "Convention relating to the Status of Refugees",
+   "why": "already in the collection: Refugee Convention (November list no. 75)"
+  },
+  {
+   "backupNumber": 37,
+   "name": "Protocol relating to the Status of Refugees",
+   "why": "already in the collection: Refugee Protocol (November list no. 76)"
+  },
+  {
+   "backupNumber": 38,
+   "name": "Convention relating to the Status of Stateless Persons",
+   "why": "already in the collection: Stateless Persons Convention (November list no. 77)"
+  },
+  {
+   "backupNumber": 48,
+   "name": "Additional Protocol III (additional distinctive emblem)",
+   "why": "already in the collection: Additional Protocol III (November list no. 15)"
+  },
+  {
+   "backupNumber": 49,
+   "name": "Hague Convention IV respecting the Laws and Customs of War on Land and its Regulations",
+   "why": "already in the collection: Hague Convention IV (November list no. 12)"
+  },
+  {
+   "backupNumber": 50,
+   "name": "Convention on the Prevention and Punishment of the Crime of Genocide",
+   "why": "already in the collection: Genocide Convention (November list no. 24)"
+  },
+  {
+   "backupNumber": 57,
+   "name": "UNCLOS page and related basic texts at ITLOS",
+   "why": "a web page about UNCLOS at ITLOS, not an instrument (UNCLOS has its own row)"
+  },
+  {
+   "backupNumber": 58,
+   "name": "ITLOS basic texts and other documents",
+   "why": "a web page of ITLOS documents, not an instrument"
+  },
+  {
+   "backupNumber": 59,
+   "name": "Agreement on the Conservation and Management of Straddling and Highly Migratory Fish Stocks",
+   "why": "already in the collection: UN Fish Stocks Agreement (November list no. 55)"
+  },
+  {
+   "backupNumber": 61,
+   "name": "Vienna Convention on Diplomatic Relations",
+   "why": "already in the collection: Vienna Convention on Diplomatic Relations (November list no. 60)"
+  },
+  {
+   "backupNumber": 62,
+   "name": "Vienna Convention on Consular Relations",
+   "why": "already in the collection: Vienna Convention on Consular Relations (November list no. 61)"
+  },
+  {
+   "backupNumber": 68,
+   "name": "Arms Trade Treaty",
+   "why": "already in the collection: Arms Trade Treaty (November list no. 22)"
+  },
+  {
+   "backupNumber": 69,
+   "name": "United Nations Framework Convention on Climate Change",
+   "why": "already in the collection: UNFCCC (November list no. 35)"
+  },
+  {
+   "backupNumber": 70,
+   "name": "Kyoto Protocol",
+   "why": "already in the collection: Kyoto Protocol (November list no. 36)"
+  },
+  {
+   "backupNumber": 71,
+   "name": "Paris Agreement",
+   "why": "already in the collection: Paris Agreement (November list no. 37)"
+  },
+  {
+   "backupNumber": 72,
+   "name": "Convention on Biological Diversity",
+   "why": "already in the collection: Convention on Biological Diversity (November list no. 38)"
+  },
+  {
+   "backupNumber": 73,
+   "name": "Montreal Protocol on Substances that Deplete the Ozone Layer",
+   "why": "already in the collection: Montreal Protocol (November list no. 45)"
+  },
+  {
+   "backupNumber": 74,
+   "name": "Basel Convention on Hazardous Wastes",
+   "why": "already in the collection: Basel Convention (November list no. 46)"
+  },
+  {
+   "backupNumber": 75,
+   "name": "CITES (Convention on International Trade in Endangered Species)",
+   "why": "already in the collection: CITES (November list no. 41)"
+  },
+  {
+   "backupNumber": 78,
+   "name": "Marrakesh Agreement Establishing the World Trade Organization",
+   "why": "already in the collection: Marrakesh Agreement (November list no. 65)"
+  },
+  {
+   "backupNumber": 80,
+   "name": "Agreement on Trade-Related Aspects of Intellectual Property Rights (TRIPS)",
+   "why": "already in the collection: TRIPS (November list no. 68)"
+  },
+  {
+   "backupNumber": 81,
+   "name": "ICSID Convention (Washington Convention)",
+   "why": "already in the collection: ICSID Convention (November list no. 71)"
+  },
+  {
+   "backupNumber": 82,
+   "name": "New York Convention on Recognition and Enforcement of Foreign Arbitral Awards",
+   "why": "already in the collection: New York Convention (November list no. 72)"
+  },
+  {
+   "backupNumber": 83,
+   "name": "UNCITRAL Model Law on International Commercial Arbitration",
+   "why": "already in the collection: UNCITRAL Model Law (November list no. 73)"
+  },
+  {
+   "backupNumber": 84,
+   "name": "UN Convention on Contracts for the International Sale of Goods (CISG)",
+   "why": "already in the collection: CISG (November list no. 74)"
+  },
+  {
+   "backupNumber": 86,
+   "name": "Berne Convention for the Protection of Literary and Artistic Works",
+   "why": "already in the collection: Berne Convention (November list no. 95)"
+  },
+  {
+   "backupNumber": 87,
+   "name": "Paris Convention for the Protection of Industrial Property",
+   "why": "already in the collection: Paris Convention (November list no. 94)"
+  },
+  {
+   "backupNumber": 88,
+   "name": "UN Convention against Transnational Organized Crime",
+   "why": "already in the collection: UNTOC (November list no. 25)"
+  },
+  {
+   "backupNumber": 89,
+   "name": "UN Convention against Corruption",
+   "why": "already in the collection: UNCAC (November list no. 29)"
+  }
+ ],
+ "portalsLeftOut": 24
+}

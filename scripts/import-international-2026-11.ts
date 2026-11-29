@@ -60,7 +60,8 @@ for (const item of list.instruments) {
     body,
     http_status: body ? 200 : null,
     checked_at: body ? now : null,
-    sort: item.number * 10,
+    // After the core instruments (import-international-core-2026-11.ts sorts those from 10)
+    sort: 2000 + item.number * 10,
     published: true,
   };
   const { data: existing, error } = await db.from("intl_instruments").select("id").eq("name", item.name).maybeSingle();

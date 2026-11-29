@@ -1,0 +1,171 @@
+# Builds data/international/instruments-core-2026-11.json: (A) the core instruments of the old collection
+# (backup-2026-11-29.json, without its portals and without what the November list already holds) and (B) further
+# core instruments. Numbers 201+ keep them apart from the November list's 1–123 (texts-2026-11/<number>.txt).
+import json
+
+backup = {x["number"]: x for x in json.load(open("../../data/international/backup-2026-11-29.json"))["instruments"]}
+
+# Old rows that are already in the collection (or are not instruments): old number → why it is left out
+skipped = {
+    2: "the UN Charter again (copy hosted by the ICJ); one row kept",
+    20: "the ICCPR again (its UN Treaty Series copy); one row kept",
+    21: "the ICCPR again (UN Audiovisual Library page); one row kept",
+    22: "the GA resolution that adopted the ICESCR, ICCPR and Optional Protocol, which have their own rows",
+    24: "already in the collection: Second Optional Protocol to the ICCPR (November list no. 2)",
+    26: "already in the collection: ICERD (November list no. 120)",
+    28: "already in the collection: CAT (November list no. 34)",
+    30: "already in the collection: Migrant Workers Convention (November list no. 9)",
+    32: "already in the collection: Enforced Disappearance Convention (November list no. 10)",
+    36: "already in the collection: Refugee Convention (November list no. 75)",
+    37: "already in the collection: Refugee Protocol (November list no. 76)",
+    38: "already in the collection: Stateless Persons Convention (November list no. 77)",
+    48: "already in the collection: Additional Protocol III (November list no. 15)",
+    49: "already in the collection: Hague Convention IV (November list no. 12)",
+    50: "already in the collection: Genocide Convention (November list no. 24)",
+    57: "a web page about UNCLOS at ITLOS, not an instrument (UNCLOS has its own row)",
+    58: "a web page of ITLOS documents, not an instrument",
+    59: "already in the collection: UN Fish Stocks Agreement (November list no. 55)",
+    61: "already in the collection: Vienna Convention on Diplomatic Relations (November list no. 60)",
+    62: "already in the collection: Vienna Convention on Consular Relations (November list no. 61)",
+    68: "already in the collection: Arms Trade Treaty (November list no. 22)",
+    69: "already in the collection: UNFCCC (November list no. 35)",
+    70: "already in the collection: Kyoto Protocol (November list no. 36)",
+    71: "already in the collection: Paris Agreement (November list no. 37)",
+    72: "already in the collection: Convention on Biological Diversity (November list no. 38)",
+    73: "already in the collection: Montreal Protocol (November list no. 45)",
+    74: "already in the collection: Basel Convention (November list no. 46)",
+    75: "already in the collection: CITES (November list no. 41)",
+    78: "already in the collection: Marrakesh Agreement (November list no. 65)",
+    80: "already in the collection: TRIPS (November list no. 68)",
+    81: "already in the collection: ICSID Convention (November list no. 71)",
+    82: "already in the collection: New York Convention (November list no. 72)",
+    83: "already in the collection: UNCITRAL Model Law (November list no. 73)",
+    84: "already in the collection: CISG (November list no. 74)",
+    86: "already in the collection: Berne Convention (November list no. 95)",
+    87: "already in the collection: Paris Convention (November list no. 94)",
+    88: "already in the collection: UNTOC (November list no. 25)",
+    89: "already in the collection: UNCAC (November list no. 29)",
+}
+
+# A: kept old rows → official name (the old category and address are kept)
+names = {
+    1: "Charter of the United Nations",
+    3: "Statute of the International Court of Justice",
+    4: "Statute of the International Law Commission",
+    5: "Vienna Convention on the Law of Treaties",
+    6: "Vienna Convention on the Law of Treaties between States and International Organizations or between International Organizations",
+    7: "Guide to Practice on Reservations to Treaties",
+    8: "Conclusions on subsequent agreements and subsequent practice in relation to the interpretation of treaties",
+    9: "Conclusions on identification of customary international law",
+    10: "Customary International Humanitarian Law: the ICRC study's rules",
+    11: "Declaration on Principles of International Law concerning Friendly Relations and Co-operation among States in accordance with the Charter of the United Nations",
+    12: "Definition of Aggression",
+    13: "General Treaty for Renunciation of War as an Instrument of National Policy (Kellogg-Briand Pact)",
+    14: "Articles on Responsibility of States for Internationally Wrongful Acts",
+    15: "Commentaries to the Articles on Responsibility of States for Internationally Wrongful Acts",
+    16: "Articles on Prevention of Transboundary Harm from Hazardous Activities",
+    17: "Articles on the Responsibility of International Organizations",
+    18: "Universal Declaration of Human Rights",
+    19: "International Covenant on Civil and Political Rights",
+    23: "Optional Protocol to the International Covenant on Civil and Political Rights",
+    25: "International Covenant on Economic, Social and Cultural Rights",
+    27: "Convention on the Elimination of All Forms of Discrimination against Women",
+    29: "Convention on the Rights of the Child",
+    31: "Convention on the Rights of Persons with Disabilities",
+    33: "Declaration on the Rights of Persons Belonging to National or Ethnic, Religious and Linguistic Minorities",
+    34: "Principles relating to the Status of National Institutions (Paris Principles)",
+    35: "United Nations Declaration on the Rights of Indigenous Peoples",
+    39: "Convention for the Protection of Human Rights and Fundamental Freedoms (European Convention on Human Rights)",
+    40: "American Convention on Human Rights",
+    41: "African Charter on Human and Peoples' Rights (Banjul Charter)",
+    42: "Geneva Convention (I) for the Amelioration of the Condition of the Wounded and Sick in Armed Forces in the Field",
+    43: "Geneva Convention (II) for the Amelioration of the Condition of Wounded, Sick and Shipwrecked Members of Armed Forces at Sea",
+    44: "Geneva Convention (III) relative to the Treatment of Prisoners of War",
+    45: "Geneva Convention (IV) relative to the Protection of Civilian Persons in Time of War",
+    46: "Protocol Additional to the Geneva Conventions of 12 August 1949, and relating to the Protection of Victims of International Armed Conflicts (Protocol I)",
+    47: "Protocol Additional to the Geneva Conventions of 12 August 1949, and relating to the Protection of Victims of Non-International Armed Conflicts (Protocol II)",
+    51: "Rome Statute of the International Criminal Court",
+    52: "Draft articles on Prevention and Punishment of Crimes Against Humanity",
+    53: "Charter of the International Military Tribunal (London Charter)",
+    54: "Statute of the International Criminal Tribunal for the former Yugoslavia",
+    55: "Statute of the International Criminal Tribunal for Rwanda",
+    56: "United Nations Convention on the Law of the Sea",
+    60: "Agreement under the United Nations Convention on the Law of the Sea on the Conservation and Sustainable Use of Marine Biological Diversity of Areas beyond National Jurisdiction (BBNJ Agreement)",
+    63: "United Nations Convention on Jurisdictional Immunities of States and Their Property",
+    64: "Treaty on the Non-Proliferation of Nuclear Weapons",
+    65: "Convention on the Prohibition of the Development, Production, Stockpiling and Use of Chemical Weapons and on their Destruction (Chemical Weapons Convention)",
+    66: "Convention on the Prohibition of the Use, Stockpiling, Production and Transfer of Anti-Personnel Mines and on their Destruction (Ottawa Convention)",
+    67: "Convention on Cluster Munitions",
+    76: "Convention on the Law of the Non-navigational Uses of International Watercourses",
+    77: "Rio Declaration on Environment and Development",
+    79: "Understanding on Rules and Procedures Governing the Settlement of Disputes (DSU)",
+    85: "United Nations Convention on International Settlement Agreements Resulting from Mediation (Singapore Convention on Mediation)",
+    90: "Constitutive Act of the African Union",
+}
+a_notes = {
+    7: "Adopted by the International Law Commission in 2011; not a treaty.",
+    8: "Adopted by the International Law Commission in 2018; not a treaty.",
+    9: "Adopted by the International Law Commission in 2018; not a treaty.",
+    10: "The ICRC's study of customary international humanitarian law (2005, kept up to date in its database); not a treaty.",
+    11: "General Assembly resolution 2625 (XXV); not a treaty.",
+    12: "General Assembly resolution 3314 (XXIX); not a treaty.",
+    13: "Text from the Avalon Project (Yale Law School), with the United States proclamation; the official text is in the League of Nations Treaty Series, vol. 94.",
+    14: "Adopted by the International Law Commission in 2001 and annexed to General Assembly resolution 56/83; not a treaty.",
+    16: "Adopted by the International Law Commission in 2001; not a treaty.",
+    17: "Adopted by the International Law Commission in 2011; not a treaty.",
+    18: "General Assembly resolution 217 A (III); not a treaty.",
+    33: "General Assembly resolution 47/135; not a treaty.",
+    34: "General Assembly resolution 48/134; not a treaty.",
+    35: "General Assembly resolution 61/295; not a treaty.",
+    52: "Adopted by the International Law Commission in 2019; a draft, not a treaty.",
+    77: "Adopted at the UN Conference on Environment and Development, Rio de Janeiro, 1992; not a treaty.",
+}
+
+# B: further core instruments: (name, year, category, official page, note)
+new = [
+    ("Convention on the Prohibition of the Development, Production and Stockpiling of Bacteriological (Biological) and Toxin Weapons and on their Destruction (Biological Weapons Convention)", 1972, "disarmament", "https://disarmament.unoda.org/biological-weapons/", ""),
+    ("Comprehensive Nuclear-Test-Ban Treaty", 1996, "disarmament", "https://www.ctbto.org/our-mission/the-treaty", "Not yet in force."),
+    ("Treaty on the Prohibition of Nuclear Weapons", 2017, "disarmament", "https://disarmament.unoda.org/wmd/nuclear/tpnw/", ""),
+    ("Convention for the Protection of Cultural Property in the Event of Armed Conflict (Hague Convention of 1954)", 1954, "ihl", "https://www.unesco.org/en/heritage-armed-conflicts", ""),
+    ("Protocol for the Protection of Cultural Property in the Event of Armed Conflict (First Protocol to the Hague Convention of 1954)", 1954, "ihl", "https://www.unesco.org/en/heritage-armed-conflicts", ""),
+    ("Second Protocol to the Hague Convention of 1954 for the Protection of Cultural Property in the Event of Armed Conflict", 1999, "ihl", "https://www.unesco.org/en/heritage-armed-conflicts", ""),
+    ("International Convention on the Suppression and Punishment of the Crime of Apartheid", 1973, "criminal", "https://treaties.un.org/", ""),
+    ("International Convention against the Taking of Hostages", 1979, "transnational-crime", "https://www.un.org/counterterrorism/international-legal-instruments", ""),
+    ("Convention for the Suppression of Unlawful Acts against the Safety of Maritime Navigation (SUA Convention)", 1988, "transnational-crime", "https://www.imo.org/en/about/conventions/pages/sua-treaties.aspx", ""),
+    ("Convention on the Physical Protection of Nuclear Material", 1980, "transnational-crime", "https://www.iaea.org/publications/documents/conventions/convention-physical-protection-nuclear-material-and-its-amendment", "Amended in 2005 (the Amendment is not included in the text shown)."),
+    ("Convention on Cybercrime (Budapest Convention)", 2001, "transnational-crime", "https://www.coe.int/en/web/cybercrime/the-budapest-convention", "Council of Europe Treaty Series No. 185; open to non-member States."),
+    ("United Nations Convention against Cybercrime; Strengthening International Cooperation for Combating Certain Crimes Committed by Means of Information and Communications Technology Systems and for the Sharing of Evidence in Electronic Form of Serious Crimes", 2024, "transnational-crime", "https://www.unodc.org/unodc/en/cybercrime/convention/home.html", ""),
+    ("United Nations Convention to Combat Desertification in Those Countries Experiencing Serious Drought and/or Desertification, Particularly in Africa", 1994, "environment", "https://www.unccd.int/convention/overview", ""),
+    ("Declaration of the United Nations Conference on the Human Environment (Stockholm Declaration)", 1972, "environment", "https://www.un.org/en/conferences/environment/stockholm1972", "Not a treaty."),
+    ("Constitution of the World Health Organization", 1946, "health", "https://www.who.int/about/governance/constitution", ""),
+    ("International Health Regulations (2005)", 2005, "health", "https://www.who.int/publications/i/item/9789241580496", "Adopted by the World Health Assembly; amended since (2014, 2022, 2024)."),
+    ("WHO Framework Convention on Tobacco Control", 2003, "health", "https://fctc.who.int/convention", ""),
+    ("Convention on Offences and Certain Other Acts Committed on Board Aircraft (Tokyo Convention)", 1963, "aviation", "https://www.icao.int/", ""),
+    ("Convention for the Unification of Certain Rules relating to International Carriage by Air (Warsaw Convention)", 1929, "aviation", "https://www.icao.int/", "Largely replaced, between its parties, by the Montreal Convention of 1999."),
+    ("Maritime Labour Convention, 2006", 2006, "labour", "https://normlex.ilo.org/", ""),
+    ("Occupational Safety and Health Convention, 1981 (No. 155)", 1981, "labour", "https://normlex.ilo.org/", ""),
+    ("Promotional Framework for Occupational Safety and Health Convention, 2006 (No. 187)", 2006, "labour", "https://normlex.ilo.org/", ""),
+    ("Protocol of 2014 to the Forced Labour Convention, 1930", 2014, "labour", "https://normlex.ilo.org/", ""),
+    ("Convention on the Civil Aspects of International Child Abduction", 1980, "private-international", "https://www.hcch.net/en/instruments/conventions/full-text/?cid=24", "Hague Conference on Private International Law."),
+    ("Convention Abolishing the Requirement of Legalisation for Foreign Public Documents (Apostille Convention)", 1961, "private-international", "https://www.hcch.net/en/instruments/conventions/full-text/?cid=41", "Hague Conference on Private International Law."),
+    ("Convention on Rights and Duties of States (Montevideo Convention)", 1933, "foundational", "https://www.oas.org/", "Text from the Avalon Project (Yale Law School); the official text is in the League of Nations Treaty Series, vol. 165."),
+    ("Vienna Convention on Succession of States in respect of Treaties", 1978, "treaty-law", "https://legal.un.org/ilc/texts/instruments/english/conventions/3_2_1978.pdf", ""),
+    ("Charter of the South Asian Association for Regional Cooperation (SAARC Charter)", 1985, "regional-orgs", "https://www.saarc-sec.org/", ""),
+    ("Charter of the Association of Southeast Asian Nations (ASEAN Charter)", 2007, "regional-orgs", "https://asean.org/", ""),
+]
+
+out = []
+n = 200
+for old, x in backup.items():
+    if x["category"] == "portals" or old in skipped: continue
+    assert old in names, old
+    n += 1
+    out.append({"number": n, "group": "A", "backupNumber": old, "name": names[old], "year": x["year"], "category": x["category"],
+                "sourceLabel": x.get("publisher") or "", "sourceUrl": x["url"], "notes": a_notes.get(old, "")})
+for name, year, cat, url, note in new:
+    n += 1
+    out.append({"number": n, "group": "B", "name": name, "year": year, "category": cat, "sourceLabel": "", "sourceUrl": url, "notes": note})
+json.dump({"instruments": out, "skippedFromBackup": [{"backupNumber": k, "name": backup[k]["name"], "why": v} for k, v in sorted(skipped.items())],
+           "portalsLeftOut": sum(x["category"] == "portals" for x in backup.values())},
+          open("../../data/international/instruments-core-2026-11.json", "w"), indent=1, ensure_ascii=False)
+print("A", sum(x["group"] == "A" for x in out), "B", sum(x["group"] == "B" for x in out), "skipped", len(skipped))

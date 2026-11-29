@@ -168,5 +168,448 @@
    "start": "PROTOCOL FOR THE SUPPRESSION OF UNLAWFUL ACTS OF VIOLENCE",
    "cs": true
   }
+ ],
+ "201": [
+  "html",
+  "https://www.un.org/en/about-us/un-charter/full-text",
+  {}
+ ],
+ "202": [
+  "html",
+  "https://www.icj-cij.org/statute",
+  {}
+ ],
+ "203": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/statute/statute.pdf",
+  {}
+ ],
+ "204": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf",
+  {}
+ ],
+ "205": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/conventions/1_2_1986.pdf",
+  {}
+ ],
+ "206": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/1_8_2011.pdf",
+  {}
+ ],
+ "207": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/1_11_2018.pdf",
+  {}
+ ],
+ "208": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/1_13_2018.pdf",
+  {}
+ ],
+ "210": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/2625(XXV)",
+  {
+   "start": "2625\\s+\\(XXV\\)\\.\\s+Declaration",
+   "end": "^\\s*26(2[6-9]|[3-9]\\d)\\s+\\(XXV\\)\\.",
+   "ocr": true
+  }
+ ],
+ "211": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/3314(XXIX)",
+  {
+   "start": "3314\\s+\\(XXIX\\)\\.\\s+Definition",
+   "end": "^\\s*3315\\s+\\(XXIX\\)",
+   "ocr": true
+  }
+ ],
+ "212": [
+  "html",
+  "https://avalon.law.yale.edu/20th_century/kbpact.asp",
+  {
+   "start": "^THE PRESIDENT OF THE GERMAN REICH",
+   "end": "^Avalon Home"
+  }
+ ],
+ "213": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_6_2001.pdf",
+  {}
+ ],
+ "214": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/commentaries/9_6_2001.pdf",
+  {}
+ ],
+ "215": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_7_2001.pdf",
+  {}
+ ],
+ "216": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/9_11_2011.pdf",
+  {}
+ ],
+ "217": [
+  "html",
+  "https://www.un.org/en/about-us/universal-declaration-of-human-rights",
+  {
+   "start": "^Preamble$",
+   "end": "^Universal Declaration of Human Rights \\(UDHR\\)$"
+  }
+ ],
+ "218": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20999/volume-999-I-14668-English.pdf",
+  {
+   "unts": true,
+   "end": "OPTIONAL\\s+PROTOCOL\\W*\\d?\\s+TO\\s+THE\\s+INTERNATIONAL\\s+COVENANT"
+  }
+ ],
+ "220": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20993/volume-993-I-14531-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "221": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201249/volume-1249-I-20378-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "222": [
+  "icrc",
+  "crc-1989",
+  {}
+ ],
+ "223": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/61/106",
+  {
+   "annex": "Annex I",
+   "end": "^\\s*Annex II\\s*$"
+  }
+ ],
+ "224": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/47/135",
+  {
+   "annex": true
+  }
+ ],
+ "225": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/48/134",
+  {
+   "annex": true
+  }
+ ],
+ "226": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/61/295",
+  {
+   "annex": true
+  }
+ ],
+ "227": [
+  "pdf",
+  "https://www.echr.coe.int/documents/d/echr/convention_eng",
+  {}
+ ],
+ "228": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201144/volume-1144-I-17955-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "229": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201520/volume-1520-I-26363-English.pdf",
+  {
+   "unts": true,
+   "start": "AFRICAN\\s+CHARTER\\W*\\d?\\s+ON\\s+HUMAN",
+   "cs": true
+  }
+ ],
+ "230": [
+  "icrc",
+  "gci-1949",
+  {}
+ ],
+ "231": [
+  "icrc",
+  "gcii-1949",
+  {}
+ ],
+ "232": [
+  "icrc",
+  "gciii-1949",
+  {}
+ ],
+ "233": [
+  "icrc",
+  "gciv-1949",
+  {}
+ ],
+ "234": [
+  "icrc",
+  "api-1977",
+  {}
+ ],
+ "235": [
+  "icrc",
+  "apii-1977",
+  {}
+ ],
+ "236": [
+  "icrc",
+  "icc-statute-1998",
+  {}
+ ],
+ "237": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/draft_articles/7_7_2019.pdf",
+  {}
+ ],
+ "238": [
+  "icrc",
+  "nuremberg-tribunal-charter-1945",
+  {}
+ ],
+ "239": [
+  "icrc",
+  "icty-statute-1993",
+  {}
+ ],
+ "240": [
+  "icrc",
+  "ictr-statute-1994",
+  {}
+ ],
+ "241": [
+  "pdf",
+  "https://www.un.org/depts/los/convention_agreements/texts/unclos/unclos_e.pdf",
+  {}
+ ],
+ "242": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/CONF.232/2023/4",
+  {}
+ ],
+ "243": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/conventions/4_1_2004.pdf",
+  {}
+ ],
+ "244": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20729/volume-729-I-10485-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "245": [
+  "icrc",
+  "cwc-1993",
+  {}
+ ],
+ "246": [
+  "icrc",
+  "apmbc",
+  {}
+ ],
+ "247": [
+  "icrc",
+  "ccm-2008",
+  {}
+ ],
+ "248": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/conventions/8_3_1997.pdf",
+  {}
+ ],
+ "249": [
+  "pdf",
+  "https://sdgs.un.org/sites/default/files/documents/1709riodeclarationeng.pdf",
+  {}
+ ],
+ "250": [
+  "pdf",
+  "https://www.wto.org/english/docs_e/legal_e/28-dsu.pdf",
+  {}
+ ],
+ "251": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/73/198",
+  {
+   "annex": true
+  }
+ ],
+ "252": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%202158/v2158.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+37733\\s*$"
+  }
+ ],
+ "253": [
+  "icrc",
+  "bwc-1972",
+  {}
+ ],
+ "255": [
+  "icrc",
+  "tpnw-2017",
+  {}
+ ],
+ "256": [
+  "icrc",
+  "hague-conv-1954",
+  {}
+ ],
+ "257": [
+  "icrc",
+  "hague-prot-1954",
+  {}
+ ],
+ "258": [
+  "icrc",
+  "hague-prot-1999",
+  {}
+ ],
+ "259": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201015/volume-1015-I-14861-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "260": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201316/v1316.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+21931\\s*$"
+  }
+ ],
+ "261": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201678/v1678.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+29004\\s*$",
+   "en": "CONVENTION FOR THE SUPPRESSION OF UNLAWFUL ACTS AGAINST THE SAFETY"
+  }
+ ],
+ "262": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201456/volume-1456-I-24631-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "263": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%202296/v2296.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+40916\\s*$"
+  }
+ ],
+ "264": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/79/243",
+  {
+   "annex": true
+  }
+ ],
+ "265": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201954/v1954.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+33480\\s*$",
+   "en": "UNITED NATIONS CONVENTION TO COMBAT"
+  }
+ ],
+ "267": [
+  "pdf",
+  "https://apps.who.int/gb/bd/pdf_files/BD_49th-en.pdf",
+  {
+   "start": "THE STATES Parties to this Constitution",
+   "end": "RIGHTS AND OBLIGATIONS OF ASSOCIATE MEMBERS"
+  }
+ ],
+ "269": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%202302/v2302.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+41032\\s*$"
+  }
+ ],
+ "270": [
+  "pdf",
+  "https://treaties.un.org/doc/db/Terrorism/Conv1-english.pdf",
+  {}
+ ],
+ "273": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201331/volume-1331-I-22345-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "276": [
+  "pdf",
+  "https://assets.hcch.net/docs/e86d9f72-dc8d-46f3-b3bf-e102911c8532.pdf",
+  {}
+ ],
+ "277": [
+  "pdf",
+  "https://assets.hcch.net/docs/b12ad529-5f75-411b-b523-8eebe86613c0.pdf",
+  {}
+ ],
+ "278": [
+  "html",
+  "https://avalon.law.yale.edu/20th_century/intam03.asp",
+  {
+   "start": "^CONVENTION ON RIGHTS AND DUTIES OF STATES$",
+   "end": "^Avalon Home"
+  }
+ ],
+ "279": [
+  "pdf",
+  "https://legal.un.org/ilc/texts/instruments/english/conventions/3_2_1978.pdf",
+  {}
+ ],
+ "209": [
+  "icrc_rules",
+  "https://ihl-databases.icrc.org/en/customary-ihl",
+  {}
+ ],
+ "219": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20999/volume-999-I-14668-English.pdf",
+  {
+   "unts": true,
+   "start": "OPTIONAL\\s+PROTOCOL\\W*\\d?\\s+TO\\s+THE\\s+INTERNATIONAL\\s+COVENANT",
+   "cs": true
+  }
+ ],
+ "268": [
+  "pdf",
+  "https://apps.who.int/gb/bd/pdf_files/IHR_2014-2022-2024-en.pdf",
+  {}
  ]
 }

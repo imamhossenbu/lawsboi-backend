@@ -1,0 +1,777 @@
+Draft articles on the responsibility of international organizations
+
+Adopted by the International Law Commission at its sixty-third session, in 2011, and submitted to the General Assembly as a part of the Commission’s report covering the work of that session (A/66/10, para. 87). The report will appear in Yearbook of the International Law Commission, 2011, vol. II, Part Two.
+
+Copyright © United Nations
+
+Responsibility of international organizations
+
+Part One
+
+Introduction
+
+Article 1
+
+Scope of the present draft articles
+
+The present draft articles apply to the international responsibility of an
+
+1. international organization for an internationally wrongful act.
+
+2. The present draft articles also apply to the international responsibility of a State for an internationally wrongful act in connection with the conduct of an international organization.
+
+Article 2
+
+Use of terms
+
+For the purposes of the present draft articles, (a)
+
+“international organization” means an organization established by a treaty or other instrument governed by international law and possessing its own international legal personality. International organizations may include as members, in addition to States, other entities;
+
+(b) “rules of the organization” means, in particular, the constituent instruments, decisions, resolutions and other acts of the international organization adopted in accordance with those instruments, and established practice of the organization;
+
+(c) “organ of an international organization” means any person or entity which has that status in accordance with the rules of the organization;
+
+(d) “agent of an international organization” means an official or other person or entity, other than an organ, who is charged by the organization with carrying out, or helping to carry out, one of its functions, and thus through whom the organization acts.
+
+Part Two
+
+The internationally wrongful act of an international organization
+
+Chapter I
+
+General principles
+
+Article 3
+
+Responsibility of an international organization for its internationally wrongful acts
+
+Every internationally wrongful act of an international organization entails the international responsibility of that organization.
+
+Article 4
+
+Elements of an internationally wrongful act of an international organization
+
+There is an internationally wrongful act of an international organization when conduct consisting of an action or omission:
+
+(a) (b)
+
+is attributable to that organization under international law; and constitutes a breach of an international obligation of that organization.
+
+Article 5
+
+Characterization of an act of an international organization as internationally wrongful
+
+The characterization of an act of an internationally wrongful is governed by international law.
+
+international organization as
+
+Chapter II
+
+Attribution of conduct to an international organization
+
+Article 6
+
+Conduct of organs or agents of an international organization
+
+1. The conduct of an organ or agent of an international organization in the performance of functions of that organ or agent shall be considered an act of that organization under international law, whatever position the organ or agent holds in respect of the organization.
+
+The rules of the organization apply in the determination of the functions of its
+
+2. organs and agents.
+
+Article 7
+
+Conduct of organs of a State or organs or agents of an international organization placed at the disposal of another international organization
+
+The conduct of an organ of a State or an organ or agent of an international organization that is placed at the disposal of another international organization shall be considered under international law an act of the latter organization if the organization exercises effective control over that conduct.
+
+Article 8
+
+Excess of authority or contravention of instructions
+
+The conduct of an organ or agent of an international organization shall be considered an act of that organization under international law if the organ or agent acts in an official capacity and within the overall functions of that organization, even if the conduct exceeds the authority of that organ or agent or contravenes instructions.
+
+Article 9
+
+Conduct acknowledged and adopted by an international organization as its own
+
+Conduct which is not attributable to an international organization under articles 6 to 8 shall nevertheless be considered an act of that organization under international law if and to the extent that the organization acknowledges and adopts the conduct in question as its own.
+
+Chapter III
+
+Breach of an international obligation
+
+Article 10
+
+Existence of a breach of an international obligation
+
+1. There is a breach of an international obligation by an international organization when an act of that international organization is not in conformity with what is required of it by that obligation, regardless of the origin or character of the obligation concerned.
+
+2. Paragraph 1 includes the breach of any international obligation that may arise for an international organization towards its members under the rules of the organization.
+
+Article 11
+
+International obligation in force for an international organization
+
+An act of an international organization does not constitute a breach of an international obligation unless the organization is bound by the obligation in question at the time the act occurs.
+
+Article 12
+
+Extension in time of the breach of an international obligation
+
+1. The breach of an international obligation by an act of an international organization not having a continuing character occurs at the moment when the act is performed, even if its effects continue.
+
+The breach of an international obligation by an act of an international 2. organization having a continuing character extends over the entire period during which the act continues and remains not in conformity with that obligation.
+
+The breach of an international obligation requiring an international 3. organization to prevent a given event occurs when the event occurs and extends over the entire period during which the event continues and remains not in conformity with that obligation.
+
+Article 13
+
+Breach consisting of a composite act
+
+1. The breach of an international obligation by an international organization through a series of actions and omissions defined in aggregate as wrongful occurs when the action or omission occurs which, taken with the other actions or omissions, is sufficient to constitute the wrongful act.
+
+2. In such a case, the breach extends over the entire period starting with the first of the actions or omissions of the series and lasts for as long as these actions or omissions are repeated and remain not in conformity with the international obligation.
+
+Chapter IV
+
+Responsibility of an international organization in connection with the act of a State or another international organization
+
+Article 14
+
+Aid or assistance in the commission of an internationally wrongful act
+
+An international organization which aids or assists a State or another international organization in the commission of an internationally wrongful act by the State or the latter organization is internationally responsible for doing so if:
+
+(a) the former organization does so with knowledge of the circumstances of the internationally wrongful act; and (b)
+
+the act would be internationally wrongful if committed by that organization.
+
+Article 15
+
+Direction and control exercised over the commission of an internationally wrongful act
+
+An international organization which directs and controls a State or another international organization in the commission of an internationally wrongful act by the State or the latter organization is internationally responsible for that act if:
+
+(a) the former organization does so with knowledge of the circumstances of the internationally wrongful act; and (b)
+
+the act would be internationally wrongful if committed by that organization.
+
+Article 16
+
+Coercion of a State or another international organization
+
+An international organization which coerces a State or another international organization to commit an act is internationally responsible for that act if:
+
+(a) the act would, but for the coercion, be an internationally wrongful act of the coerced State or international organization; and (b)
+
+the coercing international organization does so with knowledge of the circumstances of the act.
+
+Article 17
+
+Circumvention of international obligations through decisions and authorizations addressed to members
+
+An international organization
+
+1. it circumvents one of its international obligations by adopting a decision binding member States or international organizations to commit an act that would be internationally wrongful if committed by the former organization.
+
+international responsibility incurs if
+
+An international organization
+
+2. it circumvents one of its international obligations by authorizing member States or international organizations to commit an act that would be internationally wrongful if committed by the former organization and the act in question is committed because of that authorization.
+
+international responsibility incurs if
+
+Paragraphs 1 and 2 apply whether or not the act in question is internationally 3. wrongful for the member States or international organizations to which the decision or authorization is addressed.
+
+Article 18
+
+Responsibility of an international organization member of another international organization
+
+Without prejudice to draft articles 14 to 17, the international responsibility of an international organization that is a member of another international organization also arises in relation to an act of the latter under the conditions set out in draft articles 61 and 62 for States that are members of an international organization.
+
+Article 19
+
+Effect of this Chapter
+
+This Chapter is without prejudice to the international responsibility of the State or international organization which commits the act in question, or of any other State or international organization.
+
+Chapter V
+
+Circumstances precluding wrongfulness
+
+Article 20
+
+Consent
+
+Valid consent by a State or an international organization to the commission of a given act by another international organization precludes the wrongfulness of that act in relation to that State or the former organization to the extent that the act remains within the limits of that consent.
+
+Article 21
+
+Self-defence
+
+The wrongfulness of an act of an international organization is precluded if and to the extent that the act constitutes a lawful measure of self-defence under international law.
+
+Article 22
+
+Countermeasures
+
+1. Subject to paragraphs 2 and 3, the wrongfulness of an act of an international organization not in conformity with an international obligation towards a State or another international organization is precluded if and to the extent that the act constitutes a countermeasure taken in accordance with the substantive and procedural conditions required by international law, including those set forth in
+
+Chapter II of Part Four for countermeasures taken against another international
+
+organization.
+
+2. Subject to paragraph 3, an international organization may not take countermeasures against a responsible member State or international organization unless:
+
+(a) the conditions referred to in paragraph 1 are met;
+
+(b) organization; and the countermeasures are not inconsistent with the rules of the (c)
+
+no appropriate means are available for otherwise inducing compliance with the obligations of the responsible State or international organization concerning cessation of the breach and reparation.
+
+3. Countermeasures may not be taken by an international organization against a member State or international organization in response to a breach of an international obligation under the organization unless such the rules of countermeasures are provided for by those rules.
+
+Article 23
+
+Force majeure
+
+The wrongfulness of an act of an international organization not in conformity 1. with an international obligation of that organization is precluded if the act is due to force majeure, that is, the occurrence of an irresistible force or of an unforeseen event, beyond the control of the organization, making it materially impossible in the circumstances to perform the obligation.
+
+2. Paragraph 1 does not apply if:
+
+(a) the situation of force majeure is due, either alone or in combination with other factors, to the conduct of the organization invoking it; or (b)
+
+the organization has assumed the risk of that situation occurring.
+
+Article 24
+
+Distress
+
+1. The wrongfulness of an act of an international organization not in conformity with an international obligation of that organization is precluded if the author of the act in question has no other reasonable way, in a situation of distress, of saving the author’s life or the lives of other persons entrusted to the author’s care.
+
+2. Paragraph 1 does not apply if:
+
+(a) the situation of distress is due, either alone or in combination with other factors, to the conduct of the organization invoking it; or (b)
+
+the act in question is likely to create a comparable or greater peril.
+
+Article 25
+
+Necessity
+
+1. Necessity may not be invoked by an international organization as a ground for precluding the wrongfulness of an act not in conformity with an international obligation of that organization unless the act:
+
+(a) is the only means for the organization to safeguard against a grave and imminent peril an essential interest of its member States or of the international community as a whole, when the organization has, in accordance with international law, the function to protect the interest in question; and (b)
+
+does not seriously impair an essential interest of the State or States towards which the international obligation exists, or of the international community as a whole.
+
+In any case, necessity may not be invoked by an international organization as
+
+2. a ground for precluding wrongfulness if:
+
+(a) the international obligation in question excludes the possibility of invoking necessity; or (b)
+
+the organization has contributed to the situation of necessity.
+
+Article 26
+
+Compliance with peremptory norms
+
+Nothing in this Chapter precludes the wrongfulness of any act of an international organization which is not in conformity with an obligation arising under a peremptory norm of general international law.
+
+Article 27
+
+Consequences of invoking a circumstance precluding wrongfulness
+
+The invocation of a circumstance precluding wrongfulness in accordance with this Chapter is without prejudice to:
+
+(a) compliance with the obligation in question, if and to the extent that the circumstance precluding wrongfulness no longer exists;
+
+(b) question.
+
+the question of compensation for any material loss caused by the act in
+
+Part Three
+
+Content of the international responsibility of an international organization
+
+Chapter I
+
+General principles
+
+Article 28
+
+Legal consequences of an internationally wrongful act
+
+The international responsibility of an international organization which is entailed by an internationally wrongful act in accordance with the provisions of Part Two involves legal consequences as set out in this Part.
+
+Article 29
+
+Continued duty of performance
+
+The legal consequences of an internationally wrongful act under this Part do not affect the continued duty of the responsible international organization to perform the obligation breached.
+
+Article 30
+
+Cessation and non-repetition
+
+The international organization responsible for the internationally wrongful act is under an obligation:
+
+(a) (b)
+
+to cease that act, if it is continuing;
+
+to offer appropriate assurances and guarantees of non-repetition, if circumstances so require.
+
+Article 31
+
+Reparation
+
+The responsible international organization is under an obligation to make full
+
+1. reparation for the injury caused by the internationally wrongful act.
+
+Injury includes any damage, whether material or moral, caused by the
+
+2. internationally wrongful act of an international organization.
+
+Article 32
+
+Relevance of the rules of the organization
+
+The responsible international organization may not rely on its rules as
+
+1. justification for failure to comply with its obligations under this Part.
+
+2. Paragraph 1 is without prejudice to the applicability of the rules of an international organization to the relations between the organization and its member States and organizations.
+
+Article 33
+
+Scope of international obligations set out in this Part
+
+The obligations of the responsible international organization set out in this 1.
+
+Part may be owed to one or more States, to one or more other organizations, or to
+
+the international community as a whole, depending in particular on the character and content of the international obligation and on the circumstances of the breach.
+
+2. This Part is without prejudice to any right, arising from the international responsibility of an international organization, which may accrue directly to any person or entity other than a State or an international organization.
+
+Chapter II
+
+Reparation for injury
+
+Article 34
+
+Forms of reparation
+
+Full reparation for the injury caused by the internationally wrongful act shall take the form of restitution, compensation and satisfaction, either singly or in combination, in accordance with the provisions of this Chapter.
+
+Article 35
+
+Restitution
+
+An international organization responsible for an internationally wrongful act is under an obligation to make restitution, that is, to re-establish the situation which existed before the wrongful act was committed, provided and to the extent that restitution:
+
+(a) (b)
+
+is not materially impossible;
+
+does not involve a burden out of all proportion to the benefit deriving from restitution instead of compensation.
+
+Article 36
+
+Compensation
+
+1. The international organization responsible for an internationally wrongful act is under an obligation to compensate for the damage caused thereby, insofar as such damage is not made good by restitution.
+
+The compensation shall cover any financially assessable damage including
+
+2. loss of profits insofar as it is established.
+
+Article 37
+
+Satisfaction
+
+1. The international organization responsible for an internationally wrongful act is under an obligation to give satisfaction for the injury caused by that act insofar as it cannot be made good by restitution or compensation.
+
+Satisfaction may consist in an acknowledgement of the breach, an expression
+
+2. of regret, a formal apology or another appropriate modality.
+
+Satisfaction shall not be out of proportion to the injury and may not take a
+
+3. form humiliating to the responsible international organization.
+
+Article 38
+
+Interest
+
+1. Interest on any principal sum due under this Chapter shall be payable when necessary in order to ensure full reparation. The interest rate and mode of calculation shall be set so as to achieve that result.
+
+Interest runs from the date when the principal sum should have been paid
+
+2. until the date the obligation to pay is fulfilled.
+
+Article 39
+
+Contribution to the injury
+
+In the determination of reparation, account shall be taken of the contribution to the injury by wilful or negligent action or omission of the injured State or international organization or of any person or entity in relation to whom reparation is sought.
+
+Article 40
+
+Ensuring the fulfilment of the obligation to make reparation
+
+1. The responsible international organization shall take all appropriate measures in accordance with its rules to ensure that its members provide it with the means for effectively fulfilling its obligations under this Chapter.
+
+2. The members of a responsible international organization shall take all the appropriate measures that may be required by the rules of the organization in order to enable the organization to fulfil its obligations under this Chapter.
+
+Chapter III
+
+Serious breaches of obligations under peremptory norms of general international law
+
+Article 41
+
+Application of this Chapter
+
+1. This Chapter applies to the international responsibility which is entailed by a serious breach by an international organization of an obligation arising under a peremptory norm of general international law.
+
+A breach of such an obligation is serious if it involves a gross or systematic
+
+2. failure by the responsible international organization to fulfil the obligation.
+
+Article 42
+
+Particular consequences of a serious breach of an obligation under this Chapter
+
+States and international organizations shall cooperate to bring to an end
+
+1. through lawful means any serious breach within the meaning of article 41.
+
+2. No State or international organization shall recognize as lawful a situation created by a serious breach within the meaning of article 41, nor render aid or assistance in maintaining that situation.
+
+This article is without prejudice to the other consequences referred to in this 3.
+
+Part and to such further consequences that a breach to which this Chapter applies
+
+may entail under international law.
+
+Part Four
+
+The implementation of the international responsibility of an international organization
+
+Chapter I
+
+Invocation of the responsibility of an international organization
+
+Article 43
+
+Invocation of responsibility by an injured State or international organization
+
+A State or an international organization is entitled as an injured State or an the responsibility of another invoke injured international organization if the obligation breached is owed to:
+
+international organization to (a)
+
+that State or the former international organization individually;
+
+(b) a group of States or international organizations including that State or the former international organization, or the international community as a whole, and the breach of the obligation:
+
+(i) specially affects that State or that international organization; or (ii) is of such a character as radically to change the position of all the other States and international organizations to which the obligation is owed with respect to the further performance of the obligation.
+
+Article 44
+
+Notice of claim by an injured State or international organization
+
+An injured State or
+
+1. the responsibility of another international organization shall give notice of its claim to that organization.
+
+international organization which invokes
+
+2. The injured State or international organization may specify in particular:
+
+(a) the conduct that the responsible international organization should take in order to cease the wrongful act, if it is continuing;
+
+(b) what form reparation should take in accordance with the provisions of
+
+Part Three.
+
+Article 45
+
+Admissibility of claims
+
+1. An injured State may not invoke the responsibility of an international organization if the claim is not brought in accordance with any applicable rule relating to the nationality of claims.
+
+2. When the rule of exhaustion of local remedies applies to a claim, an injured State or international organization may not invoke the responsibility of another international organization if any available and effective remedy has not been exhausted.
+
+Article 46
+
+Loss of the right to invoke responsibility
+
+The responsibility of an international organization may not be invoked if:
+
+(a) the injured State or international organization has validly waived the claim;
+
+(b) the injured State or international organization is to be considered as having, by reason of its conduct, validly acquiesced in the lapse of the claim.
+
+Article 47
+
+Plurality of injured States or international organizations
+
+Where several States or international organizations are injured by the same internationally wrongful act of an international organization, each injured State or international organization may separately the international organization for the internationally wrongful act.
+
+the responsibility of invoke
+
+Article 48
+
+Responsibility of an international organization and one or more States or international organizations
+
+1. Where an international organization and one or more States or other international organizations are responsible for the same internationally wrongful act, the responsibility of each State or organization may be invoked in relation to that act.
+
+Subsidiary responsibility may be invoked insofar as the invocation of the
+
+2. primary responsibility has not led to reparation.
+
+3. Paragraphs 1 and 2:
+
+(a) do not permit any injured State or international organization to recover, by way of compensation, more than the damage it has suffered;
+
+(b) are without prejudice to any right of recourse that the State or international organization providing reparation may have against the other responsible States or international organizations.
+
+Article 49
+
+Invocation of responsibility by a State or an international organization other than an injured State or international organization
+
+A State or an international organization other than an injured State or 1. international organization is entitled to invoke the responsibility of another international organization in accordance with paragraph 4 if the obligation breached is owed to a group of States or international organizations, including the State or organization that invokes responsibility, and is established for the protection of a collective interest of the group.
+
+2. A State other than an injured State is entitled to invoke the responsibility of an international organization in accordance with paragraph 4 if the obligation breached is owed to the international community as a whole.
+
+3. An international organization other than an injured international organization is entitled to invoke the responsibility of another international organization in accordance with paragraph 4 if the obligation breached is owed to the international community as a whole and safeguarding the interest of the international community as a whole underlying the obligation breached is within the functions of the international organization invoking responsibility.
+
+A State or an international organization entitled to invoke responsibility
+
+4. under paragraphs 1 to 3 may claim from the responsible international organization:
+
+(a) cessation of the internationally wrongful act, and assurances and guarantees of non-repetition in accordance with draft article 30; and (b)
+
+performance of the obligation of reparation in accordance with Part Three, in the interest of the injured State or international organization or of the beneficiaries of the obligation breached.
+
+The requirements for the invocation of responsibility by an injured State or 5. international organization under draft articles 44, 45, paragraph 2, and 46 apply to an invocation of responsibility by a State or international organization entitled to do so under paragraphs 1 to 4.
+
+Article 50
+
+Scope of this Chapter
+
+This Chapter is without prejudice to the entitlement that a person or entity other than a State or an international organization may have to invoke the international responsibility of an international organization.
+
+Chapter II
+
+Countermeasures
+
+Article 51
+
+Object and limits of countermeasures
+
+1. An injured State or an injured international organization may only take countermeasures against an international organization which is responsible for an internationally wrongful act in order to induce that organization to comply with its obligations under Part Three.
+
+2. Countermeasures are limited to the non-performance for the time being of international obligations of the State or international organization taking the measures towards the responsible international organization.
+
+Countermeasures shall, as far as possible, be taken in such a way as to permit
+
+3. the resumption of performance of the obligations in question.
+
+4. Countermeasures shall, as far as possible, be taken in such a way as to limit their effects on the exercise by the responsible international organization of its functions.
+
+Article 52
+
+Conditions for taking countermeasures by members of an international organization
+
+1. Subject to paragraph 2, an injured State or international organization which is a member of a responsible international organization may not take countermeasures against that organization unless:
+
+(a) the conditions referred to in article 51 are met;
+
+(b) organization; and the countermeasures are not inconsistent with the rules of the (c)
+
+no appropriate means are available for otherwise inducing compliance with the obligations of the responsible international organization concerning cessation of the breach and reparation.
+
+Countermeasures may not be taken by an injured State or international 2. organization which is a member of a responsible international organization against that organization in response to a breach of an international obligation under the rules of the organization unless such countermeasures are provided for by those rules.
+
+Article 53
+
+Obligations not affected by countermeasures
+
+1. Countermeasures shall not affect:
+
+(a) the obligation to refrain from the threat or use of force as embodied in the Charter of the United Nations;
+
+(b) (c)
+
+(d) law.
+
+obligations for the protection of human rights;
+
+obligations of a humanitarian character prohibiting reprisals;
+
+other obligations under peremptory norms of general international
+
+An injured State or international organization taking countermeasures is not
+
+2. relieved from fulfilling its obligations:
+
+(a) under any dispute settlement procedure applicable between it and the responsible international organization;
+
+(b) to respect any inviolability of organs or agents of the responsible international organization and of the premises, archives and documents of that organization.
+
+Article 54
+
+Proportionality of countermeasures
+
+Countermeasures must be commensurate with the injury suffered, taking into account the gravity of the internationally wrongful act and the rights in question.
+
+Article 55
+
+Conditions relating to resort to countermeasures
+
+Before taking countermeasures, an injured State or international organization
+
+1. shall:
+
+(a) call upon the responsible international organization, in accordance with draft article 44, to fulfil its obligations under Part Three;
+
+(b) notify the responsible international organization of any decision to take countermeasures and offer to negotiate with that organization.
+
+Notwithstanding paragraph 1 (b),
+
+2. international organization may take such urgent countermeasures as are necessary to preserve its rights.
+
+injured State or the
+
+Countermeasures may not be taken, and if already taken must be suspended
+
+3. without undue delay if:
+
+(a) (b)
+
+the internationally wrongful act has ceased; and the dispute is pending before a court or tribunal which has the authority to make decisions binding on the parties.
+
+Paragraph 3 does not apply if the responsible international organization fails
+
+4. to implement the dispute settlement procedures in good faith.
+
+Article 56
+
+Termination of countermeasures
+
+Countermeasures shall be terminated as soon as the responsible international organization has complied with its obligations under Part Three in relation to the internationally wrongful act.
+
+Article 57
+
+Measures taken by States or international organizations other than an injured State or organization
+
+This Chapter does not prejudice the right of any State or international organization, entitled under article 49, paragraphs 1 to 3, to invoke the responsibility of another international organization, to take lawful measures against that organization to ensure cessation of the breach and reparation in the interest of the injured State or organization or of the beneficiaries of the obligation breached.
+
+Part Five
+
+Responsibility of a State in connection with the conduct of an international organization
+
+Article 58
+
+Aid or assistance by a State in the commission of an internationally wrongful act by an international organization
+
+1. A State which aids or assists an international organization in the commission of an internationally wrongful act by the latter is internationally responsible for doing so if:
+
+(a) the State does so with knowledge of the circumstances of the internationally wrongful act; and (b)
+
+the act would be internationally wrongful if committed by that State.
+
+2. An act by a State member of an international organization done in accordance with the rules of the organization does not as such engage the international responsibility of that State under the terms of this article.
+
+Article 59
+
+Direction and control exercised by a State over the commission of an internationally wrongful act by an international organization
+
+1. A State which directs and controls an international organization in the commission of an internationally wrongful act by the latter is internationally responsible for that act if:
+
+(a) the State does so with knowledge of the circumstances of the internationally wrongful act; and (b)
+
+the act would be internationally wrongful if committed by that State.
+
+An act by a State member of an international organization done in accordance 2. with the rules of the organization does not as such engage the international responsibility of that State under the terms of this draft article.
+
+Article 60
+
+Coercion of an international organization by a State
+
+A State which coerces an international organization to commit an act is internationally responsible for that act if:
+
+(a) the act would, but for the coercion, be an internationally wrongful act of the coerced international organization; and (b)
+
+the coercing State does so with knowledge of the circumstances of the act.
+
+Article 61
+
+Circumvention of international obligations of a State member of an international organization
+
+1. A State member of an international organization incurs international responsibility if, by taking advantage of the fact that the organization has competence in relation to the subject-matter of one of the State’s international obligations, it circumvents that obligation by causing the organization to commit an act that, if committed by the State, would have constituted a breach of the obligation.
+
+Paragraph 1 applies whether or not the act in question is internationally
+
+2. wrongful for the international organization.
+
+Article 62
+
+Responsibility of a State member of an international organization for an internationally wrongful act of that organization
+
+A State member of an international organization is responsible for an
+
+1. internationally wrongful act of that organization if:
+
+(a) (b)
+
+it has accepted responsibility for that act towards the injured party; or it has led the injured party to rely on its responsibility.
+
+Any international responsibility of a State under paragraph 1 is presumed to
+
+2. be subsidiary.
+
+Article 63
+
+Effect of this Part
+
+This Part is without prejudice to the international responsibility of the international organization which commits the act in question, or of any State or other international organization.
+
+Part Six
+
+General Provisions
+
+Article 64
+
+Lex specialis
+
+These draft articles do not apply where and to the extent that the conditions for the existence of an internationally wrongful act or the content or implementation of the international responsibility of an international organization, or of a State in connection with the conduct of an international organization, are governed by special rules of international law. Such special rules of international law may be contained in the rules of the organization applicable to the relations between an international organization and its members.
+
+Article 65
+
+Questions of international responsibility not regulated by these draft articles
+
+The applicable rules of international law continue to govern questions concerning the responsibility of an international organization or a State for an internationally wrongful act to the extent that they are not regulated by these draft articles.
+
+Article 66
+
+Individual responsibility
+
+These draft articles are without prejudice to any question of the individual responsibility under international law of any person acting on behalf of an international organization or a State.
+
+Article 67
+
+Charter of the United Nations
+
+These draft articles are without prejudice to the Charter of the United
+
+Nations.
+
+---

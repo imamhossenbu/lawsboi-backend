@@ -4,5 +4,14 @@
  "112": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found.",
  "113": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found (in force only since 2021).",
  "103": "The only openly downloadable copy (UN Treaty Series vol. 15, the 1946 Instrument of Amendment) prints the 1919 and the 1946 English texts side by side, and they could not be separated cleanly; the Constitution has also been amended several times since. ILO's own site turns automated downloads away (Cloudflare 403).",
- "121": "UNESCO's site turns automated downloads away (Cloudflare 403), and the UN Treaty Series volume online (vol. 2562) holds only the registration record and the States' declarations, not the text."
+ "121": "UNESCO's site turns automated downloads away (Cloudflare 403), and the UN Treaty Series volume online (vol. 2562) holds only the registration record and the States' declarations, not the text.",
+ "271": "Not in the UN Treaty Series (it predates it: League of Nations Treaty Series vol. 137, not online as text), and ICAO's site turns automated downloads away (Cloudflare 403).",
+ "272": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found.",
+ "274": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found.",
+ "275": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found.",
+ "254": "The Treaty is not in force, so it is not in the UN Treaty Series; CTBTO's site turns automated downloads away (Cloudflare 403), and the UN's certified copy is a scanned image with no text layer.",
+ "280": "The SAARC Secretariat's site shows its pages only through scripts (no downloadable text), and the Charter is not in an openly downloadable UN Treaty Series copy.",
+ "266": "The only openly downloadable copy (UN document A/CONF.48/14/Rev.1) is a scanned two-column page whose text comes out jumbled; it could not be read cleanly.",
+ "281": "The ASEAN Secretariat's PDF of the Charter uses embedded fonts with no text layer, and no openly downloadable UN Treaty Series copy was found.",
+ "270": "ICAO's site turns automated downloads away (Cloudflare 403); the openly downloadable UN copies (UN Treaty Series vol. 704 and the UN counter-terrorism collection) are scans whose text is either jumbled or missing."
 }
