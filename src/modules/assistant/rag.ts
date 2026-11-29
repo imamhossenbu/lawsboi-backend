@@ -7,8 +7,8 @@ import { webSearch } from "../../lib/ai/web.js";
 import { db } from "../../lib/supabase.js";
 import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text } from "../catalogue/shared.js";
 import { intlHitOf, type IntlRow } from "./intl.js";
-import { provisionText, type ChunkKind } from "./chunking.js";
-import { pinnedSource, retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
+import { provisionText, ruleRef, sectionRef, type ChunkKind } from "./chunking.js";
+import { retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
 
 // Lexi's retrieval: what the library holds that answers the question. The model first turns the question into a
 // search plan (two to four queries in the law's own English terms, and the provisions it thinks apply); those run as
@@ -22,33 +22,57 @@ export type Turn = { question: string; answer: string | null };
 /* ------------------------------------------------------------------ plan */
 
 const planSchema = z.object({
+  // Which law the question is about: Bangladeshi law, international law, or both (a treaty and its Bangladeshi use)
+  jurisdiction: z.enum(["bangladesh", "international", "both"]).optional(),
   // Retrieval queries in the statute's own English words, each a different angle on the question
-  queries: z.array(z.string().max(200)).max(4),
-  // The provisions that most likely answer it: the act's usual short name and the section number
-  provisions: z.array(z.object({ act: z.string().max(120), section: z.string().max(12) })).max(6).optional(),
+  queries: z.array(z.string().max(300)).max(4),
+  // The parts of the statute book that answer it, as the model understood the question: a section (or a
+  // Constitution article), a whole Order of the Code of Civil Procedure, or one rule of an Order
+  provisions: z
+    .array(
+      z.object({
+        act: z.string().max(120),
+        // The act's Bangla title as enacted: laws passed since 1987 are in Bangla and the catalogue knows them by it
+        actBn: z.string().max(160).optional(),
+        kind: z.enum(["section", "article", "order", "rule"]),
+        // The section, article or Order number as written in the act ("299", "102", "21"); Roman numerals allowed for an Order
+        number: z.string().max(12),
+        // For a rule: its number within the Order
+        rule: z.string().max(12).optional(),
+      }),
+    )
+    .max(8)
+    .optional(),
 });
 export type Plan = z.infer<typeof planSchema>;
 
 const PLAN_INSTRUCTION = [
-  "You plan a search of a library of Bangladeshi law (acts and their sections, the Code of Civil Procedure's Orders and Rules, Supreme Court judgments) and international law (treaties and the judgments of international courts).",
-  "Given the reader's question (English, Bangla, or Bangla in Latin letters), and the chat so far when there is one, write 2 to 4 short English search queries that together cover what a complete answer needs: the definition, the rule, the exceptions, the punishment or remedy, the procedure, the leading cases. Use the words a statute or judgment would use (\"culpable homicide\", \"grave and sudden provocation\", \"anticipatory bail\"), not the reader's everyday words. No section numbers in the queries.",
-  "In `provisions`, name up to six sections of Bangladeshi statutes that most directly answer it (act's usual short name and section number, e.g. Penal Code 299, 300, 302, 304; Code of Criminal Procedure 497). Leave it empty when unsure.",
-  "For a follow-up, read it in the light of the earlier turns: the queries must be about what the follow-up asks.",
+  "You plan a search of a library of Bangladeshi law (acts and their sections, the Constitution's articles, the Code of Civil Procedure's Orders and Rules, Supreme Court judgments) and international law (treaties and the judgments of international courts).",
+  "Read the reader's question the way a Bangladeshi lawyer would, whatever its language or spelling: English, Bangla, Bangla in Latin letters (\"jamin na pele ki korbo\"), shorthand (\"o. 21\", \"s.302 PC\", \"CrPC 497\", \"art 102\"), typos, or everyday words with no legal terms at all (\"my landlord is throwing me out\"). Work out what they actually want before planning.",
+  "Write 2 to 4 short English search queries that together cover what a complete answer needs: the definition, the rule, the exceptions, the punishment or remedy, the procedure, the leading cases. Use the words a statute or judgment would use (\"culpable homicide\", \"grave and sudden provocation\", \"execution of decrees\", \"anticipatory bail\"), not the reader's everyday words. No section numbers in the queries.",
+  "In \"provisions\", list up to eight parts of Bangladeshi statutes that most directly answer it, each with its kind: \"section\" (a section of an act: Penal Code 299), \"article\" (an article of the Constitution: 102), \"order\" (a whole Order of the Code of Civil Procedure: \"order 21\", \"Order XXI\", \"execution of a decree\" → order 21), or \"rule\" (one rule of an Order: Order 39 rule 1 → kind rule, number 39, rule 1). Mind the difference: \"order 21 of the CPC\" is Order XXI (execution), not section 21; \"section 21 CPC\" is the section. Name the provisions the reader asked for first, then the ones a complete answer needs. Give \"act\" as the act's usual English short name and, for an act passed in Bangla (most acts since 1987: যৌতুক নিরোধ আইন, ২০১৮; নারী ও শিশু নির্যাতন দমন আইন, ২০০০; শ্রম আইন, ২০০৬), also \"actBn\": its Bangla title without the year. Leave it empty when unsure.",
+  "In \"jurisdiction\", say what the question is about: \"bangladesh\" (Bangladeshi law: its acts, courts and procedure; most questions), \"international\" (treaties, international courts, the law between states), or \"both\" (e.g. how a treaty applies in Bangladesh, refugees, human rights in Bangladesh).",
+  "For a follow-up, read it in the light of the earlier turns: the queries and provisions must be about what the follow-up asks.",
 ].join("\n");
 
 /** The search plan for a question, or null without a model (or when it fails): the keyword search still runs. */
 export async function searchPlan(question: string, earlier: Turn[], caller: Caller): Promise<Plan | null> {
   if (!aiConfigured()) return null;
   const chat = earlier.length ? `${earlier.slice(-3).map((t) => `Earlier question: ${t.question.slice(0, 300)}`).join("\n")}\n` : "";
-  try {
-    const out = await tracked("assistant.plan", caller, () =>
-      generateJson({ purpose: "assistant.plan", fast: true, system: PLAN_INSTRUCTION, input: `${chat}Question: ${question}`, maxOutputTokens: 800, thinking: "minimal", budgetMs: 8_000 }, planSchema),
-    );
-    return out.value;
-  } catch (err) {
-    logger.warn({ err: (err as Error).message }, "search plan failed");
-    return null;
+  // Understanding the question is the step everything else rests on: the quick model, and if its reply fails or
+  // doesn't fit the shape, the quick model once more (the main model's free quota is a few dozen calls a day, kept
+  // for writing answers)
+  for (const fast of [true, true]) {
+    try {
+      const out = await tracked("assistant.plan", caller, () =>
+        generateJson({ purpose: "assistant.plan", fast, system: PLAN_INSTRUCTION, input: `${chat}Question: ${question}`, maxOutputTokens: 1_000, thinking: "minimal", budgetMs: fast ? 7_000 : 9_000 }, planSchema),
+      );
+      return out.value;
+    } catch (err) {
+      logger.warn({ err: (err as Error).message, fast }, "search plan failed");
+    }
   }
+  return null;
 }
 
 /* ------------------------------------------------------------ candidates */
@@ -157,10 +181,6 @@ function actIn(question: string): string | null {
   const hit = names.find((a) => new RegExp(`(?:^|[^a-z])${a.replace(/[.]/g, "\\.")}(?:$|[^a-z])`).test(q));
   return hit ? ACT_ALIASES[hit]! : null;
 }
-
-/** A keyword hit for a section whose number the reader typed, of the act they named when they named one. */
-const typedProvision = (hit: SourceHit, numbers: string[], act: string | null) =>
-  hit.kind === "law" && numbers.some((n) => hit.label.en.toLowerCase().endsWith(` ${n}`)) && (!act || hit.context.en.toLowerCase().includes(act.toLowerCase()));
 
 const pairs = (r: Retrieved) => {
   const hits = [...r.answer.laws, ...r.answer.cases, ...(r.answer.intl ?? [])];
@@ -362,14 +382,16 @@ async function rerank(question: string, earlier: Turn[], items: { excerpt: strin
 /** The sources for a question: semantic and keyword searches merged, read back and reranked. */
 export async function retrieveWithRag(question: string, scope: Scope, lang: Lang, caller: Caller, earlier: Turn[] = []): Promise<Retrieved> {
   const plan = await searchPlan(question, earlier, caller);
+  // The model's reading of what the question is about keeps the other side's sources out
+  const allow = (k: ChunkKind) =>
+    plan?.jurisdiction === "bangladesh" ? !k.startsWith("intl_") : plan?.jurisdiction === "international" ? k.startsWith("intl_") || k === "section" : true;
   logger.debug({ queries: plan?.queries, provisions: plan?.provisions }, "rag plan");
   const queries = [...new Set([question, ...(plan?.queries ?? [])].map((q) => q.trim()).filter(Boolean))].slice(0, 5);
   const [semantic, keyword, named] = await Promise.all([
     semanticCandidates(queries, scope),
-    // The catalogue's own keyword search, on the question and on the plan's terms
     // The catalogue's own keyword search, on the question and on each of the plan's queries
     Promise.all([retrieve(question, scope), ...(plan?.queries ?? []).slice(0, 4).map((q) => retrieve(q, scope, { anyWords: true }))]).catch(() => [] as Retrieved[]),
-    scope === "cases" || !plan?.provisions?.length ? Promise.resolve([]) : namedProvisions(plan.provisions),
+    scope === "cases" ? Promise.resolve([] as Candidate[]) : plan ? namedProvisions(plan.provisions ?? []) : guessedProvisions(question),
   ]);
   const cands = semantic;
   // The question's own keyword hits count more than the plan's (an any-word search is noisier); an international
@@ -379,24 +401,14 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
     addKnown(cands, found.filter((x) => x.hit.kind !== "intl"), i === 0 ? 0.6 : 0.45);
     addKnown(cands, found.filter((x) => x.hit.kind === "intl"), 0.65);
   });
-  // A section the reader asked for by number (and act) stays whatever the ranking says
-  const numbers = numbersIn(question);
-  const act = actIn(question);
-  const typed = keyword[0] ? pairs(keyword[0]).filter((x) => typedProvision(x.hit, numbers, act)).slice(0, 3) : [];
-  addKnown(cands, typed, 0.95, true);
-  // An Order the reader named: its rules, from every search, the first rules first (they set out what the Order is about)
-  const orders = ordersIn(question);
-  if (orders.length) {
-    const ofOrder = keyword
-      .flatMap(pairs)
-      .filter((x) => x.hit.kind === "law" && orders.some((o) => x.hit.label.en.startsWith(`Order ${o},`)))
-      .sort((a, b) => Number(a.hit.label.en.match(/Rule (\d+)/)?.[1] ?? 999) - Number(b.hit.label.en.match(/Rule (\d+)/)?.[1] ?? 999));
-    const seen = new Set<string>();
-    addKnown(cands, ofOrder.filter((x) => !seen.has(x.hit.id) && seen.add(x.hit.id)).slice(0, 6), 0.93, true);
+  // The provisions the model understood the reader to be asking about stay, whatever the ranking says
+  for (const n of named) {
+    const k = key(n.kind, n.ref);
+    const c = cands.get(k);
+    cands.set(k, { ...(c ?? n), score: Math.max(c?.score ?? 0, n.score), spans: c?.spans ?? [], pinned: true });
   }
-  addKnown(cands, named, 0.9, true);
   // The best candidates, with room kept for each kind (one law's chunks mustn't crowd out the judgments and treaties)
-  const sorted = [...cands.values()].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.score - a.score);
+  const sorted = [...cands.values()].filter((c) => c.pinned || allow(c.kind)).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.score - a.score);
   const room: Record<ChunkKind, number> = { section: 18, rule: 8, judgment: 8, intl_instrument: 6, intl_case: 6 };
   const top: Candidate[] = [];
   for (const c of sorted) {
@@ -415,17 +427,12 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
   logger.debug({ kept: kept.map((x) => `${x.l.hit.label.en} · ${x.l.hit.context.en}`.slice(0, 60)) }, "rag kept");
   // The answer lists laws, then cases, then international items; the refs follow the same order. The rules of an
   // Order the reader named come first, by rule number
-  const ruleNo = (label: string) => Number(label.match(/Rule (\d+)/)?.[1] ?? 9999);
-  const inOrder = (label: string) => orders.some((o) => label.startsWith(`Order ${o},`));
+  // The named provisions come first, in the order the model named them
+  const rank = new Map(named.map((n, i) => [key(n.kind, n.ref), i]));
   const laws = kept
     .filter((x) => x.l.hit.kind === "law")
-    .map((x, i) => ({ x, i }))
-    .sort((a, b) => {
-      const ao = inOrder(a.x.l.hit.label.en);
-      const bo = inOrder(b.x.l.hit.label.en);
-      if (ao !== bo) return Number(bo) - Number(ao);
-      return ao ? ruleNo(a.x.l.hit.label.en) - ruleNo(b.x.l.hit.label.en) : a.i - b.i;
-    })
+    .map((x, i) => ({ x, i, r: rank.get(key(x.c.kind, x.c.ref)) ?? 1_000 + i }))
+    .sort((a, b) => a.r - b.r)
     .map((y) => y.x);
   const cases = kept.filter((x) => x.l.hit.kind === "case");
   const intl = kept.filter((x) => x.l.hit.kind === "intl");
@@ -495,7 +502,7 @@ const ACT_ALIASES: Record<string, string> = {
 /** The catalogue's law for an act's name as the plan (or the reader) wrote it: an alias, else the title; the
  * principal act over its amendment acts, the most read first. */
 async function lawFor(act: string): Promise<string[]> {
-  const raw = act.replace(/^the\s+/i, "").replace(/,?\s*\d{4}$/, "").replace(/\s+/g, " ").trim();
+  const raw = act.replace(/^the\s+/i, "").replace(/,?\s*[\d০-৯]{4}$/, "").replace(/\s+/g, " ").trim();
   const name = ACT_ALIASES[raw.toLowerCase().replace(/\.$/, "")] ?? raw;
   if (name.length < 2) return [];
   const { data } = await db.from("laws").select("slug,title,views").eq("published", true).ilike("title", `%${name}%`).order("views", { ascending: false }).limit(6);
@@ -504,20 +511,56 @@ async function lawFor(act: string): Promise<string[]> {
     .map((l) => l.slug);
 }
 
-/** The sections the plan named, found in the catalogue (the act by its name, the section by number). */
-async function namedProvisions(provisions: { act: string; section: string }[]) {
+/** The rules of an Order a whole Order stands for: its first ones, which say what the Order is about. */
+const RULES_PER_ORDER = 6;
+
+/** An Order's number as the catalogue stores it ("21"), from "21", "XXI" or "Order XXI". */
+function orderNumber(raw: string) {
+  const t = raw.replace(/^(?:o(?:rder)?\.?\s*)/i, "").trim();
+  if (/^\d{1,3}$/.test(t)) return t;
+  if (/^[ivxlc]{1,8}$/i.test(t)) return String(fromRoman(t));
+  return null;
+}
+
+/** The provisions the model named, found in the catalogue as candidates: a section or article by its act and
+ * number; a whole Order as its first rules; one rule of an Order. Unknown acts or numbers are skipped. */
+async function namedProvisions(provisions: NonNullable<Plan["provisions"]>): Promise<Candidate[]> {
   const found = await Promise.all(
-    provisions.map(async ({ act, section }) => {
-      const n = section.replace(/^(?:s(?:ection)?\.?\s*)/i, "").trim().toLowerCase();
-      if (!n) return null;
-      for (const slug of (await lawFor(act)).slice(0, 3)) {
-        const hit = await pinnedSource({ kind: "law", slug, n }).catch(() => null);
-        if (hit) return hit;
+    provisions.map(async (p, i): Promise<Candidate[]> => {
+      const score = 0.98 - i * 0.01;
+      const slugs = p.kind === "article" ? (await lawFor("constitution")).slice(0, 3) : [...new Set([...(await lawFor(p.act)), ...(p.actBn ? await lawFor(p.actBn) : [])])].slice(0, 4);
+      if (p.kind === "section" || p.kind === "article") {
+        const n = p.number.replace(/^(?:s(?:ection)?|art(?:icle)?)\.?\s*/i, "").trim().toLowerCase();
+        for (const slug of slugs) {
+          const { data } = await db.from("law_sections").select("n").eq("law_slug", slug).eq("n", n).maybeSingle();
+          if (data) return [{ kind: "section", ref: sectionRef(slug, data.n), score, spans: [] }];
+        }
+        return [];
       }
-      return null;
+      const order = orderNumber(p.number);
+      if (!order) return [];
+      for (const slug of slugs) {
+        const { data: o } = await db.from("law_orders").select("id,n").eq("law_slug", slug).eq("n", order).maybeSingle();
+        if (!o) continue;
+        const rules = p.kind === "rule" && p.rule
+          ? await db.from("law_rules").select("n").eq("order_id", o.id).eq("n", p.rule.trim().toLowerCase())
+          : await db.from("law_rules").select("n").eq("order_id", o.id).order("sort_order").limit(RULES_PER_ORDER);
+        return (rules.data ?? []).map((r, j) => ({ kind: "rule" as const, ref: ruleRef(slug, o.n, r.n), score: score - j * 0.001, spans: [] }));
+      }
+      return [];
     }),
   );
-  return found.filter((x): x is NonNullable<typeof x> => !!x);
+  return found.flat();
+}
+
+/** Without a model plan (it failed twice): a section, Order or rule the reader plainly wrote ("section 375 of the
+ * crpc", "order 21 cpc"), so a named provision still leads. Only a fallback: the model's reading comes first. */
+async function guessedProvisions(question: string): Promise<Candidate[]> {
+  const act = actIn(question);
+  if (!act) return [];
+  const orders = ordersIn(question).map((o) => ({ act, kind: "order" as const, number: o }));
+  const sections = numbersIn(question).slice(0, 3).map((n) => ({ act, kind: "section" as const, number: n }));
+  return namedProvisions([...orders, ...sections]);
 }
 
 /* ------------------------------------------------------------- grounding */

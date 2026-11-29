@@ -19,9 +19,11 @@ function normalise(v: number[]) {
   return v.map((x) => x / norm);
 }
 
-async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0): Promise<number[][]> {
+/** One batch. `patient` (the daily index build) waits and retries on a rate limit; a reader's question (not patient)
+ * gives up at once, so a used-up quota costs it nothing and the keyword search answers instead. */
+async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0, patient = true): Promise<number[][]> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60_000);
+  const timer = setTimeout(() => controller.abort(), patient ? 60_000 : 6_000);
   try {
     const res = await fetch(`${BASE}/models/${EMBED_MODEL}:batchEmbedContents`, {
       method: "POST",
@@ -34,9 +36,9 @@ async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0): Promis
     const json = (await res.json().catch(() => ({}))) as { embeddings?: { values: number[] }[]; error?: { message?: string } };
     if (!res.ok) {
       // Rate limits and server trouble pass; wait and try again a few times
-      if ((res.status === 429 || res.status >= 500) && attempt < 5) {
+      if (patient && (res.status === 429 || res.status >= 500) && attempt < 5) {
         await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
-        return batchEmbed(texts, task, attempt + 1);
+        return batchEmbed(texts, task, attempt + 1, patient);
       }
       throw new AiError("unavailable", `embedding: ${json.error?.message ?? `HTTP ${res.status}`}`);
     }
@@ -46,7 +48,7 @@ async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0): Promis
     return out.map((e) => normalise(e.values));
   } catch (err) {
     if (err instanceof AiError) throw err;
-    if ((err as Error).name === "AbortError" && attempt < 3) return batchEmbed(texts, task, attempt + 1);
+    if (patient && (err as Error).name === "AbortError" && attempt < 3) return batchEmbed(texts, task, attempt + 1, patient);
     throw new AiError("unavailable", `embedding: ${(err as Error).message}`);
   } finally {
     clearTimeout(timer);
@@ -54,12 +56,12 @@ async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0): Promis
 }
 
 /** One vector per text, in order. Long texts are cut at about 8,000 characters (the chunker keeps them shorter). */
-export async function embedTexts(texts: string[], task: EmbedTask = "RETRIEVAL_DOCUMENT"): Promise<number[][]> {
+export async function embedTexts(texts: string[], task: EmbedTask = "RETRIEVAL_DOCUMENT", patient = true): Promise<number[][]> {
   if (!env.GEMINI_API_KEY) throw new AiError("not_configured", "No AI model is connected (GEMINI_API_KEY).");
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += BATCH) {
     const slice = texts.slice(i, i + BATCH).map((t) => t.slice(0, 8_000) || " ");
-    out.push(...(await batchEmbed(slice, task)));
+    out.push(...(await batchEmbed(slice, task, 0, patient)));
   }
   return out;
 }
@@ -67,7 +69,7 @@ export async function embedTexts(texts: string[], task: EmbedTask = "RETRIEVAL_D
 /** The reader's search queries as vectors; [] when the model can't be reached (the keyword search still runs). */
 export async function embedQueries(queries: string[]): Promise<number[][]> {
   try {
-    return await embedTexts(queries, "RETRIEVAL_QUERY");
+    return await embedTexts(queries, "RETRIEVAL_QUERY", false);
   } catch (err) {
     logger.warn({ err: (err as Error).message }, "query embedding failed");
     return [];
