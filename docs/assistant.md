@@ -4,7 +4,10 @@ Lexi answers from the library with retrieval-augmented generation (`src/modules/
 writes a search plan for the question (two to four queries in the law's own English terms, and the provisions it
 thinks apply); those run as semantic searches over the embedded chunks (`public.ai_chunks`: every provision,
 judgment, international instrument and case, cut into ~1,500-character pieces and embedded with
-`gemini-embedding-001` at 256 dimensions, built by `scripts/embed-library.ts`) and as the catalogue's keyword searches
+`gemini-embedding-001` at 256 dimensions; `src/modules/assistant/indexer.ts` builds it a day at a time from the cron tick —
+`EMBED_DAILY_LIMIT` chunks (800) per quota day, in priority order: the core acts, CPC rules, the Supreme Court judgments,
+every other act, international instruments, international cases — and `scripts/embed-library.ts` runs it by hand;
+progress is in `site_settings.embedding_daily`) and as the catalogue's keyword searches
 (`search_provisions`, `search_judgments`, the international names). The candidates are read back from their sources,
 a quick model pass keeps the ten that help (a section the reader or the plan named is always kept), and the answer
 is written from their texts — the whole provision, a judgment's or treaty's found passages — citing them as [1],

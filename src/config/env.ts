@@ -56,6 +56,9 @@ const schema = z.object({
   GEMINI_FALLBACK_MODEL: z.string().default("gemini-3.5-flash-lite"),
   // Web search for Lexi, used only when the library has nothing on a question or it asks about something recent
   TAVILY_API_KEY: z.string().optional(),
+  // Chunks Lexi's semantic index embeds a day: the model's free tier allows about a thousand, and readers' questions
+  // use some of it (about five each), so 800 leaves room for theirs; 0 turns it off
+  EMBED_DAILY_LIMIT: z.coerce.number().int().min(0).default(800),
 });
 
 export type Env = z.infer<typeof schema> & {
