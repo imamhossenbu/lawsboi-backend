@@ -9,7 +9,7 @@ import { changePasswordSchema, loginSchema } from "../../auth/schemas.js";
 import { changePassword, logout, refresh } from "../../auth/service.js";
 import { checkPassword, startSession } from "../../../lib/accounts.js";
 import { logAudit } from "../../audit/service.js";
-import { memberOf } from "../team/service.js";
+import { memberView } from "../team/service.js";
 
 // Team sign-in for the admin panel. The same accounts as readers, but only an active team_members row gets in.
 
@@ -26,15 +26,15 @@ adminAuthRouter.post("/login", strict, validate("body", loginSchema), async (req
   const tokens = await startSession(account.id);
   // Their first sign-in ends the invitation
   const accepted = member.accepted_at ? member : unwrap(await db.from("team_members").update({ accepted_at: new Date().toISOString(), invited_at: null }).eq("id", member.id).select("*").single());
-  res.json({ tokens, member: memberOf(accepted), mustChangePassword: accepted.must_change_password });
+  res.json({ tokens, member: await memberView(accepted), mustChangePassword: accepted.must_change_password });
 });
 
 adminAuthRouter.post("/refresh", validate("body", z.object({ refreshToken: z.string().min(1) })), async (req, res) => {
   res.json({ tokens: await refresh(req.body.refreshToken) });
 });
 
-adminAuthRouter.get("/me", requireTeam, (req, res) => {
-  res.json({ member: memberOf(req.member!), mustChangePassword: req.member!.must_change_password });
+adminAuthRouter.get("/me", requireTeam, async (req, res) => {
+  res.json({ member: await memberView(req.member!), mustChangePassword: req.member!.must_change_password });
 });
 
 adminAuthRouter.post("/password", requireTeam, validate("body", changePasswordSchema), async (req, res) => {

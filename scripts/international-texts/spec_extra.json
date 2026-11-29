@@ -1,0 +1,172 @@
+{
+ "30": [
+  "pdf",
+  "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/52/164",
+  {
+   "annex": true
+  }
+ ],
+ "2": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201642/v1642.pdf",
+  {
+   "unts": true,
+   "start": "SECOND OPTIONAL PROTOCOL TO THE INTERNATIONAL COVENANT",
+   "cs": true
+  }
+ ],
+ "9": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%202220/v2220.pdf",
+  {
+   "unts": true,
+   "start": "INTERNATIONAL CONVENTION ON THE PROTECTION OF THE RIGHTS OF ALL MIGRANT",
+   "cs": true
+  }
+ ],
+ "43": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201651/v1651.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+28395\\s*$",
+   "nth": 1,
+   "en": "CONVENTION ON THE CONSERVATION OF MIGRATORY"
+  }
+ ],
+ "59": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201953/v1953.pdf",
+  {
+   "unts": true,
+   "start": "INTERNATIONAL CONVENTION ON SALVAGE",
+   "cs": true
+  }
+ ],
+ "79": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201001/v1001.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+14691\\s*$",
+   "nth": 1
+  }
+ ],
+ "88": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%2015/v15.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+102\\s*$",
+   "nth": 1,
+   "en": "PREAMBLE"
+  }
+ ],
+ "89": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%202242/v2242.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+39917\\s*$",
+   "nth": 1
+  }
+ ],
+ "111": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%202133/v2133.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+37245\\s*$",
+   "nth": 1
+  }
+ ],
+ "115": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%2033/v33.pdf",
+  {
+   "unts": true,
+   "start": "^\\s*No\\.\\s+521\\s*$",
+   "nth": 1
+  }
+ ],
+ "56": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201340/volume-1340-I-22484-English.pdf",
+  {
+   "unts": true,
+   "annexes": true
+  }
+ ],
+ "57": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201184/volume-1184-I-18961-English.pdf",
+  {
+   "unts": true,
+   "annexes": true
+  }
+ ],
+ "58": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201050/volume-1050-I-15824-English.pdf",
+  {
+   "unts": true,
+   "annexes": true
+  }
+ ],
+ "71": [
+  "pdf",
+  "https://icsid.worldbank.org/sites/default/files/documents/ICSID_Convention.pdf",
+  {
+   "start": "PREAMBLE",
+   "cs": true,
+   "end": "REPORT OF\\s*\\n\\s*THE EXECUTIVE|ICSID ADMINISTRATIVE AND FINANCIAL REGULATIONS"
+  }
+ ],
+ "75": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20189/volume-189-I-2545-English.pdf",
+  {
+   "unts": true,
+   "start": "CONVENTION\\W?\\d?\\s+RELATING\\s+TO\\s+THE\\s+STATUS\\s+OF\\s+REFUGEES(?=[\\s\\S]{0,200}(PREAMBLE|HIGH\\s+CONTRACTING))"
+  }
+ ],
+ "77": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20360/volume-360-I-5158-English.pdf",
+  {
+   "unts": true,
+   "start": "CONVENTION\\W?\\d?\\s+RELATING\\s+TO\\s+THE\\s+STATUS\\s+OF\\s+STATELESS(?=[\\s\\S]{0,250}PREAMBLE)"
+  }
+ ],
+ "119": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20266/volume-266-I-3822-English.pdf",
+  {
+   "unts": true,
+   "start": "SUPPLEMENTARY\\W?\\d?\\s+CONVENTION\\W?\\d?\\s+ON\\s+THE\\s+ABOLITION(?=[\\s\\S]{0,500}(PREAMBLE|The\\s+States\\s+Parties))"
+  }
+ ],
+ "90": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20860/volume-860-I-12325-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "91": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%20974/volume-974-I-14118-English.pdf",
+  {
+   "unts": true
+  }
+ ],
+ "92": [
+  "pdf",
+  "https://treaties.un.org/doc/Publication/UNTS/Volume%201589/v1589.pdf",
+  {
+   "unts": true,
+   "start": "PROTOCOL FOR THE SUPPRESSION OF UNLAWFUL ACTS OF VIOLENCE",
+   "cs": true
+  }
+ ]
+}

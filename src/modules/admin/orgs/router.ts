@@ -9,7 +9,7 @@ import type { Tables, TablesUpdate } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
 import { sendPdf } from "../../../lib/pdf/document.js";
 import { findOrgInvoice, notifyOrgInvoice, orgInvoicePdf } from "../../orgs/invoice.js";
-import { orgInvoices, orgUsageFull } from "../../orgs/service.js";
+import { orgBilling, orgInvoices, orgUsageFull } from "../../orgs/service.js";
 
 // The team's Organizations page: university site licences, their IP ranges, pools and manual invoices.
 
@@ -17,6 +17,8 @@ export const adminOrgsRouter = Router();
 adminOrgsRouter.use(requireTeam);
 
 type OrgRow = Tables<"organizations">;
+/** What a new licence costs a year unless the team sets another price (the column's default too). */
+export const DEFAULT_ORG_PRICE = 2999;
 
 function addressBits(addr: string): { bits: bigint; width: number } | null {
   const v = isIP(addr);
@@ -73,6 +75,8 @@ const orgBody = z.object({
   activeUntil: z.iso.datetime({ offset: true }),
   status: z.enum(["active", "suspended"]),
   notes: z.string().max(4000),
+  price: z.number().int().min(0).max(100_000_000),
+  billingCycle: z.enum(["monthly", "yearly", "once"]),
 });
 type OrgBody = z.infer<typeof orgBody>;
 
@@ -96,6 +100,9 @@ async function shapeOf(o: OrgRow, contact: { id: string; public_id: string; name
     activeUntil: o.active_until,
     status: o.status,
     notes: o.notes,
+    price: o.price,
+    billingCycle: o.billing_cycle,
+    billing: await orgBilling(o),
     usage: await orgUsageFull(o.id),
   };
 }
@@ -119,13 +126,13 @@ adminOrgsRouter.get("/", requirePermission("plans.view"), async (_req, res) => {
   res.json({ organizations: await Promise.all(rows.map((o) => shapeOf(o, (o.contact_user_id && byId.get(o.contact_user_id)) || null))) });
 });
 
-adminOrgsRouter.post("/", requirePermission("plans.create"), validate("body", orgBody.partial({ contactEmail: true })), async (req, res) => {
+adminOrgsRouter.post("/", requirePermission("plans.create"), validate("body", orgBody.partial({ contactEmail: true, price: true, billingCycle: true })), async (req, res) => {
   const b = req.body as OrgBody;
   const contact = await contactId(b.contactEmail);
   const row = unwrap(
     await db
       .from("organizations")
-      .insert({ name: b.name, name_bn: b.nameBn ?? "", contact_user_id: contact ?? null, ip_ranges: b.ipRanges, monthly_questions: b.monthlyQuestions, monthly_pdfs: b.monthlyPdfs, active_until: b.activeUntil, status: b.status, notes: b.notes })
+      .insert({ name: b.name, name_bn: b.nameBn ?? "", contact_user_id: contact ?? null, ip_ranges: b.ipRanges, monthly_questions: b.monthlyQuestions, monthly_pdfs: b.monthlyPdfs, active_until: b.activeUntil, status: b.status, notes: b.notes, price: b.price ?? DEFAULT_ORG_PRICE, billing_cycle: b.billingCycle ?? "yearly" })
       .select("*")
       .single(),
   );
@@ -148,6 +155,8 @@ adminOrgsRouter.patch("/:id", requirePermission("plans.edit"), validate("params"
     ...(b.activeUntil !== undefined && { active_until: b.activeUntil, ...(new Date(b.activeUntil).getTime() !== new Date(before.active_until).getTime() && { reminded_at: null, reminded_1d_at: null }) }),
     ...(b.status !== undefined && { status: b.status }),
     ...(b.notes !== undefined && { notes: b.notes }),
+    ...(b.price !== undefined && { price: b.price }),
+    ...(b.billingCycle !== undefined && { billing_cycle: b.billingCycle }),
   };
   const row = Object.keys(patch).length ? unwrap(await db.from("organizations").update(patch).eq("id", before.id).select("*").single()) : before;
   const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
@@ -159,6 +168,8 @@ adminOrgsRouter.patch("/:id", requirePermission("plans.edit"), validate("params"
     ...(b.activeUntil !== undefined && new Date(b.activeUntil).getTime() !== new Date(before.active_until).getTime() ? [{ field: "activeUntil", from: before.active_until, to: b.activeUntil }] : []),
     ...(b.monthlyQuestions !== undefined && b.monthlyQuestions !== before.monthly_questions ? [{ field: "monthlyQuestions", from: before.monthly_questions, to: b.monthlyQuestions }] : []),
     ...(b.monthlyPdfs !== undefined && b.monthlyPdfs !== before.monthly_pdfs ? [{ field: "monthlyPdfs", from: before.monthly_pdfs, to: b.monthlyPdfs }] : []),
+    ...(b.price !== undefined && b.price !== before.price ? [{ field: "price", from: before.price, to: b.price }] : []),
+    ...(b.billingCycle !== undefined && b.billingCycle !== before.billing_cycle ? [{ field: "billingCycle", from: before.billing_cycle, to: b.billingCycle }] : []),
     ...(b.notes !== undefined && b.notes !== before.notes ? [{ field: "notes", from: before.notes, to: b.notes }] : []),
     ...(contact !== undefined && contact !== before.contact_user_id ? [{ field: "contact", from: before.contact_user_id, to: contact }] : []),
   ];

@@ -13,7 +13,7 @@ export const auditActions = {
   announcements: ["announcement.draft", "announcement.schedule", "announcement.send", "announcement.unschedule", "announcement.endBanner", "announcement.duplicate", "announcement.delete"],
   news: ["news.create", "news.edit", "news.publish", "news.unpublish", "news.delete"],
   audit: ["audit.export"],
-  settings: ["settings.accounts", "settings.contact", "settings.sms", "sms.match", "team.invite", "team.reinvite", "team.edit", "team.role", "team.permissions", "team.activate", "team.deactivate", "account.profile", "account.password"],
+  settings: ["settings.accounts", "settings.contact", "settings.sms", "sms.match", "team.invite", "team.reinvite", "team.edit", "team.role", "team.permissions", "team.activate", "team.deactivate", "role.create", "role.edit", "role.delete", "account.profile", "account.password"],
 } as const;
 
 export type AuditArea = keyof typeof auditActions;

@@ -397,28 +397,28 @@ isOneToOne: false
                   ]
                 },"intl_cases": {
                   Row: {
-                    "case_ref": string,"checked_at": string | null,"court": string,"created_at": string,"http_status": number | null,"id": string,"kind": string,"link_status": string,"name": string,"name_bn": string,"notes": string,"notes_bn": string,"number": number,"public_id": string,"published": boolean,"sort": number,"updated_at": string,"url": string,"year": number | null
+                    "body": string,"body_bn": string,"case_ref": string,"checked_at": string | null,"court": string,"created_at": string,"has_text": boolean | null,"http_status": number | null,"id": string,"kind": string,"link_status": string,"name": string,"name_bn": string,"notes": string,"notes_bn": string,"number": number,"public_id": string,"published": boolean,"sort": number,"source_url": string,"updated_at": string,"url": string,"year": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "case_ref"?: string,"checked_at"?: string | null,"court": string,"created_at"?: string,"http_status"?: number | null,"id"?: string,"kind": string,"link_status"?: string,"name": string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"sort"?: number,"updated_at"?: string,"url": string,"year"?: number | null
+                    "body"?: string,"body_bn"?: string,"case_ref"?: string,"checked_at"?: string | null,"court": string,"created_at"?: string,"has_text"?: never,"http_status"?: number | null,"id"?: string,"kind": string,"link_status"?: string,"name": string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"sort"?: number,"source_url"?: string,"updated_at"?: string,"url"?: string,"year"?: number | null
                   }
                   Update: {
-                    "case_ref"?: string,"checked_at"?: string | null,"court"?: string,"created_at"?: string,"http_status"?: number | null,"id"?: string,"kind"?: string,"link_status"?: string,"name"?: string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"sort"?: number,"updated_at"?: string,"url"?: string,"year"?: number | null
+                    "body"?: string,"body_bn"?: string,"case_ref"?: string,"checked_at"?: string | null,"court"?: string,"created_at"?: string,"has_text"?: never,"http_status"?: number | null,"id"?: string,"kind"?: string,"link_status"?: string,"name"?: string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"sort"?: number,"source_url"?: string,"updated_at"?: string,"url"?: string,"year"?: number | null
                   }
                   Relationships: [
                     
                   ]
                 },"intl_instruments": {
                   Row: {
-                    "category": string,"checked_at": string | null,"created_at": string,"http_status": number | null,"id": string,"link_status": string,"name": string,"name_bn": string,"notes": string,"notes_bn": string,"number": number,"public_id": string,"published": boolean,"publisher": string,"sort": number,"updated_at": string,"url": string,"year": number | null
+                    "body": string,"body_bn": string,"category": string,"checked_at": string | null,"created_at": string,"has_text": boolean | null,"http_status": number | null,"id": string,"link_status": string,"name": string,"name_bn": string,"notes": string,"notes_bn": string,"number": number,"public_id": string,"published": boolean,"publisher": string,"sort": number,"source_url": string,"updated_at": string,"url": string,"year": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"checked_at"?: string | null,"created_at"?: string,"http_status"?: number | null,"id"?: string,"link_status"?: string,"name": string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"publisher"?: string,"sort"?: number,"updated_at"?: string,"url": string,"year"?: number | null
+                    "body"?: string,"body_bn"?: string,"category": string,"checked_at"?: string | null,"created_at"?: string,"has_text"?: never,"http_status"?: number | null,"id"?: string,"link_status"?: string,"name": string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"publisher"?: string,"sort"?: number,"source_url"?: string,"updated_at"?: string,"url"?: string,"year"?: number | null
                   }
                   Update: {
-                    "category"?: string,"checked_at"?: string | null,"created_at"?: string,"http_status"?: number | null,"id"?: string,"link_status"?: string,"name"?: string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"publisher"?: string,"sort"?: number,"updated_at"?: string,"url"?: string,"year"?: number | null
+                    "body"?: string,"body_bn"?: string,"category"?: string,"checked_at"?: string | null,"created_at"?: string,"has_text"?: never,"http_status"?: number | null,"id"?: string,"link_status"?: string,"name"?: string,"name_bn"?: string,"notes"?: string,"notes_bn"?: string,"number"?: never,"public_id"?: never,"published"?: boolean,"publisher"?: string,"sort"?: number,"source_url"?: string,"updated_at"?: string,"url"?: string,"year"?: number | null
                   }
                   Relationships: [
                     
@@ -615,26 +615,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"payment_sms": {
-                  Row: {
-                    "amount": number | null,"body": string,"from_number": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"] | null,"note": string | null,"payment_id": string | null,"received_at": string,"sender": string,"source": string,"status": Database["public"]['Enums']["sms_status"],"trx_id": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "amount"?: number | null,"body": string,"from_number"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"note"?: string | null,"payment_id"?: string | null,"received_at"?: string,"sender"?: string,"source": string,"status"?: Database["public"]['Enums']["sms_status"],"trx_id"?: string | null
-                  }
-                  Update: {
-                    "amount"?: number | null,"body"?: string,"from_number"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"note"?: string | null,"payment_id"?: string | null,"received_at"?: string,"sender"?: string,"source"?: string,"status"?: Database["public"]['Enums']["sms_status"],"trx_id"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "payment_sms_payment_id_fkey"
-      columns: ["payment_id"]
-isOneToOne: false
-      referencedRelation: "payments"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"org_invoices": {
                   Row: {
                     "amount": number,"created_at": string,"created_by": string | null,"id": string,"method": string,"org_id": string,"paid_at": string,"period": string,"reference": string
@@ -657,14 +637,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "active_until": string,"contact_user_id": string | null,"created_at": string,"id": string,"ip_ranges": (unknown)[],"monthly_pdfs": number,"monthly_questions": number,"name": string,"name_bn": string,"notes": string,"number": number,"public_id": string,"reminded_1d_at": string | null,"reminded_at": string | null,"status": string,"updated_at": string
+                    "active_until": string,"billing_cycle": string,"contact_user_id": string | null,"created_at": string,"id": string,"ip_ranges": (unknown)[],"monthly_pdfs": number,"monthly_questions": number,"name": string,"name_bn": string,"notes": string,"number": number,"price": number,"public_id": string,"reminded_1d_at": string | null,"reminded_at": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_until": string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name": string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string
+                    "active_until": string,"billing_cycle"?: string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name": string,"name_bn"?: string,"notes"?: string,"number"?: number,"price"?: number,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active_until"?: string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name"?: string,"name_bn"?: string,"notes"?: string,"number"?: number,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string
+                    "active_until"?: string,"billing_cycle"?: string,"contact_user_id"?: string | null,"created_at"?: string,"id"?: string,"ip_ranges"?: (unknown)[],"monthly_pdfs"?: number,"monthly_questions"?: number,"name"?: string,"name_bn"?: string,"notes"?: string,"number"?: number,"price"?: number,"public_id"?: never,"reminded_1d_at"?: string | null,"reminded_at"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -672,6 +652,26 @@ isOneToOne: false
       columns: ["contact_user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_sms": {
+                  Row: {
+                    "amount": number | null,"body": string,"from_number": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"] | null,"note": string | null,"payment_id": string | null,"received_at": string,"sender": string,"source": string,"status": Database["public"]['Enums']["sms_status"],"trx_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"body": string,"from_number"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"note"?: string | null,"payment_id"?: string | null,"received_at"?: string,"sender"?: string,"source": string,"status"?: Database["public"]['Enums']["sms_status"],"trx_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number | null,"body"?: string,"from_number"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"note"?: string | null,"payment_id"?: string | null,"received_at"?: string,"sender"?: string,"source"?: string,"status"?: Database["public"]['Enums']["sms_status"],"trx_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_sms_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
       referencedColumns: ["id"]
     }
                   ]
@@ -1027,14 +1027,14 @@ isOneToOne: false
                   ]
                 },"team_members": {
                   Row: {
-                    "accepted_at": string | null,"active": boolean,"created_at": string,"email": string,"id": string,"invited_at": string | null,"invited_by": string | null,"member_no": number,"must_change_password": boolean,"name": string,"name_bn": string | null,"permissions": (string)[],"phone": string,"photo_url": string | null,"public_id": string,"role": Database["public"]['Enums']["team_role"],"signature": string,"signature_bn": string,"updated_at": string
+                    "accepted_at": string | null,"active": boolean,"created_at": string,"email": string,"id": string,"invited_at": string | null,"invited_by": string | null,"member_no": number,"must_change_password": boolean,"name": string,"name_bn": string | null,"permissions": (string)[],"phone": string,"photo_url": string | null,"public_id": string,"role": string,"signature": string,"signature_bn": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"active"?: boolean,"created_at"?: string,"email": string,"id": string,"invited_at"?: string | null,"invited_by"?: string | null,"member_no"?: never,"must_change_password"?: boolean,"name": string,"name_bn"?: string | null,"permissions"?: (string)[],"phone"?: string,"photo_url"?: string | null,"public_id"?: never,"role"?: Database["public"]['Enums']["team_role"],"signature"?: string,"signature_bn"?: string,"updated_at"?: string
+                    "accepted_at"?: string | null,"active"?: boolean,"created_at"?: string,"email": string,"id": string,"invited_at"?: string | null,"invited_by"?: string | null,"member_no"?: never,"must_change_password"?: boolean,"name": string,"name_bn"?: string | null,"permissions"?: (string)[],"phone"?: string,"photo_url"?: string | null,"public_id"?: never,"role"?: string,"signature"?: string,"signature_bn"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "accepted_at"?: string | null,"active"?: boolean,"created_at"?: string,"email"?: string,"id"?: string,"invited_at"?: string | null,"invited_by"?: string | null,"member_no"?: never,"must_change_password"?: boolean,"name"?: string,"name_bn"?: string | null,"permissions"?: (string)[],"phone"?: string,"photo_url"?: string | null,"public_id"?: never,"role"?: Database["public"]['Enums']["team_role"],"signature"?: string,"signature_bn"?: string,"updated_at"?: string
+                    "accepted_at"?: string | null,"active"?: boolean,"created_at"?: string,"email"?: string,"id"?: string,"invited_at"?: string | null,"invited_by"?: string | null,"member_no"?: never,"must_change_password"?: boolean,"name"?: string,"name_bn"?: string | null,"permissions"?: (string)[],"phone"?: string,"photo_url"?: string | null,"public_id"?: never,"role"?: string,"signature"?: string,"signature_bn"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1049,7 +1049,27 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "team_members"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_members_role_fkey"
+      columns: ["role"]
+isOneToOne: false
+      referencedRelation: "team_roles"
+      referencedColumns: ["key"]
     }
+                  ]
+                },"team_roles": {
+                  Row: {
+                    "builtin": boolean,"created_at": string,"key": string,"name": string,"name_bn": string,"permissions": (string)[],"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "builtin"?: boolean,"created_at"?: string,"key": string,"name": string,"name_bn"?: string,"permissions"?: (string)[],"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "builtin"?: boolean,"created_at"?: string,"key"?: string,"name"?: string,"name_bn"?: string,"permissions"?: (string)[],"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"ticket_events": {
                   Row: {

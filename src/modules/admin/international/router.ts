@@ -5,7 +5,7 @@ import { db } from "../../../lib/supabase.js";
 import { requirePermission, requireTeam } from "../../../middleware/auth.js";
 import { parsed, validate } from "../../../middleware/validate.js";
 import { logAudit } from "../../audit/service.js";
-import { adminCaseOf, adminInstrumentOf, caseKinds, instrumentCategories, intlCourts, linkStatuses } from "../../international/shared.js";
+import { adminCaseDetailOf, adminCaseOf, adminInstrumentDetailOf, adminInstrumentOf, caseKinds, instrumentCategories, intlCourts, linkStatuses } from "../../international/shared.js";
 
 // The team's side of international law (admin → Laws → International law), under the laws permissions: list with
 // search and filters, add, edit, hide from the site, delete. Instruments and cases share the routes by `kind`.
@@ -33,7 +33,9 @@ adminInternationalRouter.get("/:kind", validate("params", kindParam), validate("
   const q = parsed<z.infer<typeof listQuery>>(req, "query");
   // Both tables share every column but the group one; typed as instruments so the builder accepts either
   const groupCol = (kind === "instruments" ? "category" : "court") as "category";
-  let query = db.from(table(kind) as "intl_instruments").select("*", { count: "exact" });
+  // The texts stay out of the list; the editor loads one entry with its text (GET /:kind/:id)
+  const columns = `id,number,public_id,name,name_bn,year,url,link_status,notes,notes_bn,http_status,checked_at,sort,published,has_text,source_url,created_at,updated_at,${kind === "instruments" ? "category,publisher" : "court,case_ref,kind"}`;
+  let query = db.from(table(kind) as "intl_instruments").select(columns, { count: "exact" });
   if (q.group) query = query.eq(groupCol, q.group);
   if (q.status !== "all") query = query.eq("link_status", q.status);
   if (q.visibility !== "all") query = query.eq("published", q.visibility === "published");
@@ -68,7 +70,12 @@ const common = {
   name: z.string().trim().min(2).max(600),
   nameBn: z.string().trim().max(600).default(""),
   year: z.number().int().min(1600).max(2100).nullable().default(null),
-  url: z.url().max(1000),
+  // The official address, kept as the source note; the text itself is read on Lawsboi
+  url: z.union([z.url().max(1000), z.literal("")]).default(""),
+  // Left out (the list's show/hide toggle, which has no text in hand) keeps what is stored
+  sourceUrl: z.union([z.url().max(1000), z.literal("")]).optional(),
+  body: z.string().max(4_000_000).optional(),
+  bodyBn: z.string().max(4_000_000).optional(),
   linkStatus: z.enum(linkStatuses).default("pattern"),
   notes: z.string().trim().max(1000).default(""),
   notesBn: z.string().trim().max(1000).default(""),
@@ -81,14 +88,14 @@ const schemaOf = (kind: Kind) => (kind === "instruments" ? instrumentSchema : ca
 
 function rowOf(kind: Kind, body: unknown) {
   const b = body as z.infer<typeof instrumentSchema> & z.infer<typeof caseSchema>;
-  const base = { name: b.name, name_bn: b.nameBn, year: b.year, url: b.url, link_status: b.linkStatus, notes: b.notes, notes_bn: b.notesBn, sort: b.sort, published: b.published };
+  const base = { name: b.name, name_bn: b.nameBn, year: b.year, url: b.url, ...(b.sourceUrl !== undefined && { source_url: b.sourceUrl }), ...(b.body !== undefined && { body: b.body }), ...(b.bodyBn !== undefined && { body_bn: b.bodyBn }), link_status: b.linkStatus, notes: b.notes, notes_bn: b.notesBn, sort: b.sort, published: b.published };
   return kind === "instruments" ? { ...base, category: b.category, publisher: b.publisher } : { ...base, court: b.court, case_ref: b.ref, kind: b.kind };
 }
 
 /** Validates the body against the kind named in the address (the schema differs per kind). */
 const validateBody: RequestHandler = (req, res, next) => validate("body", schemaOf(parsed<{ kind: Kind }>(req, "params").kind) as ZodType)(req, res, next);
 
-const out = (kind: Kind, r: unknown) => (kind === "instruments" ? adminInstrumentOf(r as never) : adminCaseOf(r as never));
+const out = (kind: Kind, r: unknown) => (kind === "instruments" ? adminInstrumentDetailOf(r as never) : adminCaseDetailOf(r as never));
 const label = (r: { name: string; name_bn: string }) => ({ en: r.name, bn: r.name_bn || r.name });
 const auditType = (kind: Kind) => (kind === "instruments" ? "intl_instrument" : "intl_case");
 
@@ -100,6 +107,11 @@ adminInternationalRouter.post("/:kind", requirePermission("laws.add"), validate(
 });
 
 const find = async (kind: Kind, id: string) => unwrap(await db.from(table(kind)).select("*").eq("public_id", id).maybeSingle(), "That entry") as { id: string; public_id: string; name: string; name_bn: string };
+
+adminInternationalRouter.get("/:kind/:id", validate("params", idParam), async (req, res) => {
+  const { kind, id } = parsed<{ kind: Kind; id: string }>(req, "params");
+  res.json({ item: out(kind, await find(kind, id)) });
+});
 
 adminInternationalRouter.patch("/:kind/:id", requirePermission("laws.edit"), validate("params", idParam), validateBody, async (req, res) => {
   const { kind, id } = parsed<{ kind: Kind; id: string }>(req, "params");

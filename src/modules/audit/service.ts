@@ -15,7 +15,7 @@ export interface AuditInput {
 /** Money, access and data leaving the panel: marked so the audit page can count them on their own. */
 const sensitive = new Set([
   "payment.refund", "payment.export", "user.export", "user.deactivate", "plan.delete", "flag.off", "assistant.limits",
-  "settings.accounts", "team.role", "team.permissions", "team.deactivate", "account.password", "audit.export",
+  "settings.accounts", "team.role", "team.permissions", "role.edit", "role.delete", "team.deactivate", "account.password", "audit.export",
 ]);
 
 export async function logAudit(req: Request, input: AuditInput) {

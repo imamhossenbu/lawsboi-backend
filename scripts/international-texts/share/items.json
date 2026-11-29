@@ -1,0 +1,986 @@
+[
+ {
+  "number": 1,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to ICESCR (2008)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-international-covenant-economic-social-and-cultural"
+ },
+ {
+  "number": 2,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Second Optional Protocol to ICCPR, aiming at abolition of the death penalty (1989)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/second-optional-protocol-international-covenant-civil-and-political-rights"
+ },
+ {
+  "number": 3,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to CAT (2002)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-convention-against-torture-and-other-cruel"
+ },
+ {
+  "number": 4,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to CEDAW (1999)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-convention-elimination-all-forms-discrimination-against-women"
+ },
+ {
+  "number": 5,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to CRPD (2006)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-convention-rights-persons-disabilities"
+ },
+ {
+  "number": 6,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to CRC on the Sale of Children, Child Prostitution and Child Pornography (2000)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-convention-rights-child-sale-children-child"
+ },
+ {
+  "number": 7,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to CRC on the Involvement of Children in Armed Conflict (2000)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-convention-rights-child-involvement-children-armed"
+ },
+ {
+  "number": 8,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Optional Protocol to CRC on a Communications Procedure (2011)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/optional-protocol-convention-rights-child-communications-procedure"
+ },
+ {
+  "number": 9,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "Convention on the Rights of All Migrant Workers and Members of Their Families (1990)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-protection-rights-all-migrant-workers"
+ },
+ {
+  "number": 10,
+  "section": "A",
+  "sectionTitle": "International human rights law",
+  "raw": "International Convention for the Protection of All Persons from Enforced Disappearance (2006)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-protection-all-persons-enforced"
+ },
+ {
+  "number": 11,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Hague Convention II on Laws and Customs of War on Land (1899)",
+  "label": "ICRC IHL Database",
+  "url": "https://ihl-databases.icrc.org/en/ihl-treaties"
+ },
+ {
+  "number": 12,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Hague Convention IV Respecting the Laws and Customs of War on Land (1907)",
+  "label": "ICRC IHL Database",
+  "url": "https://ihl-databases.icrc.org/en/ihl-treaties"
+ },
+ {
+  "number": 13,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Hague Convention V Respecting Neutral Powers and Persons in Case of War on Land (1907)",
+  "label": "ICRC IHL Database",
+  "url": "https://ihl-databases.icrc.org/en/ihl-treaties"
+ },
+ {
+  "number": 14,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Hague Convention XIII Concerning the Rights and Duties of Neutral Powers in Naval War (1907)",
+  "label": "ICRC IHL Database",
+  "url": "https://ihl-databases.icrc.org/en/ihl-treaties"
+ },
+ {
+  "number": 15,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Additional Protocol III to the Geneva Conventions (2005)",
+  "label": "ICRC IHL Database",
+  "url": "https://ihl-databases.icrc.org/en/ihl-treaties"
+ },
+ {
+  "number": 16,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Convention on Certain Conventional Weapons (1980)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 17,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Protocol I to the CCW (Non-Detectable Fragments) (1980)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 18,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Protocol II to the CCW (Mines, Booby-Traps and Other Devices) (1980, amended 1996)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 19,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Protocol III to the CCW (Incendiary Weapons) (1980)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 20,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Protocol IV to the CCW (Blinding Laser Weapons) (1995)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 21,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Protocol V to the CCW (Explosive Remnants of War) (2003)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 22,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Arms Trade Treaty (2013)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 23,
+  "section": "B",
+  "sectionTitle": "International humanitarian law and armed conflict",
+  "raw": "Convention on the Prohibition of Military or Any Other Hostile Use of Environmental Modification Techniques (ENMOD) (1976)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 24,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Convention on the Prevention and Punishment of the Crime of Genocide (1948)",
+  "label": "UN",
+  "url": "https://www.un.org/en/genocideprevention/genocide-convention.shtml"
+ },
+ {
+  "number": 25,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Convention against Transnational Organized Crime (2000)",
+  "label": "UNODC",
+  "url": "https://www.unodc.org/unodc/en/organized-crime/intro/UNTOC.html"
+ },
+ {
+  "number": 26,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Protocol to Prevent, Suppress and Punish Trafficking in Persons, Especially Women and Children (2000)",
+  "label": "UNODC",
+  "url": "https://www.unodc.org/unodc/en/organized-crime/intro/UNTOC.html"
+ },
+ {
+  "number": 27,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Protocol against the Smuggling of Migrants by Land, Sea and Air (2000)",
+  "label": "UNODC",
+  "url": "https://www.unodc.org/unodc/en/organized-crime/intro/UNTOC.html"
+ },
+ {
+  "number": 28,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Protocol against the Illicit Manufacturing of and Trafficking in Firearms (2001)",
+  "label": "UNODC",
+  "url": "https://www.unodc.org/unodc/en/organized-crime/intro/UNTOC.html"
+ },
+ {
+  "number": 29,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "United Nations Convention against Corruption (2003)",
+  "label": "UNODC",
+  "url": "https://www.unodc.org/unodc/en/corruption/uncac.html"
+ },
+ {
+  "number": 30,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "International Convention for the Suppression of Terrorist Bombings (1997)",
+  "label": "UN",
+  "url": "https://www.un.org/counterterrorism/international-legal-instruments"
+ },
+ {
+  "number": 31,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "International Convention for the Suppression of the Financing of Terrorism (1999)",
+  "label": "UN",
+  "url": "https://www.un.org/counterterrorism/international-legal-instruments"
+ },
+ {
+  "number": 32,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "International Convention for the Suppression of Acts of Nuclear Terrorism (2005)",
+  "label": "UN",
+  "url": "https://www.un.org/counterterrorism/international-legal-instruments"
+ },
+ {
+  "number": 33,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Convention against Illicit Traffic in Narcotic Drugs and Psychotropic Substances (1988)",
+  "label": "UNODC",
+  "url": "https://www.unodc.org/unodc/en/treaties/index.html"
+ },
+ {
+  "number": 34,
+  "section": "C",
+  "sectionTitle": "International criminal law and transnational crime",
+  "raw": "Convention against Torture and Other Cruel, Inhuman or Degrading Treatment or Punishment (1984)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-against-torture-and-other-cruel-inhuman-or-degrading"
+ },
+ {
+  "number": 35,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "United Nations Framework Convention on Climate Change (1992)",
+  "label": "UNFCCC",
+  "url": "https://unfccc.int/process-and-meetings/what-is-the-united-nations-framework-convention-on-climate-change"
+ },
+ {
+  "number": 36,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Kyoto Protocol (1997)",
+  "label": "UNFCCC",
+  "url": "https://unfccc.int/kyoto_protocol"
+ },
+ {
+  "number": 37,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Paris Agreement (2015)",
+  "label": "UNFCCC",
+  "url": "https://unfccc.int/process-and-meetings/the-paris-agreement"
+ },
+ {
+  "number": 38,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Convention on Biological Diversity (1992)",
+  "label": "CBD",
+  "url": "https://www.cbd.int/convention/text/"
+ },
+ {
+  "number": 39,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Cartagena Protocol on Biosafety (2000)",
+  "label": "CBD",
+  "url": "https://bch.cbd.int/protocol"
+ },
+ {
+  "number": 40,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Nagoya Protocol on Access and Benefit-sharing (2010)",
+  "label": "CBD",
+  "url": "https://www.cbd.int/abs/"
+ },
+ {
+  "number": 41,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "CITES (1973)",
+  "label": "CITES",
+  "url": "https://cites.org/eng/disc/text.php"
+ },
+ {
+  "number": 42,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Convention on Wetlands of International Importance (Ramsar Convention) (1971)",
+  "label": "Ramsar",
+  "url": "https://www.ramsar.org/about/our-mission"
+ },
+ {
+  "number": 43,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Convention on the Conservation of Migratory Species of Wild Animals (1979)",
+  "label": "CMS",
+  "url": "https://www.cms.int/en/convention-text"
+ },
+ {
+  "number": 44,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Vienna Convention for the Protection of the Ozone Layer (1985)",
+  "label": "Ozone Secretariat",
+  "url": "https://ozone.unep.org/treaties/vienna-convention"
+ },
+ {
+  "number": 45,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Montreal Protocol on Substances that Deplete the Ozone Layer (1987)",
+  "label": "Ozone Secretariat",
+  "url": "https://ozone.unep.org/treaties/montreal-protocol"
+ },
+ {
+  "number": 46,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Basel Convention on Hazardous Wastes (1989)",
+  "label": "Basel Convention",
+  "url": "https://www.basel.int/TheConvention/Overview/TextoftheConvention/tabid/1275/Default.aspx"
+ },
+ {
+  "number": 47,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Rotterdam Convention (1998)",
+  "label": "Rotterdam Convention",
+  "url": "https://www.pic.int/TheConvention/Overview/TextoftheConvention/tabid/1048/Default.aspx"
+ },
+ {
+  "number": 48,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Stockholm Convention on Persistent Organic Pollutants (2001)",
+  "label": "Stockholm Convention",
+  "url": "https://www.pops.int/TheConvention/Overview/TextoftheConvention/tabid/2232/Default.aspx"
+ },
+ {
+  "number": 49,
+  "section": "D",
+  "sectionTitle": "International environmental law",
+  "raw": "Minamata Convention on Mercury (2013)",
+  "label": "Minamata Convention",
+  "url": "https://minamataconvention.org/en/resources/minamata-convention-mercury-text-and-annexes"
+ },
+ {
+  "number": 50,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "Convention on the Territorial Sea and the Contiguous Zone (1958)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 51,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "Convention on the High Seas (1958)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 52,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "Convention on Fishing and Conservation of the Living Resources of the High Seas (1958)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 53,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "Convention on the Continental Shelf (1958)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 54,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "Agreement relating to the Implementation of Part XI of UNCLOS (1994)",
+  "label": "UN",
+  "url": "https://www.un.org/depts/los/convention_agreements/texts/unclos/closindx.htm"
+ },
+ {
+  "number": 55,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "UN Fish Stocks Agreement (1995)",
+  "label": "UN",
+  "url": "https://www.un.org/depts/los/convention_agreements/convention_overview_fish_stocks.htm"
+ },
+ {
+  "number": 56,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "International Convention for the Prevention of Pollution from Ships (MARPOL 73/78)",
+  "label": "IMO",
+  "url": "https://www.imo.org/en/about/conventions/pages/international-convention-for-the-prevention-of-pollution-from-ships-(marpol).aspx"
+ },
+ {
+  "number": 57,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "International Convention for the Safety of Life at Sea (SOLAS) (1974)",
+  "label": "IMO",
+  "url": "https://www.imo.org/en/about/conventions/pages/international-convention-for-the-safety-of-life-at-sea-(solas),-1974.aspx"
+ },
+ {
+  "number": 58,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "Convention on the International Regulations for Preventing Collisions at Sea (COLREG) (1972)",
+  "label": "IMO",
+  "url": "https://www.imo.org/en/about/conventions/pages/colreg.aspx"
+ },
+ {
+  "number": 59,
+  "section": "E",
+  "sectionTitle": "Law of the sea and maritime law",
+  "raw": "International Convention on Salvage (1989)",
+  "label": "IMO",
+  "url": "https://www.imo.org/en/about/conventions/pages/international-convention-on-salvage.aspx"
+ },
+ {
+  "number": 60,
+  "section": "F",
+  "sectionTitle": "International diplomatic and consular law",
+  "raw": "Vienna Convention on Diplomatic Relations (1961)",
+  "label": "UN",
+  "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_1_1961.pdf"
+ },
+ {
+  "number": 61,
+  "section": "F",
+  "sectionTitle": "International diplomatic and consular law",
+  "raw": "Vienna Convention on Consular Relations (1963)",
+  "label": "UN",
+  "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_2_1963.pdf"
+ },
+ {
+  "number": 62,
+  "section": "F",
+  "sectionTitle": "International diplomatic and consular law",
+  "raw": "Convention on Special Missions (1969)",
+  "label": "UN",
+  "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_3_1969.pdf"
+ },
+ {
+  "number": 63,
+  "section": "F",
+  "sectionTitle": "International diplomatic and consular law",
+  "raw": "Vienna Convention on the Representation of States in their Relations with International Organizations of a Universal Character (1975)",
+  "label": "UN",
+  "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/5_1_1975.pdf"
+ },
+ {
+  "number": 64,
+  "section": "F",
+  "sectionTitle": "International diplomatic and consular law",
+  "raw": "Convention on the Prevention and Punishment of Crimes against Internationally Protected Persons, including Diplomatic Agents (1973)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 65,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "Marrakesh Agreement Establishing the World Trade Organization (1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/legal_e.htm"
+ },
+ {
+  "number": 66,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "General Agreement on Tariffs and Trade (GATT 1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/06-gatt_e.htm"
+ },
+ {
+  "number": 67,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "General Agreement on Trade in Services (GATS) (1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/26-gats_01_e.htm"
+ },
+ {
+  "number": 68,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "Agreement on Trade-Related Aspects of Intellectual Property Rights (TRIPS) (1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/27-trips_01_e.htm"
+ },
+ {
+  "number": 69,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "Agreement on the Application of Sanitary and Phytosanitary Measures (SPS) (1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/15-sps_01_e.htm"
+ },
+ {
+  "number": 70,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "Agreement on Technical Barriers to Trade (TBT) (1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/17-tbt_e.htm"
+ },
+ {
+  "number": 71,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "Convention on the Settlement of Investment Disputes between States and Nationals of Other States (ICSID) (1965)",
+  "label": "World Bank",
+  "url": "https://icsid.worldbank.org/resources/rules-and-regulations/convention/overview"
+ },
+ {
+  "number": 72,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "Convention on the Recognition and Enforcement of Foreign Arbitral Awards (New York Convention) (1958)",
+  "label": "UNCITRAL",
+  "url": "https://uncitral.un.org/en/texts/arbitration/conventions/foreign_arbitral_awards"
+ },
+ {
+  "number": 73,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "UNCITRAL Model Law on International Commercial Arbitration (1985, amended 2006)",
+  "label": "UNCITRAL",
+  "url": "https://uncitral.un.org/en/texts/arbitration/modellaw/commercial_arbitration"
+ },
+ {
+  "number": 74,
+  "section": "G",
+  "sectionTitle": "International trade, investment and economic law",
+  "raw": "United Nations Convention on Contracts for the International Sale of Goods (CISG) (1980)",
+  "label": "UNCITRAL",
+  "url": "https://uncitral.un.org/en/texts/salegoods/conventions/sale_of_goods/cisg"
+ },
+ {
+  "number": 75,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Convention relating to the Status of Refugees (1951)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/media/convention-and-protocol-relating-status-refugees"
+ },
+ {
+  "number": 76,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Protocol relating to the Status of Refugees (1967)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/media/convention-and-protocol-relating-status-refugees"
+ },
+ {
+  "number": 77,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Convention relating to the Status of Stateless Persons (1954)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/ibelong/convention-relating-status-stateless-persons-1954/"
+ },
+ {
+  "number": 78,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Convention on the Reduction of Statelessness (1961)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/ibelong/convention-reduction-statelessness-1961/"
+ },
+ {
+  "number": 79,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "OAU Convention Governing the Specific Aspects of Refugee Problems in Africa (1969)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/"
+ },
+ {
+  "number": 80,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Cartagena Declaration on Refugees (1984)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/"
+ },
+ {
+  "number": 81,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Global Compact for Safe, Orderly and Regular Migration (2018)",
+  "label": "UN",
+  "url": "https://refugeesmigrants.un.org/migration-compact"
+ },
+ {
+  "number": 82,
+  "section": "H",
+  "sectionTitle": "International refugee, migration and statelessness law",
+  "raw": "Global Compact on Refugees (2018)",
+  "label": "UNHCR",
+  "url": "https://www.unhcr.org/global-compact-refugees"
+ },
+ {
+  "number": 83,
+  "section": "I",
+  "sectionTitle": "International space law",
+  "raw": "Treaty on Principles Governing the Activities of States in the Exploration and Use of Outer Space (1967)",
+  "label": "UN",
+  "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/introouterspacetreaty.html"
+ },
+ {
+  "number": 84,
+  "section": "I",
+  "sectionTitle": "International space law",
+  "raw": "Agreement on the Rescue of Astronauts, the Return of Astronauts and the Return of Objects Launched into Outer Space (1968)",
+  "label": "UN",
+  "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/introrescueagreement.html"
+ },
+ {
+  "number": 85,
+  "section": "I",
+  "sectionTitle": "International space law",
+  "raw": "Convention on International Liability for Damage Caused by Space Objects (1972)",
+  "label": "UN",
+  "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/introliability-convention.html"
+ },
+ {
+  "number": 86,
+  "section": "I",
+  "sectionTitle": "International space law",
+  "raw": "Convention on Registration of Objects Launched into Outer Space (1975)",
+  "label": "UN",
+  "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/introregistration-convention.html"
+ },
+ {
+  "number": 87,
+  "section": "I",
+  "sectionTitle": "International space law",
+  "raw": "Agreement Governing the Activities of States on the Moon and Other Celestial Bodies (1979)",
+  "label": "UN",
+  "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/intromoon-agreement.html"
+ },
+ {
+  "number": 88,
+  "section": "J",
+  "sectionTitle": "International aviation law",
+  "raw": "Convention on International Civil Aviation (Chicago Convention) (1944)",
+  "label": "ICAO",
+  "url": "https://www.icao.int/publications/pages/doc7300.aspx"
+ },
+ {
+  "number": 89,
+  "section": "J",
+  "sectionTitle": "International aviation law",
+  "raw": "Convention for the Unification of Certain Rules for International Carriage by Air (Montreal Convention) (1999)",
+  "label": "ICAO",
+  "url": "https://www.icao.int/"
+ },
+ {
+  "number": 90,
+  "section": "J",
+  "sectionTitle": "International aviation law",
+  "raw": "Convention for the Suppression of Unlawful Seizure of Aircraft (Hague Convention) (1970)",
+  "label": "ICAO",
+  "url": "https://www.icao.int/"
+ },
+ {
+  "number": 91,
+  "section": "J",
+  "sectionTitle": "International aviation law",
+  "raw": "Convention for the Suppression of Unlawful Acts against the Safety of Civil Aviation (Montreal Convention) (1971)",
+  "label": "ICAO",
+  "url": "https://www.icao.int/"
+ },
+ {
+  "number": 92,
+  "section": "J",
+  "sectionTitle": "International aviation law",
+  "raw": "Protocol for the Suppression of Unlawful Acts of Violence at Airports Serving International Civil Aviation (1988)",
+  "label": "ICAO",
+  "url": "https://www.icao.int/"
+ },
+ {
+  "number": 93,
+  "section": "J",
+  "sectionTitle": "International aviation law",
+  "raw": "Beijing Convention on the Suppression of Unlawful Acts Relating to International Civil Aviation (2010)",
+  "label": "ICAO",
+  "url": "https://www.icao.int/"
+ },
+ {
+  "number": 94,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Paris Convention for the Protection of Industrial Property (1883)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/paris/"
+ },
+ {
+  "number": 95,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Berne Convention for the Protection of Literary and Artistic Works (1886)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/berne/"
+ },
+ {
+  "number": 96,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Madrid Agreement Concerning the International Registration of Marks (1891)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/madrid/"
+ },
+ {
+  "number": 97,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Patent Cooperation Treaty (1970)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/registration/pct/"
+ },
+ {
+  "number": 98,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Agreement on Trade-Related Aspects of Intellectual Property Rights (TRIPS) (1994)",
+  "label": "WTO",
+  "url": "https://www.wto.org/english/docs_e/legal_e/27-trips_01_e.htm"
+ },
+ {
+  "number": 99,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "WIPO Copyright Treaty (1996)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/wct/"
+ },
+ {
+  "number": 100,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "WIPO Performances and Phonograms Treaty (1996)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/wppt/"
+ },
+ {
+  "number": 101,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Beijing Treaty on Audiovisual Performances (2012)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/beijing/"
+ },
+ {
+  "number": 102,
+  "section": "K",
+  "sectionTitle": "International intellectual property law",
+  "raw": "Marrakesh Treaty to Facilitate Access to Published Works for Persons Who Are Blind or Visually Impaired (2013)",
+  "label": "WIPO",
+  "url": "https://www.wipo.int/treaties/en/ip/marrakesh/"
+ },
+ {
+  "number": 103,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "ILO Constitution (1919)",
+  "label": "ILO",
+  "url": "https://www.ilo.org/resource/other/ilo-constitution"
+ },
+ {
+  "number": 104,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Forced Labour Convention, 1930 (No. 29)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 105,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Freedom of Association and Protection of the Right to Organise Convention, 1948 (No. 87)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 106,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Right to Organise and Collective Bargaining Convention, 1949 (No. 98)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 107,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Equal Remuneration Convention, 1951 (No. 100)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 108,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Abolition of Forced Labour Convention, 1957 (No. 105)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 109,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Discrimination (Employment and Occupation) Convention, 1958 (No. 111)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 110,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Minimum Age Convention, 1973 (No. 138)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 111,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Worst Forms of Child Labour Convention, 1999 (No. 182)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 112,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Domestic Workers Convention, 2011 (No. 189)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 113,
+  "section": "L",
+  "sectionTitle": "International labour law",
+  "raw": "Violence and Harassment Convention, 2019 (No. 190)",
+  "label": "ILO NORMLEX",
+  "url": "https://normlex.ilo.org/"
+ },
+ {
+  "number": 114,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention on the Privileges and Immunities of the United Nations (1946)",
+  "label": "UN",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 115,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention on the Privileges and Immunities of the Specialized Agencies (1947)",
+  "label": "UN",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 116,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention on the Safety of United Nations and Associated Personnel (1994)",
+  "label": "UN",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 117,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention on the Prevention and Punishment of the Crime of Genocide (1948)",
+  "label": "UN",
+  "url": "https://www.un.org/en/genocideprevention/genocide-convention.shtml"
+ },
+ {
+  "number": 118,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Slavery Convention (1926)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 119,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Supplementary Convention on the Abolition of Slavery (1956)",
+  "label": "UN Treaty Collection",
+  "url": "https://treaties.un.org/"
+ },
+ {
+  "number": 120,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "International Convention on the Elimination of All Forms of Racial Discrimination (1965)",
+  "label": "UN OHCHR",
+  "url": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-convention-elimination-all-forms-racial"
+ },
+ {
+  "number": 121,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention on the Protection of the Underwater Cultural Heritage (2001)",
+  "label": "UNESCO",
+  "url": "https://www.unesco.org/en/underwater-heritage"
+ },
+ {
+  "number": 122,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention concerning the Protection of the World Cultural and Natural Heritage (1972)",
+  "label": "UNESCO",
+  "url": "https://whc.unesco.org/en/conventiontext/"
+ },
+ {
+  "number": 123,
+  "section": "M",
+  "sectionTitle": "Other important international instruments",
+  "raw": "Convention on the Means of Prohibiting and Preventing the Illicit Import, Export and Transfer of Ownership of Cultural Property (1970)",
+  "label": "UNESCO",
+  "url": "https://www.unesco.org/en/legal-affairs"
+ }
+]

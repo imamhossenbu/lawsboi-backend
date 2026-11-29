@@ -1,0 +1,8 @@
+{
+ "80": "Not a treaty, so it is not in the UN Treaty Series; the sites that publish it (UNHCR, OAS) turn automated downloads away (Cloudflare 403).",
+ "93": "ICAO's site turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found.",
+ "112": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found.",
+ "113": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found (in force only since 2021).",
+ "103": "The only openly downloadable copy (UN Treaty Series vol. 15, the 1946 Instrument of Amendment) prints the 1919 and the 1946 English texts side by side, and they could not be separated cleanly; the Constitution has also been amended several times since. ILO's own site turns automated downloads away (Cloudflare 403).",
+ "121": "UNESCO's site turns automated downloads away (Cloudflare 403), and the UN Treaty Series volume online (vol. 2562) holds only the registration record and the States' declarations, not the text."
+}

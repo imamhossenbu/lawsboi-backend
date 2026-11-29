@@ -79,6 +79,35 @@ export async function orgInvoices(orgId: string) {
   return (data ?? []).map((i) => ({ id: i.id, period: i.period.slice(0, 7), amount: i.amount, method: i.method, reference: i.reference, paidAt: i.paid_at }));
 }
 
+/* ---------------------------------------------------------------- billing */
+
+const dhakaMonth = (d: Date) => new Date(d.getTime() + 6 * 3_600_000).toISOString().slice(0, 7);
+
+/** What the campus owes for its current term and what it has paid towards it, from the invoices' months:
+ * yearly — the twelve months ending with the licence's end month; monthly — this month; once — every invoice. */
+export async function orgBilling(o: { id: string; price: number; billing_cycle: string; active_until: string }, now = new Date()) {
+  let from: string | null = null;
+  let to: string | null = null;
+  if (o.billing_cycle === "yearly") {
+    const end = new Date(o.active_until);
+    const start = new Date(end);
+    start.setUTCFullYear(start.getUTCFullYear() - 1);
+    // A licence ending on the 1st covers up to the month before
+    end.setTime(end.getTime() - 1);
+    from = dhakaMonth(new Date(start.getTime() + 1));
+    to = dhakaMonth(end);
+  } else if (o.billing_cycle === "monthly") {
+    from = to = dhakaMonth(now);
+  }
+  let query = db.from("org_invoices").select("amount").eq("org_id", o.id);
+  if (from) query = query.gte("period", `${from}-01`);
+  if (to) query = query.lte("period", `${to}-01`);
+  const { data, error } = await query;
+  if (error) throw new Error(`Database: ${error.message}`);
+  const paid = (data ?? []).reduce((sum, i) => sum + i.amount, 0);
+  return { paid, due: Math.max(0, o.price - paid), from, to };
+}
+
 /* -------------------------------------------------------------- reminders */
 
 const DAY = 86_400_000;

@@ -278,10 +278,16 @@ adminBillingRouter.get("/payments", requirePermission("payments.view"), validate
 /** The stat tiles and charts: this month's tallies by status and method, and twelve months of revenue by plan. */
 adminBillingRouter.get("/payments/figures", requirePermission("payments.view"), validate("query", z.object({ month: z.string().regex(/^\d{4}-\d{2}$/).optional() })), async (req, res) => {
   const { month } = parsed<{ month?: string }>(req, "query");
-  const [tallies, series, lastMonth] = await Promise.all([
+  const shown = month ?? new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 7);
+  // The month in Dhaka time, as UTC instants, for the university invoices paid in it
+  const starts = new Date(`${shown}-01T00:00:00+06:00`);
+  const ends = new Date(starts);
+  ends.setUTCMonth(ends.getUTCMonth() + 1);
+  const [tallies, series, lastMonth, orgPaid] = await Promise.all([
     db.rpc("payments_month_figures", { month: month ?? undefined }),
     db.rpc("dashboard_series", { months_back: 12 }),
     db.rpc("payments_month_figures", { month: previousMonth(month) }),
+    db.from("org_invoices").select("amount").gte("paid_at", starts.toISOString()).lt("paid_at", ends.toISOString()),
   ]);
   const empty = () => ({ count: 0, amount: 0 });
   const status = { verified: empty(), awaiting: empty(), rejected: empty(), refunded: empty() };
@@ -305,6 +311,8 @@ adminBillingRouter.get("/payments/figures", requirePermission("payments.view"), 
     status,
     byMethod,
     lastMonth: prev,
+    // University licence invoices paid this month: revenue, though not reader payments
+    organizations: { count: orgPaid.data?.length ?? 0, amount: (orgPaid.data ?? []).reduce((sum, i) => sum + i.amount, 0) },
     chart: {
       months: months.map((m) => m.month),
       byPlan: Object.fromEntries(

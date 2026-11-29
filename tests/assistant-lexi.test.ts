@@ -63,14 +63,14 @@ describe("international collection as sources", () => {
     expect(intlScore(corfu, ["corfu", "channel"])).toBeGreaterThan(intlScore(corfu, ["corfu", "albania", "mines", "strait"]));
   });
 
-  it("becomes an 'intl' source linking to the reader's international page", () => {
+  it("becomes an 'intl' source linking to its page on the reader site", () => {
     const { hit, ref } = intlHitOf(montreal);
-    expect(hit).toMatchObject({ kind: "intl", id: "INS-0073", href: "/international?q=Montreal%20Protocol%20on%20Substances%20that%20Deplete%20the%20Ozone%20Layer", url: montreal.url });
+    expect(hit).toMatchObject({ kind: "intl", id: "INS-0073", href: "/international/INS-0073", url: montreal.url });
     expect(hit.label.en).toBe("UNEP Ozone Secretariat, 1987");
     expect(ref.kind).toBe("intl");
     expect(ref.kind === "intl" && ref.text).toContain("Montreal Protocol on Substances that Deplete the Ozone Layer");
     const c = intlHitOf(corfu).hit;
-    expect(c.href).toBe("/international?tab=cases&q=Corfu%20Channel%20(United%20Kingdom%20v.%20Albania)");
+    expect(c.href).toBe(`/international/${corfu.public_id}`);
     expect(c.label.en).toBe("International Court of Justice, ICJ General List No. 1, 1949");
   });
 

@@ -28,7 +28,9 @@ const copy = {
 
 export interface Invite {
   name: string;
-  role: "admin" | "editor" | "support";
+  role: string;
+  /** The role's name in the mail's language, for a role the admins added */
+  roleName?: string;
   inviter: string;
   password: string;
   signInUrl: string;
@@ -36,7 +38,7 @@ export interface Invite {
 
 export function inviteMail(i: Invite, lang: Lang) {
   const m = copy[lang];
-  const role = m.roles[i.role];
+  const role = i.role in m.roles ? m.roles[i.role as keyof typeof m.roles] : (i.roleName ?? i.role);
   const subject = fill(m.subject, { inviter: i.inviter });
   const greeting = fill(m.greeting, { name: i.name });
   const intro = fill(m.intro, { inviter: i.inviter, role });

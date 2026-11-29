@@ -9,7 +9,9 @@ export type SubscriptionStatus = Enums<"subscription_status">;
 export type PaymentMethod = Enums<"payment_method">;
 export type PaymentStatus = Enums<"payment_status">;
 export type RejectReason = Enums<"reject_reason">;
-export type TeamRole = Enums<"team_role">;
+/** A key into team_roles: "admin", "editor", "support" or one the admins added. */
+export type TeamRole = string;
+export type TeamRoleRow = Tables<"team_roles">;
 export type TicketCategory = Enums<"ticket_category">;
 export type TicketPriority = Enums<"ticket_priority">;
 export type TicketStatus = Enums<"ticket_status">;

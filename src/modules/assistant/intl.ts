@@ -114,7 +114,8 @@ export function intlHitOf(row: IntlRow): { hit: SourceHit; ref: SourceRef } {
       label: { en: label, bn: label },
       context: instrument ? { en: "International law: instrument", bn: "আন্তর্জাতিক আইন: দলিল" } : { en: "International law: case", bn: "আন্তর্জাতিক আইন: মামলা" },
       snippet: { en: clip(row.notes, 240), bn: clip(row.notes_bn || row.notes, 240) },
-      href: `/international?${instrument ? "" : "tab=cases&"}q=${encodeURIComponent(row.name)}`,
+      // Read on Lawsboi itself
+      href: `/international/${row.public_id}`,
       url: row.url,
     },
     ref: { kind: "intl", text: intlText(row) },

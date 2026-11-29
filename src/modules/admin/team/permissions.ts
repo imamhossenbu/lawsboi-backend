@@ -1,4 +1,4 @@
-import type { TeamMemberRow, TeamRole } from "../../../types/rows.js";
+import type { TeamMemberRow } from "../../../types/rows.js";
 
 // The same catalogue as the admin panel's lib/admin/permissions.ts: what a team member may do, action by action.
 // "view" opens a part of the panel; every other action in that part needs it. Keep the two files in step.
@@ -33,7 +33,8 @@ const known = new Set<string>(allActions);
 export const isAction = (value: string): value is Action => known.has(value);
 
 /** What each role starts with; an admin can then grant or take away any action per person. */
-export const presets: Record<TeamRole, Action[]> = {
+/** The built-in roles' starting sets (the defaults their team_roles rows were seeded with). */
+export const presets: Record<"admin" | "editor" | "support", Action[]> = {
   admin: allActions,
   editor: [
     "dashboard.view",

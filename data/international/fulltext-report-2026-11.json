@@ -1,0 +1,963 @@
+{
+ "generated": "2026-11-29",
+ "fetched": 115,
+ "failed": 6,
+ "items": [
+  {
+   "number": 1,
+   "name": "Optional Protocol to the International Covenant on Economic, Social and Cultural Rights",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/63/117",
+   "characters": 21073,
+   "quality": "clean"
+  },
+  {
+   "number": 2,
+   "name": "Second Optional Protocol to the International Covenant on Civil and Political Rights, aiming at the abolition of the death penalty",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201642/v1642.pdf",
+   "characters": 6006,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 3,
+   "name": "Optional Protocol to the Convention against Torture and Other Cruel, Inhuman or Degrading Treatment or Punishment",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/57/199",
+   "characters": 28725,
+   "quality": "clean"
+  },
+  {
+   "number": 4,
+   "name": "Optional Protocol to the Convention on the Elimination of All Forms of Discrimination against Women",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/54/4",
+   "characters": 11869,
+   "quality": "clean"
+  },
+  {
+   "number": 5,
+   "name": "Optional Protocol to the Convention on the Rights of Persons with Disabilities",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/61/106",
+   "characters": 9407,
+   "quality": "clean"
+  },
+  {
+   "number": 6,
+   "name": "Optional Protocol to the Convention on the Rights of the Child on the sale of children, child prostitution and child pornography",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/54/263",
+   "characters": 20070,
+   "quality": "clean"
+  },
+  {
+   "number": 7,
+   "name": "Optional Protocol to the Convention on the Rights of the Child on the involvement of children in armed conflict",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/crc-opac-2000",
+   "characters": 13408,
+   "quality": "clean"
+  },
+  {
+   "number": 8,
+   "name": "Optional Protocol to the Convention on the Rights of the Child on a communications procedure",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/66/138",
+   "characters": 21516,
+   "quality": "clean"
+  },
+  {
+   "number": 9,
+   "name": "International Convention on the Protection of the Rights of All Migrant Workers and Members of Their Families",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%202220/v2220.pdf",
+   "characters": 89817,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 10,
+   "name": "International Convention for the Protection of All Persons from Enforced Disappearance",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/cped-2006",
+   "characters": 44851,
+   "quality": "clean"
+  },
+  {
+   "number": 11,
+   "name": "Hague Convention (II) with Respect to the Laws and Customs of War on Land and its annex: Regulations concerning the Laws and Customs of War on Land",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-ii-1899",
+   "characters": 24438,
+   "quality": "clean"
+  },
+  {
+   "number": 12,
+   "name": "Hague Convention (IV) respecting the Laws and Customs of War on Land and its annex: Regulations concerning the Laws and Customs of War on Land",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-iv-1907",
+   "characters": 26334,
+   "quality": "clean"
+  },
+  {
+   "number": 13,
+   "name": "Hague Convention (V) respecting the Rights and Duties of Neutral Powers and Persons in Case of War on Land",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-v-1907",
+   "characters": 10097,
+   "quality": "clean"
+  },
+  {
+   "number": 14,
+   "name": "Hague Convention (XIII) concerning the Rights and Duties of Neutral Powers in Naval War",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/hague-conv-xiii-1907",
+   "characters": 14411,
+   "quality": "clean"
+  },
+  {
+   "number": 15,
+   "name": "Protocol additional to the Geneva Conventions of 12 August 1949, and relating to the Adoption of an Additional Distinctive Emblem (Protocol III)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/apiii-2005",
+   "characters": 11914,
+   "quality": "clean"
+  },
+  {
+   "number": 16,
+   "name": "Convention on Prohibitions or Restrictions on the Use of Certain Conventional Weapons Which May Be Deemed to Be Excessively Injurious or to Have Indiscriminate Effects (CCW)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/ccw-1980",
+   "characters": 15133,
+   "quality": "clean"
+  },
+  {
+   "number": 17,
+   "name": "Protocol on Non-Detectable Fragments (Protocol I to the CCW)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/ccw-protocol-i-1980",
+   "characters": 150,
+   "quality": "clean"
+  },
+  {
+   "number": 18,
+   "name": "Protocol on Prohibitions or Restrictions on the Use of Mines, Booby-Traps and Other Devices (Protocol II to the CCW, as amended on 3 May 1996)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/ccw-amended-protocol-ii-1996",
+   "characters": 35766,
+   "quality": "clean"
+  },
+  {
+   "number": 19,
+   "name": "Protocol on Prohibitions or Restrictions on the Use of Incendiary Weapons (Protocol III to the CCW)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/ccw-protocol-iii-1980",
+   "characters": 3171,
+   "quality": "clean"
+  },
+  {
+   "number": 20,
+   "name": "Protocol on Blinding Laser Weapons (Protocol IV to the CCW)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/ccw-protocol-iv",
+   "characters": 1138,
+   "quality": "clean"
+  },
+  {
+   "number": 21,
+   "name": "Protocol on Explosive Remnants of War (Protocol V to the CCW)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/ccw-protocol-v",
+   "characters": 25251,
+   "quality": "clean"
+  },
+  {
+   "number": 22,
+   "name": "Arms Trade Treaty",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/att-2013",
+   "characters": 30669,
+   "quality": "clean"
+  },
+  {
+   "number": 23,
+   "name": "Convention on the Prohibition of Military or Any Other Hostile Use of Environmental Modification Techniques (ENMOD)",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/enmod-1976",
+   "characters": 13923,
+   "quality": "clean"
+  },
+  {
+   "number": 24,
+   "name": "Convention on the Prevention and Punishment of the Crime of Genocide",
+   "status": "fetched",
+   "url": "https://ihl-databases.icrc.org/en/ihl-treaties/genocide-conv-1948",
+   "characters": 7115,
+   "quality": "clean"
+  },
+  {
+   "number": 25,
+   "name": "United Nations Convention against Transnational Organized Crime",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/55/25",
+   "characters": 80646,
+   "quality": "clean"
+  },
+  {
+   "number": 26,
+   "name": "Protocol to Prevent, Suppress and Punish Trafficking in Persons, Especially Women and Children, supplementing the United Nations Convention against Transnational Organized Crime",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/55/25",
+   "characters": 22650,
+   "quality": "clean"
+  },
+  {
+   "number": 27,
+   "name": "Protocol against the Smuggling of Migrants by Land, Sea and Air, supplementing the United Nations Convention against Transnational Organized Crime",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/55/25",
+   "characters": 31128,
+   "quality": "clean"
+  },
+  {
+   "number": 28,
+   "name": "Protocol against the Illicit Manufacturing of and Trafficking in Firearms, Their Parts and Components and Ammunition, supplementing the United Nations Convention against Transnational Organized Crime",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/55/255",
+   "characters": 25216,
+   "quality": "clean"
+  },
+  {
+   "number": 29,
+   "name": "United Nations Convention against Corruption",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/58/4",
+   "characters": 120017,
+   "quality": "clean"
+  },
+  {
+   "number": 30,
+   "name": "International Convention for the Suppression of Terrorist Bombings",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/52/164",
+   "characters": 24598,
+   "quality": "clean"
+  },
+  {
+   "number": 31,
+   "name": "International Convention for the Suppression of the Financing of Terrorism",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/db/Terrorism/english-18-11.pdf",
+   "characters": 34021,
+   "quality": "clean"
+  },
+  {
+   "number": 32,
+   "name": "International Convention for the Suppression of Acts of Nuclear Terrorism",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/db/Terrorism/english-18-15.pdf",
+   "characters": 34017,
+   "quality": "clean"
+  },
+  {
+   "number": 33,
+   "name": "United Nations Convention against Illicit Traffic in Narcotic Drugs and Psychotropic Substances",
+   "status": "fetched",
+   "url": "https://www.unodc.org/pdf/convention_1988_en.pdf",
+   "characters": 85811,
+   "quality": "clean"
+  },
+  {
+   "number": 34,
+   "name": "Convention against Torture and Other Cruel, Inhuman or Degrading Treatment or Punishment",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201465/volume-1465-I-24841-English.pdf",
+   "characters": 31736,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 35,
+   "name": "United Nations Framework Convention on Climate Change",
+   "status": "fetched",
+   "url": "https://unfccc.int/resource/docs/convkp/conveng.pdf",
+   "characters": 56370,
+   "quality": "clean"
+  },
+  {
+   "number": 36,
+   "name": "Kyoto Protocol to the United Nations Framework Convention on Climate Change",
+   "status": "fetched",
+   "url": "https://unfccc.int/resource/docs/convkp/kpeng.pdf",
+   "characters": 55196,
+   "quality": "clean"
+  },
+  {
+   "number": 37,
+   "name": "Paris Agreement",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=FCCC/CP/2015/10/Add.1",
+   "characters": 49420,
+   "quality": "clean"
+  },
+  {
+   "number": 38,
+   "name": "Convention on Biological Diversity",
+   "status": "fetched",
+   "url": "https://www.cbd.int/doc/legal/cbd-en.pdf",
+   "characters": 66202,
+   "quality": "clean"
+  },
+  {
+   "number": 39,
+   "name": "Cartagena Protocol on Biosafety to the Convention on Biological Diversity",
+   "status": "fetched",
+   "url": "https://www.cbd.int/doc/legal/cartagena-protocol-en.pdf",
+   "characters": 64271,
+   "quality": "clean"
+  },
+  {
+   "number": 40,
+   "name": "Nagoya Protocol on Access to Genetic Resources and the Fair and Equitable Sharing of Benefits Arising from their Utilization to the Convention on Biological Diversity",
+   "status": "fetched",
+   "url": "https://www.cbd.int/abs/doc/protocol/nagoya-protocol-en.pdf",
+   "characters": 56192,
+   "quality": "clean"
+  },
+  {
+   "number": 41,
+   "name": "Convention on International Trade in Endangered Species of Wild Fauna and Flora (CITES)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20993/volume-993-I-14537-English.pdf",
+   "characters": 41022,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 42,
+   "name": "Convention on Wetlands of International Importance especially as Waterfowl Habitat (Ramsar Convention)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20996/volume-996-I-14583-English.pdf",
+   "characters": 11985,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 43,
+   "name": "Convention on the Conservation of Migratory Species of Wild Animals",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201651/v1651.pdf",
+   "characters": 30075,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 44,
+   "name": "Vienna Convention for the Protection of the Ozone Layer",
+   "status": "fetched",
+   "url": "https://ozone.unep.org/treaties/vienna-convention/vienna-convention-protection-ozone-layer",
+   "characters": 40059,
+   "quality": "clean"
+  },
+  {
+   "number": 45,
+   "name": "Montreal Protocol on Substances that Deplete the Ozone Layer",
+   "status": "fetched",
+   "url": "https://ozone.unep.org/treaties/montreal-protocol/montreal-protocol-substances-deplete-ozone-layer",
+   "characters": 91474,
+   "quality": "clean"
+  },
+  {
+   "number": 46,
+   "name": "Basel Convention on the Control of Transboundary Movements of Hazardous Wastes and their Disposal",
+   "status": "fetched",
+   "url": "https://www.basel.int/Portals/4/Basel%20Convention/docs/text/BaselConventionText-e.pdf",
+   "characters": 144259,
+   "quality": "clean"
+  },
+  {
+   "number": 47,
+   "name": "Rotterdam Convention on the Prior Informed Consent Procedure for Certain Hazardous Chemicals and Pesticides in International Trade",
+   "status": "fetched",
+   "url": "https://www.pic.int/Portals/5/download.aspx?e=UNEP-FAO-RC-CONVTEXT-2025.English.pdf",
+   "characters": 84006,
+   "quality": "clean"
+  },
+  {
+   "number": 48,
+   "name": "Stockholm Convention on Persistent Organic Pollutants",
+   "status": "fetched",
+   "url": "https://www.pops.int/Portals/0/download.aspx?e=UNEP-POPS-COP-CONVTEXT-2025.English.pdf",
+   "characters": 151326,
+   "quality": "clean"
+  },
+  {
+   "number": 49,
+   "name": "Minamata Convention on Mercury",
+   "status": "fetched",
+   "url": "https://minamataconvention.org/en/download/file/8db7f19b-597a-45cc-af46-08a9c2961be5%3Ffilename%3DMinamata-Convention-booklet-Oct2024-EN.pdf",
+   "characters": 115603,
+   "quality": "clean"
+  },
+  {
+   "number": 50,
+   "name": "Convention on the Territorial Sea and the Contiguous Zone",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/8_1_1958_territorial_sea.pdf",
+   "characters": 17524,
+   "quality": "clean"
+  },
+  {
+   "number": 51,
+   "name": "Convention on the High Seas",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/8_1_1958_high_seas.pdf",
+   "characters": 19876,
+   "quality": "clean"
+  },
+  {
+   "number": 52,
+   "name": "Convention on Fishing and Conservation of the Living Resources of the High Seas",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/8_1_1958_fishing.pdf",
+   "characters": 16332,
+   "quality": "clean"
+  },
+  {
+   "number": 53,
+   "name": "Convention on the Continental Shelf",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/8_1_1958_continental_shelf.pdf",
+   "characters": 9352,
+   "quality": "clean"
+  },
+  {
+   "number": 54,
+   "name": "Agreement relating to the Implementation of Part XI of the United Nations Convention on the Law of the Sea of 10 December 1982",
+   "status": "fetched",
+   "url": "https://www.un.org/depts/los/convention_agreements/texts/agreement_part_xi/agreement_part_xi.htm",
+   "characters": 46813,
+   "quality": "clean"
+  },
+  {
+   "number": 55,
+   "name": "Agreement for the Implementation of the Provisions of the United Nations Convention on the Law of the Sea of 10 December 1982 relating to the Conservation and Management of Straddling Fish Stocks and Highly Migratory Fish Stocks (UN Fish Stocks Agreement)",
+   "status": "fetched",
+   "url": "https://www.un.org/depts/los/convention_agreements/texts/fish_stocks_agreement/CONF164_37.htm",
+   "characters": 87319,
+   "quality": "clean"
+  },
+  {
+   "number": 56,
+   "name": "International Convention for the Prevention of Pollution from Ships (MARPOL), as modified by the Protocol of 1978",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201340/volume-1340-I-22484-English.pdf",
+   "characters": 329603,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 57,
+   "name": "International Convention for the Safety of Life at Sea (SOLAS)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201184/volume-1184-I-18961-English.pdf",
+   "characters": 562345,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 58,
+   "name": "Convention on the International Regulations for Preventing Collisions at Sea (COLREG)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201050/volume-1050-I-15824-English.pdf",
+   "characters": 73365,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 59,
+   "name": "International Convention on Salvage",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201953/v1953.pdf",
+   "characters": 21436,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 60,
+   "name": "Vienna Convention on Diplomatic Relations",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_1_1961.pdf",
+   "characters": 32029,
+   "quality": "clean"
+  },
+  {
+   "number": 61,
+   "name": "Vienna Convention on Consular Relations",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_2_1963.pdf",
+   "characters": 63387,
+   "quality": "clean"
+  },
+  {
+   "number": 62,
+   "name": "Convention on Special Missions",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_3_1969.pdf",
+   "characters": 39757,
+   "quality": "clean"
+  },
+  {
+   "number": 63,
+   "name": "Vienna Convention on the Representation of States in their Relations with International Organizations of a Universal Character",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/5_1_1975.pdf",
+   "characters": 74944,
+   "quality": "clean"
+  },
+  {
+   "number": 64,
+   "name": "Convention on the Prevention and Punishment of Crimes against Internationally Protected Persons, including Diplomatic Agents",
+   "status": "fetched",
+   "url": "https://legal.un.org/ilc/texts/instruments/english/conventions/9_4_1973.pdf",
+   "characters": 12838,
+   "quality": "clean"
+  },
+  {
+   "number": 65,
+   "name": "Marrakesh Agreement Establishing the World Trade Organization",
+   "status": "fetched",
+   "url": "https://www.wto.org/english/docs_e/legal_e/04-wto.pdf",
+   "characters": 30528,
+   "quality": "clean"
+  },
+  {
+   "number": 66,
+   "name": "General Agreement on Tariffs and Trade 1994 (GATT 1994)",
+   "status": "fetched",
+   "url": "https://www.wto.org/english/docs_e/legal_e/06-gatt.pdf",
+   "characters": 6074,
+   "quality": "clean"
+  },
+  {
+   "number": 67,
+   "name": "General Agreement on Trade in Services (GATS)",
+   "status": "fetched",
+   "url": "https://www.wto.org/english/docs_e/legal_e/26-gats.pdf",
+   "characters": 80102,
+   "quality": "clean"
+  },
+  {
+   "number": 68,
+   "name": "Agreement on Trade-Related Aspects of Intellectual Property Rights (TRIPS Agreement)",
+   "status": "fetched",
+   "url": "https://www.wto.org/english/docs_e/legal_e/27-trips.pdf",
+   "characters": 84933,
+   "quality": "clean"
+  },
+  {
+   "number": 69,
+   "name": "Agreement on the Application of Sanitary and Phytosanitary Measures (SPS Agreement)",
+   "status": "fetched",
+   "url": "https://www.wto.org/english/docs_e/legal_e/15-sps.pdf",
+   "characters": 36746,
+   "quality": "clean"
+  },
+  {
+   "number": 70,
+   "name": "Agreement on Technical Barriers to Trade (TBT Agreement)",
+   "status": "fetched",
+   "url": "https://www.wto.org/english/docs_e/legal_e/17-tbt.pdf",
+   "characters": 58507,
+   "quality": "clean"
+  },
+  {
+   "number": 71,
+   "name": "Convention on the Settlement of Investment Disputes between States and Nationals of Other States (ICSID)",
+   "status": "fetched",
+   "url": "https://icsid.worldbank.org/sites/default/files/documents/ICSID_Convention.pdf",
+   "characters": 42199,
+   "quality": "clean"
+  },
+  {
+   "number": 72,
+   "name": "Convention on the Recognition and Enforcement of Foreign Arbitral Awards (New York Convention)",
+   "status": "fetched",
+   "url": "https://uncitral.un.org/sites/uncitral.un.org/files/media-documents/uncitral/en/new-york-convention-e.pdf",
+   "characters": 38574,
+   "quality": "clean"
+  },
+  {
+   "number": 73,
+   "name": "UNCITRAL Model Law on International Commercial Arbitration (with amendments as adopted in 2006)",
+   "status": "fetched",
+   "url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/19-09955_e_ebook.pdf",
+   "characters": 108558,
+   "quality": "clean"
+  },
+  {
+   "number": 74,
+   "name": "United Nations Convention on Contracts for the International Sale of Goods (CISG)",
+   "status": "fetched",
+   "url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/19-09951_e_ebook.pdf",
+   "characters": 110085,
+   "quality": "clean"
+  },
+  {
+   "number": 75,
+   "name": "Convention relating to the Status of Refugees",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20189/volume-189-I-2545-English.pdf",
+   "characters": 35602,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 76,
+   "name": "Protocol relating to the Status of Refugees",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20606/volume-606-I-8791-English.pdf",
+   "characters": 8897,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 77,
+   "name": "Convention relating to the Status of Stateless Persons",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20360/volume-360-I-5158-English.pdf",
+   "characters": 35872,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 78,
+   "name": "Convention on the Reduction of Statelessness",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20989/volume-989-I-14458-English.pdf",
+   "characters": 19404,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 79,
+   "name": "OAU Convention Governing the Specific Aspects of Refugee Problems in Africa",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201001/v1001.pdf",
+   "characters": 15077,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 80,
+   "name": "Cartagena Declaration on Refugees",
+   "status": "failed",
+   "reason": "Not a treaty, so it is not in the UN Treaty Series; the sites that publish it (UNHCR, OAS) turn automated downloads away (Cloudflare 403)."
+  },
+  {
+   "number": 81,
+   "name": "Global Compact for Safe, Orderly and Regular Migration",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/73/195",
+   "characters": 122204,
+   "quality": "clean"
+  },
+  {
+   "number": 82,
+   "name": "Global Compact on Refugees",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/73/12(PARTII)",
+   "characters": 88566,
+   "quality": "clean"
+  },
+  {
+   "number": 83,
+   "name": "Treaty on Principles Governing the Activities of States in the Exploration and Use of Outer Space, including the Moon and Other Celestial Bodies (Outer Space Treaty)",
+   "status": "fetched",
+   "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/outerspacetreaty.html",
+   "characters": 16207,
+   "quality": "clean"
+  },
+  {
+   "number": 84,
+   "name": "Agreement on the Rescue of Astronauts, the Return of Astronauts and the Return of Objects Launched into Outer Space",
+   "status": "fetched",
+   "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/rescueagreement.html",
+   "characters": 10464,
+   "quality": "clean"
+  },
+  {
+   "number": 85,
+   "name": "Convention on International Liability for Damage Caused by Space Objects",
+   "status": "fetched",
+   "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/liability-convention.html",
+   "characters": 21420,
+   "quality": "clean"
+  },
+  {
+   "number": 86,
+   "name": "Convention on Registration of Objects Launched into Outer Space",
+   "status": "fetched",
+   "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/registration-convention.html",
+   "characters": 12342,
+   "quality": "clean"
+  },
+  {
+   "number": 87,
+   "name": "Agreement Governing the Activities of States on the Moon and Other Celestial Bodies",
+   "status": "fetched",
+   "url": "https://www.unoosa.org/oosa/en/ourwork/spacelaw/treaties/moon-agreement.html",
+   "characters": 24800,
+   "quality": "clean"
+  },
+  {
+   "number": 88,
+   "name": "Convention on International Civil Aviation (Chicago Convention)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%2015/v15.pdf",
+   "characters": 61297,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 89,
+   "name": "Convention for the Unification of Certain Rules for International Carriage by Air (Montreal Convention, 1999)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%202242/v2242.pdf",
+   "characters": 55602,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 90,
+   "name": "Convention for the Suppression of Unlawful Seizure of Aircraft (Hague Convention, 1970)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20860/volume-860-I-12325-English.pdf",
+   "characters": 13475,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 91,
+   "name": "Convention for the Suppression of Unlawful Acts against the Safety of Civil Aviation (Montreal Convention, 1971)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20974/volume-974-I-14118-English.pdf",
+   "characters": 16125,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 92,
+   "name": "Protocol for the Suppression of Unlawful Acts of Violence at Airports Serving International Civil Aviation, supplementary to the Montreal Convention of 1971",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201589/v1589.pdf",
+   "characters": 7615,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 93,
+   "name": "Convention on the Suppression of Unlawful Acts Relating to International Civil Aviation (Beijing Convention)",
+   "status": "failed",
+   "reason": "ICAO's site turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found."
+  },
+  {
+   "number": 94,
+   "name": "Paris Convention for the Protection of Industrial Property",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/288514",
+   "characters": 70930,
+   "quality": "clean"
+  },
+  {
+   "number": 95,
+   "name": "Berne Convention for the Protection of Literary and Artistic Works",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/283698",
+   "characters": 100349,
+   "quality": "clean"
+  },
+  {
+   "number": 96,
+   "name": "Madrid Agreement Concerning the International Registration of Marks",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/283530",
+   "characters": 45392,
+   "quality": "clean"
+  },
+  {
+   "number": 97,
+   "name": "Patent Cooperation Treaty",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/288637",
+   "characters": 105136,
+   "quality": "clean"
+  },
+  {
+   "number": 99,
+   "name": "WIPO Copyright Treaty",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/295157",
+   "characters": 21363,
+   "quality": "clean"
+  },
+  {
+   "number": 100,
+   "name": "WIPO Performances and Phonograms Treaty",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/295477",
+   "characters": 32221,
+   "quality": "clean"
+  },
+  {
+   "number": 101,
+   "name": "Beijing Treaty on Audiovisual Performances",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/295837",
+   "characters": 24097,
+   "quality": "clean"
+  },
+  {
+   "number": 102,
+   "name": "Marrakesh Treaty to Facilitate Access to Published Works for Persons Who Are Blind or Visually Impaired",
+   "status": "fetched",
+   "url": "https://www.wipo.int/wipolex/en/text/301016",
+   "characters": 22928,
+   "quality": "clean"
+  },
+  {
+   "number": 103,
+   "name": "Constitution of the International Labour Organization",
+   "status": "failed",
+   "reason": "The only openly downloadable copy (UN Treaty Series vol. 15, the 1946 Instrument of Amendment) prints the 1919 and the 1946 English texts side by side, and they could not be separated cleanly; the Constitution has also been amended several times since. ILO's own site turns automated downloads away (Cloudflare 403)."
+  },
+  {
+   "number": 104,
+   "name": "Forced Labour Convention, 1930 (No. 29)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%2039/volume-39-I-612-English.pdf",
+   "characters": 26819,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 105,
+   "name": "Freedom of Association and Protection of the Right to Organise Convention, 1948 (No. 87)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%2068/volume-68-I-881-English.pdf",
+   "characters": 13024,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 106,
+   "name": "Right to Organise and Collective Bargaining Convention, 1949 (No. 98)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%2096/volume-96-I-1341-English.pdf",
+   "characters": 10715,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 107,
+   "name": "Equal Remuneration Convention, 1951 (No. 100)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20165/volume-165-I-2181-English.pdf",
+   "characters": 9838,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 108,
+   "name": "Abolition of Forced Labour Convention, 1957 (No. 105)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20320/volume-320-I-4648-English.pdf",
+   "characters": 7530,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 109,
+   "name": "Discrimination (Employment and Occupation) Convention, 1958 (No. 111)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20362/volume-362-I-5181-English.pdf",
+   "characters": 8710,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 110,
+   "name": "Minimum Age Convention, 1973 (No. 138)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201015/volume-1015-I-14862-English.pdf",
+   "characters": 18749,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 111,
+   "name": "Worst Forms of Child Labour Convention, 1999 (No. 182)",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%202133/v2133.pdf",
+   "characters": 10494,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 112,
+   "name": "Domestic Workers Convention, 2011 (No. 189)",
+   "status": "failed",
+   "reason": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found."
+  },
+  {
+   "number": 113,
+   "name": "Violence and Harassment Convention, 2019 (No. 190)",
+   "status": "failed",
+   "reason": "ILO NORMLEX turns automated downloads away (Cloudflare 403) and no openly downloadable UN Treaty Series copy was found (in force only since 2021)."
+  },
+  {
+   "number": 114,
+   "name": "Convention on the Privileges and Immunities of the United Nations",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201/volume-1-I-4-English.pdf",
+   "characters": 18041,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 115,
+   "name": "Convention on the Privileges and Immunities of the Specialized Agencies",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%2033/v33.pdf",
+   "characters": 44569,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 116,
+   "name": "Convention on the Safety of United Nations and Associated Personnel",
+   "status": "fetched",
+   "url": "https://documents.un.org/api/symbol/access?l=en&t=pdf&s=A/RES/49/59",
+   "characters": 20179,
+   "quality": "clean"
+  },
+  {
+   "number": 118,
+   "name": "Slavery Convention",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20212/volume-212-I-2861-English.pdf",
+   "characters": 8136,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 119,
+   "name": "Supplementary Convention on the Abolition of Slavery, the Slave Trade, and Institutions and Practices Similar to Slavery",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20266/volume-266-I-3822-English.pdf",
+   "characters": 13964,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 120,
+   "name": "International Convention on the Elimination of All Forms of Racial Discrimination",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20660/volume-660-I-9464-English.pdf",
+   "characters": 33548,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 121,
+   "name": "Convention on the Protection of the Underwater Cultural Heritage",
+   "status": "failed",
+   "reason": "UNESCO's site turns automated downloads away (Cloudflare 403), and the UN Treaty Series volume online (vol. 2562) holds only the registration record and the States' declarations, not the text."
+  },
+  {
+   "number": 122,
+   "name": "Convention concerning the Protection of the World Cultural and Natural Heritage",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201037/volume-1037-I-15511-English.pdf",
+   "characters": 34301,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  },
+  {
+   "number": 123,
+   "name": "Convention on the Means of Prohibiting and Preventing the Illicit Import, Export and Transfer of Ownership of Cultural Property",
+   "status": "fetched",
+   "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20823/volume-823-I-11806-English.pdf",
+   "characters": 20614,
+   "quality": "ocr: read from the scanned UN Treaty Series volume; worth a look for misplaced headings or stray characters"
+  }
+ ]
+}

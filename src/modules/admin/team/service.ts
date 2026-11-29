@@ -5,16 +5,18 @@ import { inviteMail } from "../../../lib/mail/templates/invite.js";
 import { temporaryPassword } from "../../../lib/passwords.js";
 import { createAccount, updateAccount } from "../../../lib/accounts.js";
 import { db } from "../../../lib/supabase.js";
-import type { Lang, TeamMemberRow, TeamRole } from "../../../types/rows.js";
-import { normalizePermissions, presets, type Action } from "./permissions.js";
+import type { Lang, TeamMemberRow, TeamRole, TeamRoleRow } from "../../../types/rows.js";
+import { normalizePermissions, type Action } from "./permissions.js";
+import { findRole, presetOf, requireRole, roleName } from "./roles.js";
 
-/** A team member as the admin panel lists them. */
-export function memberOf(m: TeamMemberRow) {
+/** A team member as the admin panel lists them; `role` names their role (null when it isn't loaded). */
+export function memberOf(m: TeamMemberRow, role?: Pick<TeamRoleRow, "name" | "name_bn"> | null) {
   return {
     id: m.public_id,
     name: { en: m.name, bn: m.name_bn ?? m.name },
     email: m.email,
     role: m.role,
+    roleName: role ? roleName(role) : null,
     permissions: m.permissions as Action[],
     active: m.active,
     phone: m.phone,
@@ -24,6 +26,11 @@ export function memberOf(m: TeamMemberRow) {
     invited: m.invited_at,
     mustChangePassword: m.must_change_password,
   };
+}
+
+/** memberOf with the role's name looked up. */
+export async function memberView(m: TeamMemberRow) {
+  return memberOf(m, await findRole(m.role));
 }
 
 export async function findMember(publicId: string) {
@@ -42,6 +49,7 @@ export interface InviteInput {
 /** Creates the account with a temporary password, the team row, and emails the invitation. The password is
  * returned once so the admin can pass it on if the email doesn't arrive; it isn't kept anywhere. */
 export async function inviteMember(input: InviteInput, inviter: TeamMemberRow): Promise<{ member: TeamMemberRow; password: string; mail: MailResult }> {
+  const role = await requireRole(input.role);
   const taken = await db.from("profiles").select("id").eq("email", input.email).maybeSingle();
   if (taken.data) throw conflict("That email belongs to a reader account.", { email: "taken" });
   const password = temporaryPassword();
@@ -58,7 +66,7 @@ export async function inviteMember(input: InviteInput, inviter: TeamMemberRow): 
         name_bn: input.nameBn ?? null,
         email: input.email,
         role: input.role,
-        permissions: input.permissions ? normalizePermissions(input.permissions) : presets[input.role],
+        permissions: input.permissions ? normalizePermissions(input.permissions) : presetOf(role),
         invited_by: inviter.id,
         invited_at: new Date().toISOString(),
         must_change_password: true,
@@ -80,10 +88,11 @@ export async function reinviteMember(member: TeamMemberRow, inviter: TeamMemberR
   return { member: updated, password, mail };
 }
 
-function sendInvite(member: TeamMemberRow, password: string, inviter: TeamMemberRow, lang: Lang) {
+async function sendInvite(member: TeamMemberRow, password: string, inviter: TeamMemberRow, lang: Lang) {
+  const role = await findRole(member.role);
   return sendMail({
     to: member.email,
-    ...inviteMail({ name: member.name, role: member.role, inviter: inviter.name, password, signInUrl: `${env.ADMIN_URL}${lang === "bn" ? "/bn" : ""}/login` }, lang),
+    ...inviteMail({ name: member.name, role: member.role, roleName: role ? roleName(role)[lang] : member.role, inviter: inviter.name, password, signInUrl: `${env.ADMIN_URL}${lang === "bn" ? "/bn" : ""}/login` }, lang),
   });
 }
 
