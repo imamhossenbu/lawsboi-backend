@@ -110,6 +110,7 @@ async function answerQuestion(me: { id: string; name: string; name_bn: string | 
     laws: result.laws,
     cases: result.cases,
     intl: result.intl,
+    ...(result.web?.length && { web: result.web }),
     text: result.text,
     citations: result.citations,
     model: result.model,

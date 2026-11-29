@@ -513,7 +513,10 @@ export async function writeAnswer(
     // The closing BASIS line was the whole reply: nothing to show
     if (!text) return { text: null, citations: [], lang, model: out.model, basis: null, reason: "invalid", usage: out.usage };
     const citations = indexes.map((n) => citationOf(sources[n - 1]!.hit, n));
-    return { text, citations, lang, model: out.model, basis, usage: out.usage };
+    // A web page isn't the library: an answer citing only web pages is "general", one citing both is "mixed"
+    const webCited = citations.filter((c) => c.kind === "web").length;
+    const where: Basis = !webCited ? basis : webCited === citations.length ? "general" : "mixed";
+    return { text, citations, lang, model: out.model, basis: where, usage: out.usage };
   } catch (err) {
     return { text: null, citations: [], lang, model: null, basis: null, reason: err instanceof AiError ? err.code : "unavailable" };
   }
