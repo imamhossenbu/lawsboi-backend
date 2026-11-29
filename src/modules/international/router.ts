@@ -11,15 +11,21 @@ export const internationalRouter = Router();
 // Everything but the texts, which can run to hundreds of pages each
 const common = "id,number,public_id,name,name_bn,year,url,link_status,notes,notes_bn,http_status,checked_at,sort,published,has_text,source_url,created_at,updated_at";
 
+/** Every published row of a table, a thousand at a time: the database hands back at most 1,000 rows per request. */
+async function allRows(table: "intl_instruments" | "intl_cases", columns: string) {
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from(table).select(columns).eq("published", true).order("sort").order("number").range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+
 internationalRouter.get("/", async (_req, res) => {
-  const [instruments, cases] = await Promise.all([
-    db.from("intl_instruments").select(`${common},category,publisher`).eq("published", true).order("sort").order("number"),
-    db.from("intl_cases").select(`${common},court,case_ref,kind`).eq("published", true).order("sort").order("number"),
-  ]);
-  if (instruments.error) throw instruments.error;
-  if (cases.error) throw cases.error;
-  const checked = ([...instruments.data, ...cases.data] as unknown as { checked_at: string | null }[]).map((r) => r.checked_at).filter(Boolean).sort().at(-1) ?? null;
-  res.json({ instruments: (instruments.data as never[]).map(instrumentOf), cases: (cases.data as never[]).map(caseOf), checkedAt: checked });
+  const [instruments, cases] = await Promise.all([allRows("intl_instruments", `${common},category,publisher`), allRows("intl_cases", `${common},court,case_ref,kind`)]);
+  const checked = ([...instruments, ...cases] as { checked_at: string | null }[]).map((r) => r.checked_at).filter(Boolean).sort().at(-1) ?? null;
+  res.json({ instruments: (instruments as never[]).map(instrumentOf), cases: (cases as never[]).map(caseOf), checkedAt: checked });
 });
 
 /** Long texts (whole judgments run to megabytes) are read in parts of about this many characters. */

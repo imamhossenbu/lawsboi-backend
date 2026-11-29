@@ -44,12 +44,19 @@ adminInternationalRouter.get("/:kind", validate("params", kindParam), validate("
     query = query.or(kind === "instruments" ? `name.ilike.%${term}%,name_bn.ilike.%${term}%,publisher.ilike.%${term}%` : `name.ilike.%${term}%,name_bn.ilike.%${term}%,case_ref.ilike.%${term}%`);
   }
   const from = (q.page - 1) * q.perPage;
-  const [list, all] = await Promise.all([
-    query.order(groupCol).order("sort").order("number").range(from, from + q.perPage - 1),
-    db.from(table(kind)).select(`${groupCol},link_status,published`),
-  ]);
+  // The tallies cover every row; the database answers at most 1,000 rows a request, so they're read in pages
+  const tallyRows = async () => {
+    const out: unknown[] = [];
+    for (let at = 0; ; at += 1000) {
+      const { data, error } = await db.from(table(kind)).select(`${groupCol},link_status,published`).order("number").range(at, at + 999);
+      if (error) throw error;
+      out.push(...data);
+      if (data.length < 1000) return out;
+    }
+  };
+  const [list, all] = await Promise.all([query.order(groupCol).order("sort").order("number").range(from, from + q.perPage - 1), tallyRows()]);
   if (list.error) throw list.error;
-  const rows = (all.data ?? []) as unknown as { link_status: string; published: boolean; category?: string; court?: string }[];
+  const rows = all as unknown as { link_status: string; published: boolean; category?: string; court?: string }[];
   const tally = (pick: (r: (typeof rows)[number]) => string) => rows.reduce<Record<string, number>>((m, r) => ((m[pick(r)] = (m[pick(r)] ?? 0) + 1), m), {});
   const items = kind === "instruments" ? list.data.map((r) => adminInstrumentOf(r as never)) : list.data.map((r) => adminCaseOf(r as never));
   res.json({
