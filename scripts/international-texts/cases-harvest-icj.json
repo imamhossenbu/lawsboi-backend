@@ -1,0 +1,2398 @@
+[
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 1",
+  "name": "Corfu Channel (United Kingdom of Great Britain and Northern Ireland v. Albania)",
+  "kind": "contentious",
+  "year": 1948,
+  "url": "https://www.icj-cij.org/case/1",
+  "docs": [
+   {
+    "label": "Judgment of 25 March 1948",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/1/001-19480325-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 9 April 1949",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/1/001-19490409-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 15 December 1949",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/1/001-19491215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 3",
+  "name": "Conditions of Admission of a State to Membership in the United Nations (Article 4 of the Charter)",
+  "kind": "advisory",
+  "year": 1948,
+  "url": "https://www.icj-cij.org/case/3",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 28 May 1948",
+    "url": "https://icj-cij.org/sites/default/files/case-related/3/003-19480528-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 4",
+  "name": "Reparation for Injuries Suffered in the Service of the United Nations",
+  "kind": "advisory",
+  "year": 1949,
+  "url": "https://www.icj-cij.org/case/4",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 11 April 1949",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/4/004-19490411-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 5",
+  "name": "Fisheries (United Kingdom v. Norway)",
+  "kind": "contentious",
+  "year": 1951,
+  "url": "https://www.icj-cij.org/case/5",
+  "docs": [
+   {
+    "label": "Judgment of 18 December 1951",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/5/005-19511218-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 6",
+  "name": "Protection of French Nationals and Protected Persons in Egypt (France v. Egypt)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/6",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 7",
+  "name": "Asylum (Colombia/Peru)",
+  "kind": "contentious",
+  "year": 1950,
+  "url": "https://www.icj-cij.org/case/7",
+  "docs": [
+   {
+    "label": "Judgment of 20 November 1950",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/7/007-19501120-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 8",
+  "name": "Interpretation of Peace Treaties with Bulgaria, Hungary and Romania",
+  "kind": "advisory",
+  "year": 1950,
+  "url": "https://www.icj-cij.org/case/8",
+  "docs": [
+   {
+    "label": "Advisory opinion of 30 March 1950 (first phase)",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/8/008-19500330-ADV-01-00-EN.pdf"
+   },
+   {
+    "label": "Advisory Opinion of 18 July 1950 (second phase)",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/8/008-19500718-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 9",
+  "name": "Competence of the General Assembly for the Admission of a State to the United Nations",
+  "kind": "advisory",
+  "year": 1950,
+  "url": "https://www.icj-cij.org/case/9",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 3 March 1950",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/9/009-19500303-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 10",
+  "name": "International Status of South West Africa",
+  "kind": "advisory",
+  "year": 1950,
+  "url": "https://www.icj-cij.org/case/10",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 11 July 1950",
+    "url": "https://icj-cij.org/sites/default/files/case-related/10/010-19500711-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 11",
+  "name": "Rights of Nationals of the United States of America in Morocco (France v. United States of America)",
+  "kind": "contentious",
+  "year": 1952,
+  "url": "https://www.icj-cij.org/case/11",
+  "docs": [
+   {
+    "label": "Judgment of 27 August 1952",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/11/011-19520827-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 12",
+  "name": "Reservations to the Convention on the Prevention and Punishment of the Crime of Genocide",
+  "kind": "advisory",
+  "year": 1951,
+  "url": "https://www.icj-cij.org/case/12",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 28 May 1951",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/12/012-19510528-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 13",
+  "name": "Request for Interpretation of the Judgment of 20 November 1950 in the Asylum Case (Colombia v. Peru)",
+  "kind": "contentious",
+  "year": 1950,
+  "url": "https://www.icj-cij.org/case/13",
+  "docs": [
+   {
+    "label": "Judgment of 27 November 1950",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/13/013-19501127-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 14",
+  "name": "Haya de la Torre (Colombia v. Peru)",
+  "kind": "contentious",
+  "year": 1951,
+  "url": "https://www.icj-cij.org/case/14",
+  "docs": [
+   {
+    "label": "Judgment of 13 June 1951",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/14/014-19510613-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 15",
+  "name": "Ambatielos (Greece v. United Kingdom)",
+  "kind": "contentious",
+  "year": 1952,
+  "url": "https://www.icj-cij.org/case/15",
+  "docs": [
+   {
+    "label": "Judgment of 1 July 1952",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/15/015-19520701-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 19 May 1953",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/15/015-19530519-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 16",
+  "name": "Anglo-Iranian Oil Co. (United Kingdom v. Iran)",
+  "kind": "contentious",
+  "year": 1952,
+  "url": "https://www.icj-cij.org/case/16",
+  "docs": [
+   {
+    "label": "Judgment of 22 July 1952",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/16/016-19520722-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 17",
+  "name": "Minquiers and Ecrehos (France/United Kingdom)",
+  "kind": "contentious",
+  "year": 1953,
+  "url": "https://www.icj-cij.org/case/17",
+  "docs": [
+   {
+    "label": "Judgment of 17 November 1953",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/17/017-19531117-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 18",
+  "name": "Nottebohm (Liechtenstein v. Guatemala)",
+  "kind": "contentious",
+  "year": 1953,
+  "url": "https://www.icj-cij.org/case/18",
+  "docs": [
+   {
+    "label": "Judgment of 18 November 1953",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/18/018-19531118-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 6 April 1955",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/18/018-19550406-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 19",
+  "name": "Monetary Gold Removed from Rome in 1943 (Italy v. France, United Kingdom of Great Britain and Northern Ireland and United States of America)",
+  "kind": "contentious",
+  "year": 1954,
+  "url": "https://www.icj-cij.org/case/19",
+  "docs": [
+   {
+    "label": "Judgment of 15 June 1954",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/19/019-19540615-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 20",
+  "name": "Electricité de Beyrouth Company (France v. Lebanon)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/20",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 21",
+  "name": "Effect of Awards of Compensation Made by the United Nations Administrative Tribunal",
+  "kind": "advisory",
+  "year": 1954,
+  "url": "https://www.icj-cij.org/case/21",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 13 July 1954",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/21/021-19540713-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 22",
+  "name": "Treatment in Hungary of Aircraft and Crew of United States of America (United States of America v. Hungarian Peoples Republic)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/22",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 23",
+  "name": "Treatment in Hungary of Aircraft and Crew of United States of America (United States of America v. Union of Soviet Socialist Republics)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/23",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 24",
+  "name": "Voting Procedure on Questions relating to Reports and Petitions concerning the Territory of South West Africa",
+  "kind": "advisory",
+  "year": 1955,
+  "url": "https://www.icj-cij.org/case/24",
+  "docs": [
+   {
+    "label": "Advisory opinion of 7 June 1955 (including the text of the declaration of Judge Kojevnikov)",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/24/024-19550607-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 25",
+  "name": "Aerial Incident of 10 March 1953 (United States of America v. Czechoslovakia)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/25",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 26",
+  "name": "Antarctica (United Kingdom v. Argentina)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/26",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 27",
+  "name": "Antarctica (United Kingdom v. Chile)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/27",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 28",
+  "name": "Aerial Incident of 7 October 1952 (United States of America v. Union of Soviet Socialist Republics)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/28",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 29",
+  "name": "Certain Norwegian Loans (France v. Norway)",
+  "kind": "contentious",
+  "year": 1957,
+  "url": "https://www.icj-cij.org/case/29",
+  "docs": [
+   {
+    "label": "Judgment of 6 July 1957",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/29/029-19570706-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 30",
+  "name": "Judgments of the Administrative Tribunal of the ILO upon Complaints Made against UNESCO",
+  "kind": "advisory",
+  "year": 1956,
+  "url": "https://www.icj-cij.org/case/30",
+  "docs": [
+   {
+    "label": "Advisory opinion of 23 October 1956 (including the text of the declaration of Judge Kojevnikov)",
+    "url": "https://icj-cij.org/sites/default/files/case-related/30/030-19561023-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 31",
+  "name": "Admissibility of Hearings of Petitioners by the Committee on South West Africa",
+  "kind": "advisory",
+  "year": 1956,
+  "url": "https://www.icj-cij.org/case/31",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 1 June 1956",
+    "url": "https://icj-cij.org/sites/default/files/case-related/31/031-19560601-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 32",
+  "name": "Right of Passage over Indian Territory (Portugal v. India)",
+  "kind": "contentious",
+  "year": 1957,
+  "url": "https://www.icj-cij.org/case/32",
+  "docs": [
+   {
+    "label": "Judgment of 26 November 1957",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/32/032-19571126-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 12 April 1960",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/32/032-19600412-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 33",
+  "name": "Application of the Convention of 1902 Governing the Guardianship of Infants (Netherlands v. Sweden)",
+  "kind": "contentious",
+  "year": 1958,
+  "url": "https://www.icj-cij.org/case/33",
+  "docs": [
+   {
+    "label": "Judgment of 28 November 1958",
+    "url": "https://icj-cij.org/sites/default/files/case-related/33/033-19581128-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 34",
+  "name": "Interhandel (Switzerland v. United States of America)",
+  "kind": "contentious",
+  "year": 1959,
+  "url": "https://www.icj-cij.org/case/34",
+  "docs": [
+   {
+    "label": "Judgment of 21 March 1959",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/34/034-19590321-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 35",
+  "name": "Aerial Incident of 27 July 1955 (Israel v. Bulgaria)",
+  "kind": "contentious",
+  "year": 1959,
+  "url": "https://www.icj-cij.org/case/35",
+  "docs": [
+   {
+    "label": "Judgment of 26 May 1959",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/35/035-19590526-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 36",
+  "name": "Aerial Incident of 27 July 1955 (United States of America v. Bulgaria)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/36",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 37",
+  "name": "Aerial Incident of 27 July 1955 (United Kingdom v. Bulgaria)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/37",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 38",
+  "name": "Sovereignty over Certain Frontier Land (Belgium/Netherlands)",
+  "kind": "contentious",
+  "year": 1959,
+  "url": "https://www.icj-cij.org/case/38",
+  "docs": [
+   {
+    "label": "Judgment of 20 June 1959",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/38/038-19590620-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 39",
+  "name": "Arbitral Award Made by the King of Spain on 23 December 1906 (Honduras v. Nicaragua)",
+  "kind": "contentious",
+  "year": 1960,
+  "url": "https://www.icj-cij.org/case/39",
+  "docs": [
+   {
+    "label": "Judgment of 18 November 1960",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/39/039-19601118-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 40",
+  "name": "Aerial Incident of 4 September 1954 (United States of America v. Union of Soviet Socialist Republics)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/40",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 41",
+  "name": "Barcelona Traction, Light and Power Company, Limited (Belgium v. Spain)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/41",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 42",
+  "name": "Compagnie du Port, des Quais et des Entrepôts de Beyrouth and Société Radio-Orient (France v. Lebanon)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/42",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 43",
+  "name": "Constitution of the Maritime Safety Committee of the Inter-Governmental Maritime Consultative Organization",
+  "kind": "advisory",
+  "year": 1960,
+  "url": "https://www.icj-cij.org/case/43",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 8 June 1960",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/43/043-19600608-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 44",
+  "name": "Aerial Incident of 7 November 1954 (United States of America v. Union of Soviet Socialist Republics)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/44",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 45",
+  "name": "Temple of Preah Vihear (Cambodia v. Thailand)",
+  "kind": "contentious",
+  "year": 1961,
+  "url": "https://www.icj-cij.org/case/45",
+  "docs": [
+   {
+    "label": "Judgment of 26 May 1961",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/45/045-19610526-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 15 June 1962",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/45/045-19620615-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 46",
+  "name": "South West Africa (Ethiopia v. South Africa)",
+  "kind": "contentious",
+  "year": 1962,
+  "url": "https://www.icj-cij.org/case/46",
+  "docs": [
+   {
+    "label": "Judgment of 21 December 1962",
+    "url": "https://icj-cij.org/sites/default/files/case-related/46/046-19621221-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 18 July 1966",
+    "url": "https://icj-cij.org/sites/default/files/case-related/46/046-19660718-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 47",
+  "name": "South West Africa (Liberia v. South Africa)",
+  "kind": "contentious",
+  "year": 1962,
+  "url": "https://www.icj-cij.org/case/47",
+  "docs": [
+   {
+    "label": "Judgment of 21 December 1962",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/47/047-19621221-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 18 July 1966",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/47/047-19660718-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 48",
+  "name": "Northern Cameroons (Cameroon v. United Kingdom)",
+  "kind": "contentious",
+  "year": 1963,
+  "url": "https://www.icj-cij.org/case/48",
+  "docs": [
+   {
+    "label": "Judgment of 2 December 1963",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/48/048-19631202-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 49",
+  "name": "Certain Expenses of the United Nations (Article 17, paragraph 2, of the Charter)",
+  "kind": "advisory",
+  "year": 1962,
+  "url": "https://www.icj-cij.org/case/49",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 20 July 1962",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/49/049-19620720-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 50",
+  "name": "Barcelona Traction, Light and Power Company, Limited (Belgium v. Spain) (New Application: 1962)",
+  "kind": "contentious",
+  "year": 1964,
+  "url": "https://www.icj-cij.org/case/50",
+  "docs": [
+   {
+    "label": "Judgment of 24 July 1964",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/50/050-19640724-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 5 February 1970",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/50/050-19700205-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 51",
+  "name": "North Sea Continental Shelf (Federal Republic of Germany/Denmark)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/51",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 52",
+  "name": "North Sea Continental Shelf (Federal Republic of Germany/Netherlands)",
+  "kind": "contentious",
+  "year": 1969,
+  "url": "https://www.icj-cij.org/case/52",
+  "docs": [
+   {
+    "label": "Judgment of 20 February 1969",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/52/052-19690220-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 53",
+  "name": "Legal Consequences for States of the Continued Presence of South Africa in Namibia (South West Africa) notwithstanding Security Council Resolution 276 (1970)",
+  "kind": "advisory",
+  "year": 1971,
+  "url": "https://www.icj-cij.org/case/53",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 21 June 1971",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/53/053-19710621-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 54",
+  "name": "Appeal Relating to the Jurisdiction of the ICAO Council (India v. Pakistan)",
+  "kind": "contentious",
+  "year": 1972,
+  "url": "https://www.icj-cij.org/case/54",
+  "docs": [
+   {
+    "label": "Judgment of 18 August 1972",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/54/054-19720818-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 55",
+  "name": "Fisheries Jurisdiction (United Kingdom v. Iceland)",
+  "kind": "contentious",
+  "year": 1973,
+  "url": "https://www.icj-cij.org/case/55",
+  "docs": [
+   {
+    "label": "Judgment of 2 February 1973",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/55/055-19730202-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 25 July 1974",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/55/055-19740725-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 56",
+  "name": "Fisheries Jurisdiction (Federal Republic of Germany v. Iceland)",
+  "kind": "contentious",
+  "year": 1973,
+  "url": "https://www.icj-cij.org/case/56",
+  "docs": [
+   {
+    "label": "Judgment of 2 February 1973",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/56/056-19730202-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 25 July 1974",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/56/056-19740725-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 57",
+  "name": "Application for Review of Judgment No. 158 of the United Nations Administrative Tribunal",
+  "kind": "advisory",
+  "year": 1973,
+  "url": "https://www.icj-cij.org/case/57",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 12 July 1973",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/57/057-19730712-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 58",
+  "name": "Nuclear Tests (Australia v. France)",
+  "kind": "contentious",
+  "year": 1974,
+  "url": "https://www.icj-cij.org/case/58",
+  "docs": [
+   {
+    "label": "Judgment of 20 December 1974",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/58/058-19741220-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 59",
+  "name": "Nuclear Tests (New Zealand v. France)",
+  "kind": "contentious",
+  "year": 1974,
+  "url": "https://www.icj-cij.org/case/59",
+  "docs": [
+   {
+    "label": "Judgment of 20 December 1974",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/59/059-19741220-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 60",
+  "name": "Trial of Pakistani Prisoners of War (Pakistan v. India)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/60",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 61",
+  "name": "Western Sahara",
+  "kind": "advisory",
+  "year": 1975,
+  "url": "https://www.icj-cij.org/case/61",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 16 October 1975",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/61/061-19751016-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 62",
+  "name": "Aegean Sea Continental Shelf (Greece v. Turkey)",
+  "kind": "contentious",
+  "year": 1978,
+  "url": "https://www.icj-cij.org/case/62",
+  "docs": [
+   {
+    "label": "Judgment of 19 December 1978",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/62/062-19781219-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 63",
+  "name": "Continental Shelf (Tunisia/Libyan Arab Jamahiriya)",
+  "kind": "contentious",
+  "year": 1981,
+  "url": "https://www.icj-cij.org/case/63",
+  "docs": [
+   {
+    "label": "Judgment of 14 April 1981",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/63/063-19810414-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 24 February 1982",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/63/063-19820224-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 64",
+  "name": "United States Diplomatic and Consular Staff in Tehran (United States of America v. Iran)",
+  "kind": "contentious",
+  "year": 1980,
+  "url": "https://www.icj-cij.org/case/64",
+  "docs": [
+   {
+    "label": "Judgment of 24 May 1980",
+    "url": "https://icj-cij.org/sites/default/files/case-related/64/064-19800524-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 65",
+  "name": "Interpretation of the Agreement of 25 March 1951 between the WHO and Egypt",
+  "kind": "advisory",
+  "year": 1980,
+  "url": "https://www.icj-cij.org/case/65",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 20 December 1980",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/65/065-19801220-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 66",
+  "name": "Application for Review of Judgment No. 273 of the United Nations Administrative Tribunal",
+  "kind": "advisory",
+  "year": 1982,
+  "url": "https://www.icj-cij.org/case/66",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 20 July 1982",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/66/066-19820720-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 67",
+  "name": "Delimitation of the Maritime Boundary in the Gulf of Maine Area (Canada/United States of America)",
+  "kind": "contentious",
+  "year": 1984,
+  "url": "https://www.icj-cij.org/case/67",
+  "docs": [
+   {
+    "label": "Judgment of 12 October 1984",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/67/067-19841012-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 68",
+  "name": "Continental Shelf (Libyan Arab Jamahiriya/Malta)",
+  "kind": "contentious",
+  "year": 1984,
+  "url": "https://www.icj-cij.org/case/68",
+  "docs": [
+   {
+    "label": "Judgment of 21 March 1984",
+    "url": "https://icj-cij.org/sites/default/files/case-related/68/068-19840321-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 3 June 1985",
+    "url": "https://icj-cij.org/sites/default/files/case-related/68/068-19850603-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 69",
+  "name": "Frontier Dispute (Burkina Faso/Republic of Mali)",
+  "kind": "contentious",
+  "year": 1986,
+  "url": "https://www.icj-cij.org/case/69",
+  "docs": [
+   {
+    "label": "Judgment of 22 December 1986",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/69/069-19861222-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 70",
+  "name": "Military and Paramilitary Activities in and against Nicaragua (Nicaragua v. United States of America)",
+  "kind": "contentious",
+  "year": 1984,
+  "url": "https://www.icj-cij.org/case/70",
+  "docs": [
+   {
+    "label": "Judgment of 26 November 1984",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/70/070-19841126-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 27 June 1986",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/70/070-19860627-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 71",
+  "name": "Application for Revision and Interpretation of the Judgment of 24 February 1982 in the Case concerning the Continental Shelf (Tunisia/Libyan Arab Jamahiriya) (Tunisia v. Libyan Arab Jamahiriya)",
+  "kind": "contentious",
+  "year": 1985,
+  "url": "https://www.icj-cij.org/case/71",
+  "docs": [
+   {
+    "label": "Judgment of 10 December 1985",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/71/071-19851210-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 72",
+  "name": "Application for Review of Judgment No. 333 of the United Nations Administrative Tribunal",
+  "kind": "advisory",
+  "year": 1987,
+  "url": "https://www.icj-cij.org/case/72",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 27 May 1987",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/72/072-19870527-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 73",
+  "name": "Border and Transborder Armed Actions (Nicaragua v. Costa Rica)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/73",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 74",
+  "name": "Border and Transborder Armed Actions (Nicaragua v. Honduras)",
+  "kind": "contentious",
+  "year": 1988,
+  "url": "https://www.icj-cij.org/case/74",
+  "docs": [
+   {
+    "label": "Judgment of 20 December 1988",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/74/074-19881220-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 75",
+  "name": "Land, Island and Maritime Frontier Dispute (El Salvador/Honduras: Nicaragua intervening)",
+  "kind": "contentious",
+  "year": 1990,
+  "url": "https://www.icj-cij.org/case/75",
+  "docs": [
+   {
+    "label": "Judgment of 13 September 1990",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/75/075-19900913-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 11 September 1992",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/75/075-19920911-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 76",
+  "name": "Elettronica Sicula S.p.A. (ELSI) (United States of America v. Italy)",
+  "kind": "contentious",
+  "year": 1989,
+  "url": "https://www.icj-cij.org/case/76",
+  "docs": [
+   {
+    "label": "Judgment of 20 July 1989",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/76/076-19890720-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 77",
+  "name": "Applicability of the Obligation to Arbitrate under Section 21 of the United Nations Headquarters Agreement of 26 June 1947",
+  "kind": "advisory",
+  "year": 1988,
+  "url": "https://www.icj-cij.org/case/77",
+  "docs": [
+   {
+    "label": "Advisory opinion of 26 April 1988 (including the text of the declaration of Judge Elias)",
+    "url": "https://icj-cij.org/sites/default/files/case-related/77/077-19880426-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 78",
+  "name": "Maritime Delimitation in the Area between Greenland and Jan Mayen (Denmark v. Norway)",
+  "kind": "contentious",
+  "year": 1993,
+  "url": "https://www.icj-cij.org/case/78",
+  "docs": [
+   {
+    "label": "Judgment of 14 June 1993",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/78/078-19930614-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 79",
+  "name": "Aerial Incident of 3 July 1988 (Islamic Republic of Iran v. United States of America)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/79",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 80",
+  "name": "Certain Phosphate Lands in Nauru (Nauru v. Australia)",
+  "kind": "contentious",
+  "year": 1992,
+  "url": "https://www.icj-cij.org/case/80",
+  "docs": [
+   {
+    "label": "Judgment of 26 June 1992",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/80/080-19920626-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 81",
+  "name": "Applicability of Article VI, Section 22, of the Convention on the Privileges and Immunities of the United Nations",
+  "kind": "advisory",
+  "year": 1989,
+  "url": "https://www.icj-cij.org/case/81",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 15 December 1989",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/81/081-19891215-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 82",
+  "name": "Arbitral Award of 31 July 1989 (Guinea-Bissau v. Senegal)",
+  "kind": "contentious",
+  "year": 1991,
+  "url": "https://www.icj-cij.org/case/82",
+  "docs": [
+   {
+    "label": "Judgment of 12 November 1991",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/82/082-19911112-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 83",
+  "name": "Territorial Dispute (Libyan Arab Jamahiriya/Chad)",
+  "kind": "contentious",
+  "year": 1994,
+  "url": "https://www.icj-cij.org/case/83",
+  "docs": [
+   {
+    "label": "Judgment of 3 February 1994",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/83/083-19940203-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 84",
+  "name": "East Timor (Portugal v. Australia)",
+  "kind": "contentious",
+  "year": 1995,
+  "url": "https://www.icj-cij.org/case/84",
+  "docs": [
+   {
+    "label": "Judgment of 30 June 1995",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/84/084-19950630-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 85",
+  "name": "Maritime Delimitation between Guinea-Bissau and Senegal (Guinea-Bissau v. Senegal)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/85",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 86",
+  "name": "Passage through the Great Belt (Finland v. Denmark)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/86",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 87",
+  "name": "Maritime Delimitation and Territorial Questions between Qatar and Bahrain (Qatar v. Bahrain)",
+  "kind": "contentious",
+  "year": 1994,
+  "url": "https://www.icj-cij.org/case/87",
+  "docs": [
+   {
+    "label": "Judgment of 1 July 1994",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/87/087-19940701-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 15 February 1995",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/87/087-19950215-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 16 March 2001",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/87/087-20010316-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 88",
+  "name": "Questions of Interpretation and Application of the 1971 Montreal Convention arising from the Aerial Incident at Lockerbie (Libyan Arab Jamahiriya v. United Kingdom)",
+  "kind": "contentious",
+  "year": 1998,
+  "url": "https://www.icj-cij.org/case/88",
+  "docs": [
+   {
+    "label": "Judgment of 27 February 1998",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/88/088-19980227-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 89",
+  "name": "Questions of Interpretation and Application of the 1971 Montreal Convention arising from the Aerial Incident at Lockerbie (Libyan Arab Jamahiriya v. United States of America)",
+  "kind": "contentious",
+  "year": 1998,
+  "url": "https://www.icj-cij.org/case/89",
+  "docs": [
+   {
+    "label": "Judgment of 27 February 1998",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/89/089-19980227-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 90",
+  "name": "Oil Platforms (Islamic Republic of Iran v. United States of America)",
+  "kind": "contentious",
+  "year": 1996,
+  "url": "https://www.icj-cij.org/case/90",
+  "docs": [
+   {
+    "label": "Judgment of 12 December 1996",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/90/090-19961212-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 6 November 2003",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/90/090-20031106-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 91",
+  "name": "Application of the Convention on the Prevention and Punishment of the Crime of Genocide (Bosnia and Herzegovina v. Serbia and Montenegro)",
+  "kind": "contentious",
+  "year": 1996,
+  "url": "https://www.icj-cij.org/case/91",
+  "docs": [
+   {
+    "label": "Judgment of 11 July 1996",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/91/091-19960711-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 26 February 2007",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/91/091-20070226-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 93",
+  "name": "Legality of the Use by a State of Nuclear Weapons in Armed Conflict",
+  "kind": "advisory",
+  "year": 1996,
+  "url": "https://www.icj-cij.org/case/93",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 8 July 1996",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/93/093-19960708-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 94",
+  "name": "Land and Maritime Boundary between Cameroon and Nigeria (Cameroon v. Nigeria: Equatorial Guinea intervening)",
+  "kind": "contentious",
+  "year": 1998,
+  "url": "https://www.icj-cij.org/case/94",
+  "docs": [
+   {
+    "label": "Judgment of 11 June 1998",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/94/094-19980611-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 10 October 2002",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/94/094-20021010-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 95",
+  "name": "Legality of the Threat or Use of Nuclear Weapons",
+  "kind": "advisory",
+  "year": 1996,
+  "url": "https://www.icj-cij.org/case/95",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 8 July 1996",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/95/095-19960708-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 96",
+  "name": "Fisheries Jurisdiction (Spain v. Canada)",
+  "kind": "contentious",
+  "year": 1998,
+  "url": "https://www.icj-cij.org/case/96",
+  "docs": [
+   {
+    "label": "Judgment of 4 December 1998",
+    "url": "https://icj-cij.org/sites/default/files/case-related/96/096-19981204-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 97",
+  "name": "Request for an Examination of the Situation in Accordance with Paragraph 63 of the Courts Judgment of 20 December 1974 in the Nuclear Tests (New Zealand v. France) Case",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/97",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 98",
+  "name": "Kasikili/Sedudu Island (Botswana/Namibia)",
+  "kind": "contentious",
+  "year": 1999,
+  "url": "https://www.icj-cij.org/case/98",
+  "docs": [
+   {
+    "label": "Judgment of 13 December 1999",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/98/098-19991213-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 99",
+  "name": "Vienna Convention on Consular Relations (Paraguay v. United States of America)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/99",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 100",
+  "name": "Difference Relating to Immunity from Legal Process of a Special Rapporteur of the Commission on Human Rights",
+  "kind": "advisory",
+  "year": 1999,
+  "url": "https://www.icj-cij.org/case/100",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 29 April 1999",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/100/100-19990429-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 101",
+  "name": "Request for Interpretation of the Judgment of 11 June 1998 in the Case concerning the Land and Maritime Boundary between Cameroon and Nigeria (Cameroon v. Nigeria), Preliminary Objections (Nigeria v. Cameroon)",
+  "kind": "contentious",
+  "year": 1999,
+  "url": "https://www.icj-cij.org/case/101",
+  "docs": [
+   {
+    "label": "Judgment of 25 March 1999",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/101/101-19990325-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 102",
+  "name": "Sovereignty over Pulau Ligitan and Pulau Sipadan (Indonesia/Malaysia)",
+  "kind": "contentious",
+  "year": 2001,
+  "url": "https://www.icj-cij.org/case/102",
+  "docs": [
+   {
+    "label": "Judgment of 23 October 2001",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/102/102-20011023-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 17 December 2002",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/102/102-20021217-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 103",
+  "name": "Ahmadou Sadio Diallo (Republic of Guinea v. Democratic Republic of the Congo)",
+  "kind": "contentious",
+  "year": 2007,
+  "url": "https://www.icj-cij.org/case/103",
+  "docs": [
+   {
+    "label": "Judgment of 24 May 2007",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/103/103-20070524-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 30 November 2010",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/103/103-20101130-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 19 June 2012",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/103/103-20120619-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 104",
+  "name": "LaGrand (Germany v. United States of America)",
+  "kind": "contentious",
+  "year": 2001,
+  "url": "https://www.icj-cij.org/case/104",
+  "docs": [
+   {
+    "label": "Judgment of 27 June 2001",
+    "url": "https://icj-cij.org/sites/default/files/case-related/104/104-20010627-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 105",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. Belgium)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/105",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/105/105-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 106",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. Canada)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/106",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/106/106-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 107",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. France)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/107",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/107/107-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 108",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. Germany)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/108",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/108/108-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 109",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. Italy)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/109",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/109/109-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 110",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. Netherlands)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/110",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/110/110-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 111",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. Portugal)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/111",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/111/111-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 112",
+  "name": "Legality of Use of Force (Yugoslavia v. Spain)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/112",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 113",
+  "name": "Legality of Use of Force (Serbia and Montenegro v. United Kingdom)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/113",
+  "docs": [
+   {
+    "label": "Judgment of 15 December 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/113/113-20041215-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 114",
+  "name": "Legality of Use of Force (Yugoslavia v. United States of America)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/114",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 115",
+  "name": "Armed Activities on the Territory of the Congo (Democratic Republic of the Congo v. Burundi)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/115",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 116",
+  "name": "Armed Activities on the Territory of the Congo (Democratic Republic of the Congo v. Uganda)",
+  "kind": "contentious",
+  "year": 2005,
+  "url": "https://www.icj-cij.org/case/116",
+  "docs": [
+   {
+    "label": "Judgment of 19 December 2005",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/116/116-20051219-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 117",
+  "name": "Armed Activities on the Territory of the Congo (Democratic Republic of the Congo v. Rwanda)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/117",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 118",
+  "name": "Application of the Convention on the Prevention and Punishment of the Crime of Genocide (Croatia v. Serbia)",
+  "kind": "contentious",
+  "year": 2008,
+  "url": "https://www.icj-cij.org/case/118",
+  "docs": [
+   {
+    "label": "Judgment of 18 November 2008",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/118/118-20081118-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 3 February 2015",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/118/118-20150203-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 119",
+  "name": "Aerial Incident of 10 August 1999 (Pakistan v. India)",
+  "kind": "contentious",
+  "year": 2000,
+  "url": "https://www.icj-cij.org/case/119",
+  "docs": [
+   {
+    "label": "Judgment of 21 June 2000",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/119/119-20000621-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 120",
+  "name": "Territorial and Maritime Dispute between Nicaragua and Honduras in the Caribbean Sea (Nicaragua v. Honduras)",
+  "kind": "contentious",
+  "year": 2007,
+  "url": "https://www.icj-cij.org/case/120",
+  "docs": [
+   {
+    "label": "Judgment of 8 October 2007",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/120/120-20071008-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 121",
+  "name": "Arrest Warrant of 11 April 2000 (Democratic Republic of the Congo v. Belgium)",
+  "kind": "contentious",
+  "year": 2002,
+  "url": "https://www.icj-cij.org/case/121",
+  "docs": [
+   {
+    "label": "Judgment of 14 February 2002",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/121/121-20020214-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 122",
+  "name": "Application for Revision of the Judgment of 11 July 1996 in the Case concerning Application of the Convention on the Prevention and Punishment of the Crime of Genocide (Bosnia and Herzegovina v. Yugoslavia), Preliminary Objections (Yugoslavia v. Bosnia and Herzegovina)",
+  "kind": "contentious",
+  "year": 2003,
+  "url": "https://www.icj-cij.org/case/122",
+  "docs": [
+   {
+    "label": "Judgment of 3 February 2003",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/122/122-20030203-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 123",
+  "name": "Certain Property (Liechtenstein v. Germany)",
+  "kind": "contentious",
+  "year": 2005,
+  "url": "https://www.icj-cij.org/case/123",
+  "docs": [
+   {
+    "label": "Judgment of 10 February 2005",
+    "url": "https://icj-cij.org/sites/default/files/case-related/123/123-20050210-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 124",
+  "name": "Territorial and Maritime Dispute (Nicaragua v. Colombia)",
+  "kind": "contentious",
+  "year": 2007,
+  "url": "https://www.icj-cij.org/case/124",
+  "docs": [
+   {
+    "label": "Judgment of 13 December 2007",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/124/124-20071213-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 4 May 2011",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/124/124-20110504-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 4 May 2011",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/124/124-20110504-JUD-02-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 19 November 2012",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/124/124-20121119-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 125",
+  "name": "Frontier Dispute (Benin/Niger)",
+  "kind": "contentious",
+  "year": 2005,
+  "url": "https://www.icj-cij.org/case/125",
+  "docs": [
+   {
+    "label": "Judgment of 12 July 2005",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/125/125-20050712-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 126",
+  "name": "Armed Activities on the Territory of the Congo (New Application: 2002) (Democratic Republic of the Congo v. Rwanda)",
+  "kind": "contentious",
+  "year": 2006,
+  "url": "https://www.icj-cij.org/case/126",
+  "docs": [
+   {
+    "label": "Judgment of 3 February 2006",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/126/126-20060203-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 127",
+  "name": "Application for Revision of the Judgment of 11 September 1992 in the Case concerning the Land, Island and Maritime Frontier Dispute (El Salvador/Honduras: Nicaragua intervening) (El Salvador v. Honduras)",
+  "kind": "contentious",
+  "year": 2003,
+  "url": "https://www.icj-cij.org/case/127",
+  "docs": [
+   {
+    "label": "Judgment of 18 December 2003",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/127/127-20031218-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 128",
+  "name": "Avena and Other Mexican Nationals (Mexico v. United States of America)",
+  "kind": "contentious",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/128",
+  "docs": [
+   {
+    "label": "Judgment of 31 March 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/128/128-20040331-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 129",
+  "name": "Certain Criminal Proceedings in France (Republic of the Congo v. France)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/129",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 130",
+  "name": "Sovereignty over Pedra Branca/Pulau Batu Puteh, Middle Rocks and South Ledge (Malaysia/Singapore)",
+  "kind": "contentious",
+  "year": 2008,
+  "url": "https://www.icj-cij.org/case/130",
+  "docs": [
+   {
+    "label": "Judgment of 23 May 2008",
+    "url": "https://icj-cij.org/sites/default/files/case-related/130/130-20080523-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 131",
+  "name": "Legal Consequences of the Construction of a Wall in the Occupied Palestinian Territory",
+  "kind": "advisory",
+  "year": 2004,
+  "url": "https://www.icj-cij.org/case/131",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 9 July 2004",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/131/131-20040709-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 132",
+  "name": "Maritime Delimitation in the Black Sea (Romania v. Ukraine)",
+  "kind": "contentious",
+  "year": 2009,
+  "url": "https://www.icj-cij.org/case/132",
+  "docs": [
+   {
+    "label": "Judgment of 3 February 2009",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/132/132-20090203-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 133",
+  "name": "Dispute regarding Navigational and Related Rights (Costa Rica v. Nicaragua)",
+  "kind": "contentious",
+  "year": 2009,
+  "url": "https://www.icj-cij.org/case/133",
+  "docs": [
+   {
+    "label": "Judgment of 13 July 2009",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/133/133-20090713-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 134",
+  "name": "Status vis-à -vis the Host State of a Diplomatic Envoy to the United Nations (Commonwealth of Dominica v. Switzerland)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/134",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 135",
+  "name": "Pulp Mills on the River Uruguay (Argentina v. Uruguay)",
+  "kind": "contentious",
+  "year": 2010,
+  "url": "https://www.icj-cij.org/case/135",
+  "docs": [
+   {
+    "label": "Judgment of 20 April 2010",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/135/135-20100420-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 136",
+  "name": "Certain Questions of Mutual Assistance in Criminal Matters (Djibouti v. France)",
+  "kind": "contentious",
+  "year": 2008,
+  "url": "https://www.icj-cij.org/case/136",
+  "docs": [
+   {
+    "label": "Judgment of 4 June 2008",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/136/136-20080604-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 137",
+  "name": "Maritime Dispute (Peru v. Chile)",
+  "kind": "contentious",
+  "year": 2014,
+  "url": "https://www.icj-cij.org/case/137",
+  "docs": [
+   {
+    "label": "Judgment of 27 January 2014",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/137/137-20140127-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 138",
+  "name": "Aerial Herbicide Spraying (Ecuador v. Colombia)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/138",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 139",
+  "name": "Request for Interpretation of the Judgment of 31 March 2004 in the Case concerning Avena and Other Mexican Nationals (Mexico v. United States of America) (Mexico v. United States of America)",
+  "kind": "contentious",
+  "year": 2009,
+  "url": "https://www.icj-cij.org/case/139",
+  "docs": [
+   {
+    "label": "Judgment of 19 January 2009",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/139/139-20090119-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 140",
+  "name": "Application of the International Convention on the Elimination of All Forms of Racial Discrimination (Georgia v. Russian Federation)",
+  "kind": "contentious",
+  "year": 2011,
+  "url": "https://www.icj-cij.org/case/140",
+  "docs": [
+   {
+    "label": "Judgment of 1 April 2011",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/140/140-20110401-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 141",
+  "name": "Accordance with international law of the unilateral declaration of independence in respect of Kosovo",
+  "kind": "advisory",
+  "year": 2010,
+  "url": "https://www.icj-cij.org/case/141",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 22 July 2010",
+    "url": "https://icj-cij.org/sites/default/files/case-related/141/141-20100722-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 142",
+  "name": "Application of the Interim Accord of 13 September 1995 (the former Yugoslav Republic of Macedonia v. Greece)",
+  "kind": "contentious",
+  "year": 2011,
+  "url": "https://www.icj-cij.org/case/142",
+  "docs": [
+   {
+    "label": "Judgment of 5 December 2011",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/142/142-20111205-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 143",
+  "name": "Jurisdictional Immunities of the State (Germany v. Italy: Greece intervening)",
+  "kind": "contentious",
+  "year": 2012,
+  "url": "https://www.icj-cij.org/case/143",
+  "docs": [
+   {
+    "label": "Judgment of 3 February 2012",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/143/143-20120203-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 144",
+  "name": "Questions relating to the Obligation to Prosecute or Extradite (Belgium v. Senegal)",
+  "kind": "contentious",
+  "year": 2012,
+  "url": "https://www.icj-cij.org/case/144",
+  "docs": [
+   {
+    "label": "Judgment of 20 July 2012",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/144/144-20120720-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 145",
+  "name": "Jurisdiction and Enforcement of Judgments in Civil and Commercial Matters (Belgium v. Switzerland)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/145",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 146",
+  "name": "Judgment No. 2867 of the Administrative Tribunal of the International Labour Organization upon a Complaint Filed against the International Fund for Agricultural Development",
+  "kind": "advisory",
+  "year": 2012,
+  "url": "https://www.icj-cij.org/case/146",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 1 February 2012",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/146/146-20120201-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 147",
+  "name": "Certain Questions concerning Diplomatic Relations (Honduras v. Brazil)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/147",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 148",
+  "name": "Whaling in the Antarctic (Australia v. Japan: New Zealand intervening)",
+  "kind": "contentious",
+  "year": 2014,
+  "url": "https://www.icj-cij.org/case/148",
+  "docs": [
+   {
+    "label": "Judgment of 31 March 2014",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/148/148-20140331-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 149",
+  "name": "Frontier Dispute (Burkina Faso/Niger)",
+  "kind": "contentious",
+  "year": 2013,
+  "url": "https://www.icj-cij.org/case/149",
+  "docs": [
+   {
+    "label": "Judgment of 16 April 2013",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/149/149-20130416-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 150",
+  "name": "Certain Activities Carried Out by Nicaragua in the Border Area (Costa Rica v. Nicaragua)",
+  "kind": "contentious",
+  "year": 2015,
+  "url": "https://www.icj-cij.org/case/150",
+  "docs": [
+   {
+    "label": "Judgment of 16 December 2015",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/150/150-20151216-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 2 February 2018",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/150/150-20180202-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 151",
+  "name": "Request for Interpretation of the Judgment of 15 June 1962 in the Case concerning the Temple of Preah Vihear (Cambodia v. Thailand) (Cambodia v. Thailand)",
+  "kind": "contentious",
+  "year": 2013,
+  "url": "https://www.icj-cij.org/case/151",
+  "docs": [
+   {
+    "label": "Judgment of 11 November 2013",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/151/151-20131111-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 152",
+  "name": "Construction of a Road in Costa Rica along the San Juan River (Nicaragua v. Costa Rica)",
+  "kind": "contentious",
+  "year": 2015,
+  "url": "https://www.icj-cij.org/case/152",
+  "docs": [
+   {
+    "label": "Judgment of 16 December 2015",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/152/152-20151216-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 153",
+  "name": "Obligation to Negotiate Access to the Pacific Ocean (Bolivia v. Chile)",
+  "kind": "contentious",
+  "year": 2015,
+  "url": "https://www.icj-cij.org/case/153",
+  "docs": [
+   {
+    "label": "Judgment of 24 September 2015",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/153/153-20150924-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 1 October 2018",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/153/153-20181001-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 154",
+  "name": "Question of the Delimitation of the Continental Shelf between Nicaragua and Colombia beyond 200 nautical miles from the Nicaraguan Coast (Nicaragua v. Colombia)",
+  "kind": "contentious",
+  "year": 2016,
+  "url": "https://www.icj-cij.org/case/154",
+  "docs": [
+   {
+    "label": "Judgment of 17 March 2016",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/154/154-20160317-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 155",
+  "name": "Alleged Violations of Sovereign Rights and Maritime Spaces in the Caribbean Sea (Nicaragua v. Colombia)",
+  "kind": "contentious",
+  "year": 2016,
+  "url": "https://www.icj-cij.org/case/155",
+  "docs": [
+   {
+    "label": "Judgment of 17 March 2016",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/155/155-20160317-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 156",
+  "name": "Questions relating to the Seizure and Detention of Certain Documents and Data (Timor-Leste v. Australia)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/156",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 157",
+  "name": "Maritime Delimitation in the Caribbean Sea and the Pacific Ocean (Costa Rica v. Nicaragua)",
+  "kind": "contentious",
+  "year": 2018,
+  "url": "https://www.icj-cij.org/case/157",
+  "docs": [
+   {
+    "label": "Judgment of 2 February 2018",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/157/157-20180202-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 158",
+  "name": "Obligations concerning Negotiations relating to Cessation of the Nuclear Arms Race and to Nuclear Disarmament (Marshall Islands v. India)",
+  "kind": "contentious",
+  "year": 2016,
+  "url": "https://www.icj-cij.org/case/158",
+  "docs": [
+   {
+    "label": "Judgment of 5 October 2016",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/158/158-20161005-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 159",
+  "name": "Obligations concerning Negotiations relating to Cessation of the Nuclear Arms Race and to Nuclear Disarmament (Marshall Islands v. Pakistan)",
+  "kind": "contentious",
+  "year": 2016,
+  "url": "https://www.icj-cij.org/case/159",
+  "docs": [
+   {
+    "label": "Judgment of 5 October 2016",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/159/159-20161005-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 160",
+  "name": "Obligations concerning Negotiations relating to Cessation of the Nuclear Arms Race and to Nuclear Disarmament (Marshall Islands v. United Kingdom)",
+  "kind": "contentious",
+  "year": 2016,
+  "url": "https://www.icj-cij.org/case/160",
+  "docs": [
+   {
+    "label": "Judgment of 5 October 2016",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/160/160-20161005-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 161",
+  "name": "Maritime Delimitation in the Indian Ocean (Somalia v. Kenya)",
+  "kind": "contentious",
+  "year": 2017,
+  "url": "https://www.icj-cij.org/case/161",
+  "docs": [
+   {
+    "label": "Judgment of 2 February 2017",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/161/161-20170202-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 12 October 2021",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/161/161-20211012-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 162",
+  "name": "Dispute over the Status and Use of the Waters of the Silala (Chile v. Bolivia)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/162",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 163",
+  "name": "Immunities and Criminal Proceedings (Equatorial Guinea v. France)",
+  "kind": "contentious",
+  "year": 2018,
+  "url": "https://www.icj-cij.org/case/163",
+  "docs": [
+   {
+    "label": "Judgment of 6 June 2018",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/163/163-20180606-JUD-01-00-EN.pdf"
+   },
+   {
+    "label": "Judgment of 11 December 2020",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/163/163-20201211-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 165",
+  "name": "Land Boundary in the Northern Part of Isla Portillos (Costa Rica v. Nicaragua)",
+  "kind": "contentious",
+  "year": 2018,
+  "url": "https://www.icj-cij.org/case/165",
+  "docs": [
+   {
+    "label": "Judgment of 2 February 2018",
+    "url": "https://icj-cij.org/sites/default/files/case-related/165/165-20180202-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 166",
+  "name": "Application of the International Convention for the Suppression of the Financing of Terrorism and of the International Convention on the Elimination of All Forms of Racial Discrimination (Ukraine v. Russian Federation)",
+  "kind": "contentious",
+  "year": 2019,
+  "url": "https://www.icj-cij.org/case/166",
+  "docs": [
+   {
+    "label": "Judgment of 8 November 2019",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/166/166-20191108-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 167",
+  "name": "Application for revision of the Judgment of 23 May 2008 in the case concerning Sovereignty over Pedra Branca/Pulau Batu Puteh, Middle Rocks and South Ledge (Malaysia/Singapore)  (Malaysia v. Singapore)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/167",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 168",
+  "name": "Jadhav (India v. Pakistan)",
+  "kind": "contentious",
+  "year": 2019,
+  "url": "https://www.icj-cij.org/case/168",
+  "docs": [
+   {
+    "label": "Judgment of 17 July 2019",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/168/168-20190717-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 169",
+  "name": "Legal Consequences of the Separation of the Chagos Archipelago from Mauritius in 1965",
+  "kind": "advisory",
+  "year": 2019,
+  "url": "https://www.icj-cij.org/case/169",
+  "docs": [
+   {
+    "label": "Advisory Opinion of 25 February 2019",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/169/169-20190225-ADV-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 170",
+  "name": "Request for Interpretation of the Judgment of 23 May 2008 in the case concerning Sovereignty over Pedra Branca/Pulau Batu Puteh, Middle Rocks and South Ledge (Malaysia/Singapore) (Malaysia v. Singapore)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/170",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 172",
+  "name": "Application of the International Convention on the Elimination of All Forms of Racial Discrimination (Qatar v. United Arab Emirates)",
+  "kind": "contentious",
+  "year": 2021,
+  "url": "https://www.icj-cij.org/case/172",
+  "docs": [
+   {
+    "label": "Judgment of 4 February 2021",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/172/172-20210204-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 173",
+  "name": "Appeal relating to the Jurisdiction of the ICAO Council under Article 84 of the Convention on International Civil Aviation (Bahrain, Egypt, Saudi Arabia and United Arab Emirates v. Qatar)",
+  "kind": "contentious",
+  "year": 2020,
+  "url": "https://www.icj-cij.org/case/173",
+  "docs": [
+   {
+    "label": "Judgment of 14 July 2020",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/173/173-20200714-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 174",
+  "name": "Appeal relating to the Jurisdiction of the ICAO Council under Article II, Section 2, of the 1944 International Air Services Transit Agreement (Bahrain, Egypt and United Arab Emirates v. Qatar)",
+  "kind": "contentious",
+  "year": 2020,
+  "url": "https://www.icj-cij.org/case/174",
+  "docs": [
+   {
+    "label": "Judgment of 14 July 2020",
+    "url": "https://www.icj-cij.org/sites/default/files/case-related/174/174-20200714-JUD-01-00-EN.pdf"
+   }
+  ]
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 179",
+  "name": "Land and Maritime Delimitation and Sovereignty over Islands (Gabon/Equatorial Guinea)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/179",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 186",
+  "name": "Legal Consequences arising from the Policies and Practices of Israel in the Occupied Palestinian Territory, including East Jerusalem",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/186",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 187",
+  "name": "Obligations of States in respect of Climate Change",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/187",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 191",
+  "name": "Right to Strike under ILO Convention No. 87",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/191",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 196",
+  "name": "Obligations of Israel in relation to the Presence and Activities of the United Nations, Other International Organizations and Third States in and in relation to the Occupied Palestinian Territory",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/196",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 197",
+  "name": "Application of the Convention on the Prevention and Punishment of the Crime of Genocide in Sudan (Sudan v. United Arab Emirates)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/197",
+  "docs": []
+ },
+ {
+  "court": "icj",
+  "ref": "ICJ General List No. 199",
+  "name": "Kohler and Paris (France v. Islamic Republic of Iran)",
+  "kind": "contentious",
+  "year": null,
+  "url": "https://www.icj-cij.org/case/199",
+  "docs": []
+ }
+]

@@ -35,12 +35,17 @@ const cases = await all<Case>("intl_cases", "id,public_id,court,case_ref,name,ur
 
 const sameInstrument = groups(instruments, (r) => normalName(r.name));
 const sameCase = groups(cases, (r) => caseKey(r.court, r.case_ref, r.name));
+// The same reference at the same court, whatever the name ("Van Gend & Loos" / "Van Gend en Loos"); leading zeros aside
+const refKey = (r: Case) => `${r.court}|${r.case_ref.toLowerCase().replace(/\b0+(\d)/g, "$1").replace(/[^a-z0-9/]+/g, " ").trim()}`;
+const sameRef = groups(cases.filter((r) => r.case_ref && !/^(situation|portal)/i.test(r.case_ref)), refKey);
 const label = (r: Ins) => `${r.public_id} ${r.name}${r.year ? ` (${r.year})` : ""}${r.has_text ? " [text]" : ""}`;
 
 console.log(`Instruments: ${instruments.length}. Same instrument twice: ${sameInstrument.length} group(s).`);
 for (const g of sameInstrument) console.log("  - " + g.map(label).join("  |  "));
 console.log(`Cases: ${cases.length}. Same case twice (court + reference + name): ${sameCase.length} group(s).`);
 for (const g of sameCase) console.log("  - " + g.map((r) => `${r.public_id} ${r.court} ${r.case_ref} ${r.name}`).join("  |  "));
+console.log(`Cases with the same court and reference (names differ): ${sameRef.length} group(s) — for a look; joined cases and situations can share one.`);
+for (const g of sameRef) console.log("  - " + g.map((r) => `${r.public_id} ${r.court} ${r.case_ref} ${r.name.slice(0, 60)}`).join("  |  "));
 
 const sharedUrl = groups(instruments.filter((r) => r.url), (r) => r.url);
 console.log(`Instruments sharing an address (for a look, not merged): ${sharedUrl.length} group(s).`);

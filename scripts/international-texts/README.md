@@ -3,7 +3,7 @@
 How `data/international/instruments-2026-11.json` and the full texts in `data/international/texts-2026-11/` were made.
 Python 3, run from this folder:
 
-    python3 -m venv venv && ./venv/bin/pip install pdfminer.six beautifulsoup4 requests
+    python3 -m venv venv && ./venv/bin/pip install pdfminer.six pypdfium2 beautifulsoup4 requests
     # share/items.json: the 123 numbered items parsed from the shared list (number, section, name, source label, url)
     ./venv/bin/python build_items.py        # → data/international/instruments-2026-11.json (121 rows, 2 duplicates merged)
     ./venv/bin/python build_core.py         # → data/international/instruments-core-2026-11.json (core instruments, 201+)
