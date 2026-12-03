@@ -1,8 +1,9 @@
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { listCases } from "../catalogue/cases.service.js";
-import { searchLaws } from "../catalogue/search.service.js";
-import { normalize, type Text } from "../catalogue/shared.js";
+import { editDistance, findIntlAlias, LAW_ALIASES, TOPICS, typosAllowed } from "../catalogue/aliases.js";
+import { misspeltWords, searchLaws } from "../catalogue/search.service.js";
+import { normalize, parseQuery, type Text } from "../catalogue/shared.js";
 
 // The reader site's global search: one query, the best few of each kind — laws, provisions (sections, Orders,
 // Rules), judgments and help articles — for the dropdown under the top bar. Each kind is searched the way its own
@@ -16,12 +17,60 @@ export interface SearchHit {
   meta: Text;
 }
 
+export type SearchGroup = "provisions" | "laws" | "international" | "cases" | "articles";
+
 export interface GlobalSearch {
   q: string;
   laws: SearchHit[];
   provisions: SearchHit[];
+  international: SearchHit[];
   cases: SearchHit[];
   articles: SearchHit[];
+  /** The order to show the groups in, the likeliest first: Enter opens the first row. */
+  order: SearchGroup[];
+  /** Nothing held every word, so these hold most of them ("murder case 2019"). */
+  loose?: boolean;
+  /** When nothing matched what was typed and a spelling fix did ("pennal cod 302" → "penal code 302"): the results
+   * are for this query. */
+  correctedTo?: string;
+}
+
+// Every word a reader might misspell: the laws' titles (both languages), the common names and the subjects
+let vocabulary: { words: string[]; at: number } | null = null;
+async function words(): Promise<string[]> {
+  if (vocabulary && Date.now() - vocabulary.at < 3_600_000) return vocabulary.words;
+  const rows = unwrap(await db.from("laws").select("title,title_bn").eq("published", true).limit(5000));
+  const all = new Set<string>();
+  const add = (text: string | null) => {
+    for (const w of (text ?? "").toLowerCase().split(/[^\p{L}\p{M}]+/u)) if (w.length >= 4) all.add(w);
+  };
+  rows.forEach((r) => (add(r.title), add(r.title_bn)));
+  LAW_ALIASES.forEach((a) => a.names.forEach(add));
+  TOPICS.forEach((t) => t.names.forEach(add));
+  vocabulary = { words: [...all], at: Date.now() };
+  return vocabulary.words;
+}
+
+/** The query with each unknown word swapped for the nearest known one, or null when nothing changes. */
+async function spellFix(q: string): Promise<string | null> {
+  const known = await words();
+  const set = new Set(known);
+  let changed = false;
+  const fixed = q.split(" ").map((w) => {
+    const allowed = typosAllowed(w);
+    if (!allowed || set.has(w) || !/^\p{L}+$/u.test(w)) return w;
+    let best: string | null = null;
+    let bestD = allowed + 1;
+    for (const k of known) {
+      const d = editDistance(w, k, allowed);
+      if (d < bestD) [best, bestD] = [k, d];
+      if (d === 1) break;
+    }
+    if (!best) return w;
+    changed = true;
+    return best;
+  });
+  return changed ? fixed.join(" ") : null;
 }
 
 const same = (s: string): Text => ({ en: s, bn: s });
@@ -58,21 +107,92 @@ async function cases(q: string, limit: number): Promise<SearchHit[]> {
   }));
 }
 
-export async function globalSearch(query: string, limit = 5): Promise<GlobalSearch> {
-  const q = normalize(query);
-  if (q.length < 2) return { q, laws: [], provisions: [], cases: [], articles: [] };
-  const [lawHits, caseHits, articleHits] = await Promise.all([searchLaws(q, limit * 4, { candidates: 40 }), cases(q, limit), articles(q, limit)]);
-  const toHit = (h: (typeof lawHits)[number]): SearchHit => ({
-    id: h.id,
-    href: h.href,
-    title: h.kind === "act" ? h.lawTitle : h.heading,
-    meta: h.kind === "act" ? h.heading : h.lawTitle,
+// Words that don't tell international entries apart, or say which part of one ("article 14")
+const INTL_SKIP = new Set(["the", "of", "on", "and", "for", "in", "to", "v", "vs", "versus", "article", "art", "section", "case", "law", "international"]);
+
+/** International instruments and cases whose name holds every word (or the words a short name like "UDHR" stands
+ * for); with a short name, those come first. */
+async function international(q: string, limit: number): Promise<{ hits: SearchHit[]; byAlias: boolean }> {
+  const alias = findIntlAlias(q, await misspeltWords(q));
+  const words = (alias ?? q.split(/[^\p{L}\p{M}\p{N}]+/u))
+    .map((w) => w.toLowerCase())
+    .filter((w) => w.length > 1 && !INTL_SKIP.has(w) && /^[\p{L}\p{M}]+$/u.test(w))
+    .slice(0, 6);
+  if (!words.length) return { hits: [], byAlias: false };
+  const named = <T extends { ilike: (c: string, p: string) => T }>(query: T) => words.reduce((qq, w) => qq.ilike("name", `%${w}%`), query);
+  const [instruments, intlCases] = await Promise.all([
+    named(db.from("intl_instruments").select("public_id,name,name_bn,year,category").eq("published", true)).order("sort").limit(limit),
+    named(db.from("intl_cases").select("public_id,name,name_bn,year,court,case_ref").eq("published", true)).order("sort").limit(limit),
+  ]);
+  const hit = (r: { public_id: string; name: string; name_bn: string; year: number | null }, meta: string): SearchHit => ({
+    id: `intl-${r.public_id}`,
+    href: `/dashboard/international/${r.public_id}`,
+    title: { en: r.name, bn: r.name_bn || r.name },
+    meta: same(meta),
   });
+  const hits = [
+    ...unwrap(instruments).map((r) => hit(r, [r.year, r.category.replace(/-/g, " ")].filter(Boolean).join(" · "))),
+    ...unwrap(intlCases).map((r) => hit(r, [r.court.toUpperCase(), r.case_ref, r.year].filter(Boolean).join(" · "))),
+  ];
+  return { hits: hits.slice(0, limit), byAlias: !!alias };
+}
+
+export async function globalSearch(query: string, limit = 5): Promise<GlobalSearch> {
+  const result = await searchOnce(normalize(query), limit);
+  const empty = !result.laws.length && !result.provisions.length && !result.international.length && !result.cases.length;
+  if (!empty || result.q.length < 4) return result;
+  // Nothing at all: try again with the spelling fixed, and say so, rather than leave the reader with nothing
+  const fixed = await spellFix(result.q).catch(() => null);
+  if (fixed) {
+    const again = await searchOnce(fixed, limit);
+    if (again.laws.length || again.provisions.length || again.international.length || again.cases.length) return { ...again, q: result.q, correctedTo: fixed };
+  }
+  // Still nothing: what holds most of the words, marked as such, rather than an empty list
+  const loose = (await searchLaws(result.q, limit, { anyWords: true, candidates: 40 })).filter((h) => h.kind !== "act").slice(0, limit);
+  return loose.length ? { ...result, provisions: loose.map(toHit), order: ["provisions", ...result.order.filter((g) => g !== "provisions")], loose: true } : result;
+}
+
+const toHit = (h: Awaited<ReturnType<typeof searchLaws>>[number]): SearchHit => ({
+  id: h.id,
+  href: h.href,
+  title: h.kind === "act" ? h.lawTitle : h.heading,
+  meta: h.kind === "act" ? h.heading : h.lawTitle,
+});
+
+async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
+  const order: SearchGroup[] = ["laws", "provisions", "international", "cases", "articles"];
+  if (q.length < 2) return { q, laws: [], provisions: [], international: [], cases: [], articles: [], order };
+  const [lawHits, caseHits, articleHits, intl] = await Promise.all([
+    searchLaws(q, limit * 4, { candidates: 40 }),
+    cases(q, limit),
+    articles(q, limit),
+    international(q, limit).catch(() => ({ hits: [] as SearchHit[], byAlias: false })),
+  ]);
+  const laws = lawHits.filter((h) => h.kind === "act").slice(0, limit).map(toHit);
+  const provisions = lawHits.filter((h) => h.kind !== "act").slice(0, limit).map(toHit);
+  // What the reader most likely wants on top: a short name of a treaty ("udhr", "iccpr article 14") → the treaty; a
+  // number ("299 penal code", "o 39 r 1") → the provision; a name → the law, else a treaty or case named so
+  const front: SearchGroup[] = intl.byAlias
+    ? ["international"]
+    : lawHits.length && provisions.length && provisions[0]!.id === toHit(lawHits[0]!).id
+      ? ["provisions", "laws"]
+    : // searchLaws puts a named law's own provision before the law; a named law without it (no text held) comes first
+      parseQuery(q).numbers.length && provisions.length && lawHits[0]?.kind !== "act"
+      ? ["provisions", "laws"]
+      : laws.length
+        ? ["laws"]
+        : provisions.length
+          ? ["provisions"]
+          : intl.hits.length
+            ? ["international"]
+            : [];
   return {
     q,
-    laws: lawHits.filter((h) => h.kind === "act").slice(0, limit).map(toHit),
-    provisions: lawHits.filter((h) => h.kind !== "act").slice(0, limit).map(toHit),
+    laws,
+    provisions,
+    international: intl.hits,
     cases: caseHits,
     articles: articleHits,
+    order: [...front, ...order.filter((g) => !front.includes(g))],
   };
 }

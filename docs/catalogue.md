@@ -32,11 +32,11 @@ visitor address.
 | `GET /catalogue/subjects` | | `{ subjects: [{ key, label: Text }], types: [{ key, label: Text }] }` |
 | `GET /catalogue/totals` | | `{ laws: { constitution, act, ordinance, po, amendments }, courts: { supreme, AD, HCD, district, tribunal }, sections, rules, judgments }` |
 | `GET /catalogue/laws` | `q`, `field=all\|title\|actNo\|year`, `types=act,ordinance`, `statuses=in-force,repealed`, `yearFrom`, `yearTo`, `subject`, `letter` (A–Z or a Bangla letter), `sort=popular\|newest\|oldest\|az\|za`, `page`, `perPage` (or `all`), `fields=full|summary` (summary leaves out longTitle, preamble, date, updatedAt) (≤200, or `all` for the whole catalogue) | `{ laws: LawRecord[], total, page, perPage }` |
-| `GET /catalogue/laws/search` | `q`, `limit` (≤500) | `{ hits: LawHit[] }` — provisions ranked in Postgres; a query naming a provision ("section 151", "o.39 r.1", "১৪৪") goes straight to it; matching laws come first as `kind: "act"` |
+| `GET /catalogue/laws/search` | `q`, `limit` (≤500) | `{ hits: LawHit[] }` — provisions ranked in Postgres; a query naming a provision ("section 151", "o.39 r.1", "১৪৪") goes straight to it; a law named by a common name or with a slip ("302 pc", "ফৌজদারি কার্যবিধি ৪৯৮", "pennal code 302") puts that law's provision first; a subject ("murder", "আগাম জামিন") puts the provisions in `TOPICS` first (`src/modules/catalogue/aliases.ts`); matching laws come first as `kind: "act"` |
 | `GET /catalogue/laws/:slug` | | `{ law: LawRecord, parts: [{ id, title: Text, range, banner, sub, sections: [{ n, title: Text }] }], orders: [{ n, roman, title: Text, ruleCount }], translated }` |
 | `GET /catalogue/laws/:slug/text` | | `{ text: ActText }` — every part and section with body, footnotes and translation, for the reading view |
-| `GET /catalogue/laws/:slug/sections/:n` | | `{ section: SectionView }` — body, explanation, translation `{ title, body[], footnotes[] }`, footnotes, amendments, related, `relatedCases: RelatedEntry[]` (written in by the team), prev/next |
-| `GET /catalogue/laws/:slug/orders/:n` | | `{ order: { n, roman, title: Text, rules: [{ n, title: Text, body, translation }], prev, next } }` |
+| `GET /catalogue/laws/:slug/sections/:n` | | `{ section: SectionView }` — body, explanation, translation `{ title, body[], footnotes[] }`, footnotes, amendments, related, `relatedCases: RelatedEntry[]` (written in by the team), `links: ProvisionLink[]`, prev/next |
+| `GET /catalogue/laws/:slug/orders/:n` | | `{ order: { n, roman, title: Text, rules: [{ n, title: Text, body, translation }], links: ProvisionLink[], prev, next } }` |
 | `GET /catalogue/laws/:slug/cases` | | `{ cases: RelatedCase[] }` — judgments citing the law, newest first, with `provision` and `refs` |
 | `GET /catalogue/cases` | `q`, `field=all\|title\|citation\|judge\|law`, `courts=AD,HCD`, `types=civil,…`, `yearFrom`, `yearTo`, `law` (slug or title words), `sort=latest\|oldest\|az\|za`, `page`, `perPage` (or `all`, up to 1,000) | `{ cases: CaseSummary[], total, page, perPage }` |
 | `GET /catalogue/cases/latest` | `limit` | `{ cases: CaseSummary[] }` — newest with a known date |
@@ -112,3 +112,21 @@ Search runs in Postgres: `law_sections`, `law_rules`, `laws` and `judgments` car
 Every PDF is drawn by `src/lib/pdf/document.ts` with Noto Serif and Noto Serif Bengali (`assets/fonts`, OFL; `vercel.json`
 includes them in the function). Text that mixes scripts is split into runs so each gets a font with its glyphs, and
 fontkit shapes the Bangla conjuncts. The reader site downloads and prints these same files.
+
+### Provision links
+
+`ProvisionLink` = `{ relation: "related" | "cites" | "cited-by", kind: "section" | "order" | "rule", law, lawTitle: Text, unit,
+n, orderN, roman, title: Text, href }` — the sections, Orders and Rules that go with a section (or an Order and its Rules),
+at most 40: `related` first (read together though neither names the other: CPC s.94 ↔ Order XXXIX), then what its text
+names (`cites`), then what names it (`cited-by`); this law's before other laws'. They live in `provision_links`:
+`scripts/build-provision-links.ts` reads every section and Rule for references ("section 94", "rule 1 of Order XXI",
+"section 302 of the Penal Code", "ধারা ২৬ক", "… আইন, ২০০০ এর ধারা ৫"), keeps those that exist, and rewrites the table
+with them and the curated pairs at its top. Run it again after importing texts.
+
+### Global search (`GET /search`)
+
+`{ q, laws, provisions, international, cases, articles: SearchHit[], order: SearchGroup[], correctedTo?, loose? }`.
+`order` is the groups the likeliest first (Enter opens the first row): a treaty's short name ("udhr") → `international`;
+a number or a subject → `provisions`; a name → `laws`. When nothing matches, the spelling is fixed against the laws'
+titles, names and subjects and the search runs again (`correctedTo`); failing that, the provisions holding most of the
+words come back with `loose: true`.
