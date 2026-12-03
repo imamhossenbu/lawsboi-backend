@@ -1,7 +1,7 @@
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { listCases } from "../catalogue/cases.service.js";
-import { editDistance, findIntlAlias, LAW_ALIASES, TOPICS, typosAllowed } from "../catalogue/aliases.js";
+import { editDistance, findIntlAlias, findLawAlias, LAW_ALIASES, TOPICS, typosAllowed } from "../catalogue/aliases.js";
 import { misspeltWords, searchLaws } from "../catalogue/search.service.js";
 import { normalize, parseQuery, type Text } from "../catalogue/shared.js";
 
@@ -33,6 +33,10 @@ export interface GlobalSearch {
   /** When nothing matched what was typed and a spelling fix did ("pennal cod 302" → "penal code 302"): the results
    * are for this query. */
   correctedTo?: string;
+  /** The one page the query clearly names, for the reader to go straight to: a provision by number and law ("299
+   * penal code"), a law by its name ("crpc", "the penal code, 1860") or a treaty by its short name ("udhr"). Absent
+   * when the query could mean more than one thing, and never set on a corrected or loose result. */
+  direct?: SearchHit;
 }
 
 // Every word a reader might misspell: the laws' titles (both languages), the common names and the subjects
@@ -145,7 +149,9 @@ export async function globalSearch(query: string, limit = 5): Promise<GlobalSear
   const fixed = await spellFix(result.q).catch(() => null);
   if (fixed) {
     const again = await searchOnce(fixed, limit);
-    if (again.laws.length || again.provisions.length || again.international.length || again.cases.length) return { ...again, q: result.q, correctedTo: fixed };
+    // A guess at the spelling isn't sure enough to leave the page on: no `direct`
+    const { direct: _guess, ...rest } = again;
+    if (again.laws.length || again.provisions.length || again.international.length || again.cases.length) return { ...rest, q: result.q, correctedTo: fixed };
   }
   // Still nothing: what holds most of the words, marked as such, rather than an empty list
   const loose = (await searchLaws(result.q, limit, { anyWords: true, candidates: 40 })).filter((h) => h.kind !== "act").slice(0, limit);
@@ -186,6 +192,7 @@ async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
           : intl.hits.length
             ? ["international"]
             : [];
+  const direct = directHit(q, lawHits, laws, intl);
   return {
     q,
     laws,
@@ -194,5 +201,32 @@ async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
     cases: caseHits,
     articles: articleHits,
     order: [...front, ...order.filter((g) => !front.includes(g))],
+    ...(direct ? { direct } : {}),
   };
+}
+
+/** A title or query reduced to its words, for "is this exactly that law's name": "The Penal Code, 1860" → "penal code 1860". */
+const titleKey = (s: string) =>
+  normalize(s)
+    .toLowerCase()
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter((w) => w && w !== "the")
+    .join(" ");
+
+/** The single page a query leaves no doubt about, if there is one (see GlobalSearch.direct). */
+function directHit(q: string, lawHits: Awaited<ReturnType<typeof searchLaws>>, laws: SearchHit[], intl: { hits: SearchHit[]; byAlias: boolean }): SearchHit | undefined {
+  // A treaty's short name: "udhr", "iccpr"
+  if (intl.byAlias && intl.hits.length) return intl.hits[0];
+  // A law's full title, in either language: "penal code 1860", "দণ্ডবিধি, ১৮৬০"
+  const key = titleKey(q);
+  const titled = laws.filter((l) => titleKey(l.title.en) === key || titleKey(l.title.bn) === key);
+  if (titled.length === 1) return titled[0];
+  // One provision carrying the number in the law named: "299 penal code", "302 pc", "o 39 r 1 cpc"
+  const exact = [...new Map(lawHits.filter((h) => h.exact && h.kind !== "act").map((h) => [h.id, h])).values()];
+  if (exact.length === 1) return toHit(exact[0]!);
+  if (exact.length) return undefined;
+  // A law's common name and nothing else: "crpc", "evidence act"
+  const alias = findLawAlias(q);
+  if (alias && !alias.rest.trim()) return laws.find((l) => l.href === `/dashboard/laws/${alias.slug}`);
+  return undefined;
 }

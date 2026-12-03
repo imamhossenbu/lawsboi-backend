@@ -29,6 +29,8 @@ export interface LawHit {
   /** Language-neutral dashboard path. */
   href: string;
   views: number;
+  /** The very provision the query names: its number, in the law the query names ("299 penal code"). */
+  exact?: boolean;
 }
 
 type LawHead = { slug: string; title: string; title_bn: string | null; year: number; status: string; type: string; subject: string; unit: string; views: number; act_no: string; act_no_bn: string | null; description: string; description_bn: string | null };
@@ -284,7 +286,7 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
   });
   scored.sort((a, b) => b.score - a.score || b.hit.views - a.hit.views);
   // The exact provision of a named law comes before the law itself: "299 penal code" opens Section 299
-  const exact = scored.filter((s) => s.score >= 300).map((s) => s.hit);
+  const exact = scored.filter((s) => named(s.hit) && namedLaws.has(s.hit.slug)).map((s) => ({ ...s.hit, exact: true }));
   const seen = new Set<string>();
   return [...topical, ...exact, ...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
 }
