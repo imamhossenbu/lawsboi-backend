@@ -80,11 +80,14 @@ function hitOf(r: ProvisionRow, law: LawHead): LawHit {
 }
 
 /** Sections (and Rules) carrying exactly a named number, across every law — "151" on its own. */
-async function provisionsNumbered(numbers: string[], limit: number): Promise<ProvisionRow[]> {
+async function provisionsNumbered(numbers: string[], limit: number, inLaws?: string[]): Promise<ProvisionRow[]> {
+  if (inLaws && !inLaws.length) return [];
   const plain = numbers.filter((n) => !n.includes("."));
   const rows: ProvisionRow[] = [];
   if (plain.length) {
-    const sections = unwrap(await db.from("law_sections").select("law_slug,n,title,title_tr,body,translation,sort_order").in("n", plain).limit(limit));
+    let sectionQuery = db.from("law_sections").select("law_slug,n,title,title_tr,body,translation,sort_order").in("n", plain);
+    if (inLaws) sectionQuery = sectionQuery.in("law_slug", inLaws);
+    const sections = unwrap(await sectionQuery.limit(limit));
     for (const s of sections) {
       const body = Array.isArray(s.body) ? (s.body as { text: string }[]).map((b) => b.text).join(" ") : "";
       const tr = s.translation && typeof s.translation === "object" && Array.isArray((s.translation as { b?: string[] }).b) ? (s.translation as { b: string[] }).b.join(" ") : null;
@@ -94,7 +97,9 @@ async function provisionsNumbered(numbers: string[], limit: number): Promise<Pro
   const dotted = numbers.filter((n) => n.includes("."));
   for (const d of dotted) {
     const [order, rule] = d.split(".") as [string, string];
-    const orders = unwrap(await db.from("law_orders").select("id,n,roman,law_slug").or(`n.ilike.${order},roman.ilike.${order}`));
+    let orderQuery = db.from("law_orders").select("id,n,roman,law_slug").or(`n.ilike.${order},roman.ilike.${order}`);
+    if (inLaws) orderQuery = orderQuery.in("law_slug", inLaws);
+    const orders = unwrap(await orderQuery);
     for (const o of orders) {
       const rules = unwrap(await db.from("law_rules").select("n,title,translation,body,sort_order").eq("order_id", o.id).ilike("n", rule));
       for (const r of rules) {
@@ -160,20 +165,28 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
   // The global search's dropdown asks for fewer candidates: it shows a handful and has to answer while typing
   const candidates = Math.max(limit, options.candidates ?? MIN_CANDIDATES);
   // The text search, the numbered provisions and the matching laws don't depend on each other: one round trip
-  const [rows, numbered, acts] = await Promise.all([
+  const actsP = tsq ? actHits(tsq, 10) : Promise.resolve([] as LawHit[]);
+  const [rows, numbered, inNamedLaws, acts] = await Promise.all([
     tsq ? db.rpc("search_provisions", { tsq, max_rows: candidates }).then((r) => unwrap(r) as ProvisionRow[]) : Promise.resolve([] as ProvisionRow[]),
     // A named number: the provisions carrying that number, not every text mentioning it
     numbers.length ? provisionsNumbered(numbers, candidates) : Promise.resolve([] as ProvisionRow[]),
-    tsq ? actHits(tsq, 10) : Promise.resolve([] as LawHit[]),
+    // A number beside a law's name ("299 penal code"): that law's provision, which the cross-law lookup above may
+    // not reach within its limit
+    numbers.length && tsq ? actsP.then((a) => provisionsNumbered(numbers, candidates, a.map((x) => x.slug))) : Promise.resolve([] as ProvisionRow[]),
+    actsP,
   ]);
-  const all = [...numbered, ...rows];
+  const namedLaws = new Set(acts.map((a) => a.slug));
+  const all = [...inNamedLaws, ...numbered, ...rows];
   const heads = await lawHeads([...new Set(all.map((r) => r.law_slug))]);
   const hits = all.flatMap((r) => {
     const law = heads.get(r.law_slug);
     return law ? [{ hit: hitOf(r, law), rank: r.rank }] : [];
   });
-  const scored = hits.map(({ hit, rank }) => ({ hit, score: (numbers.some((n) => hit.numbers.includes(n)) ? 100 : 0) + rank * 10 }));
+  const named = (h: LawHit) => numbers.some((n) => h.numbers.includes(n));
+  const scored = hits.map(({ hit, rank }) => ({ hit, score: (named(hit) ? 100 + (namedLaws.has(hit.slug) ? 200 : 0) : 0) + rank * 10 }));
   scored.sort((a, b) => b.score - a.score || b.hit.views - a.hit.views);
+  // The exact provision of a named law comes before the law itself: "299 penal code" opens Section 299
+  const exact = scored.filter((s) => s.score >= 300).map((s) => s.hit);
   const seen = new Set<string>();
-  return [...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
+  return [...exact, ...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
 }

@@ -104,6 +104,8 @@ const SECTION = /(?:section|sec\.?|s\.|ধারা|article|art\.|অনুচ�
 const ORDER_RULE = /(?:order|o\.|আদেশ)\s*([ivxl]+a?|\d+a?)\s*,?\s*(?:rule|r\.|বিধি)\s*(\d+[a-z]?)/i;
 const ORDER = /(?:order|o\.|আদেশ)\s*([ivxl]+a?|\d+a?)\b/i;
 const BARE_NUMBER = /^\d+[a-z]?$/i;
+/** A section / Article number inside a longer query: up to three digits, maybe a letter ("299", "54a"). */
+const PROVISION_NUMBER = /^\d{1,3}[a-z]?$/i;
 
 export interface NamedProvisions {
   /** "151", "39.1" (order.rule), "39" — lower-case, as hits list their numbers. */
@@ -126,13 +128,22 @@ export function parseQuery(query: string): NamedProvisions {
   if (section) numbers.push(section[1]!.toLowerCase());
   // A bare number names a provision; it isn't a word to search texts for
   if (BARE_NUMBER.test(q)) return { numbers: [q], words: [] };
-  const words = q
+  let words = q
     .replace(ORDER_RULE, " ")
     .replace(ORDER, " ")
     .replace(SECTION, " ")
     .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
     .split(/\s+/)
     .filter((w) => w.length > 1);
+  // "299 penal code", "penal code 302": a short number beside a law's name is a section, not a word to find in
+  // texts (which turned up whatever section cites "section 299 of the Penal Code"). Four digits stay a year.
+  if (!numbers.length) {
+    const bare = words.filter((w) => PROVISION_NUMBER.test(w));
+    if (bare.length === 1) {
+      numbers.push(bare[0]!);
+      words = words.filter((w) => w !== bare[0]);
+    }
+  }
   return { numbers, words };
 }
 
