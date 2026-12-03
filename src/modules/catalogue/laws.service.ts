@@ -1,5 +1,6 @@
 import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
+import { provisionLinks, type ProvisionLink } from "./links.service.js";
 import { sectionRelatedCases, type RelatedEntry } from "./related.service.js";
 import {
   blocksOf,
@@ -187,6 +188,8 @@ export interface SectionView {
   footnotes: { mark: number; text: Text }[];
   amendments: { year: number; text: Text }[];
   related: { n: string; title: Text }[];
+  /** Sections, Orders and Rules that go with this one: read together (curated), named in its text, or naming it. */
+  links: ProvisionLink[];
   /** Cases the team wrote in for this section (picked from the catalogue or typed in), in their order. */
   relatedCases: RelatedEntry[];
   prev?: { n: string; title: Text };
@@ -204,7 +207,7 @@ export async function getSection(slug: string, n: string, includeDrafts = false)
   const byNumber = new Map(heads.map((s) => [s.n, text(s.title, s.title_tr)]));
   const tr = translationOf(row.translation);
   const notes = stringsOf(row.notes);
-  const relatedCases = await sectionRelatedCases(slug, row.n, includeDrafts);
+  const [relatedCases, links] = await Promise.all([sectionRelatedCases(slug, row.n, includeDrafts), provisionLinks(slug, { kind: "section", n: row.n }).catch(() => [])]);
   const amendments = (Array.isArray(row.amendments) ? (row.amendments as { year: number; text: string; text_bn?: string }[]) : []);
   return {
     n: row.n,
@@ -217,6 +220,7 @@ export async function getSection(slug: string, n: string, includeDrafts = false)
     footnotes: notes.map((t, i) => ({ mark: i + 1, text: text(t, tr?.f?.[i]) })),
     amendments: amendments.map((a) => ({ year: a.year, text: text(a.text, a.text_bn) })),
     related: row.related.filter((r) => byNumber.has(r)).map((r) => ({ n: r, title: byNumber.get(r)! })),
+    links,
     relatedCases,
     prev: link(index - 1),
     next: link(index + 1),
@@ -228,6 +232,8 @@ export interface OrderView {
   roman: string;
   title: Text;
   rules: { n: string; title: Text; body: Block[]; translation: { title: string; body: string[] } | null }[];
+  /** Sections, Orders and Rules that go with this Order or its Rules (see SectionView.links). */
+  links: ProvisionLink[];
   prev?: { n: string; roman: string };
   next?: { n: string; roman: string };
 }
@@ -238,7 +244,8 @@ export async function getOrder(slug: string, n: string, includeDrafts = false): 
   const index = orders.findIndex((o) => o.n.toLowerCase() === n.toLowerCase());
   if (index === -1) throw notFound("That Order");
   const o = orders[index]!;
-  const rules = unwrap(await db.from("law_rules").select("*").eq("order_id", o.id).order("sort_order"));
+  const [ruleRows, links] = await Promise.all([db.from("law_rules").select("*").eq("order_id", o.id).order("sort_order"), provisionLinks(slug, { kind: "order", n: o.n }).catch(() => [])]);
+  const rules = unwrap(ruleRows);
   const near = (i: number) => (orders[i] ? { n: orders[i]!.n, roman: orders[i]!.roman } : undefined);
   return {
     n: o.n,
@@ -248,6 +255,7 @@ export async function getOrder(slug: string, n: string, includeDrafts = false): 
       const tr = translationOf(r.translation);
       return { n: r.n, title: text(r.title, tr?.t), body: blocksOf(r.body), translation: tr?.b ? { title: tr.t ?? r.title, body: tr.b } : null };
     }),
+    links,
     prev: near(index - 1),
     next: near(index + 1),
   };

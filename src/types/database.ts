@@ -787,6 +787,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"provision_links": {
+                  Row: {
+                    "created_at": string,"from_kind": string,"from_law": string,"from_n": string,"from_order": string | null,"id": number,"source": string,"to_kind": string,"to_law": string,"to_n": string,"to_order": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"from_kind": string,"from_law": string,"from_n": string,"from_order"?: string | null,"id"?: never,"source"?: string,"to_kind": string,"to_law": string,"to_n": string,"to_order"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"from_kind"?: string,"from_law"?: string,"from_n"?: string,"from_order"?: string | null,"id"?: never,"source"?: string,"to_kind"?: string,"to_law"?: string,"to_n"?: string,"to_order"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "provision_links_from_law_fkey"
+      columns: ["from_law"]
+isOneToOne: false
+      referencedRelation: "laws"
+      referencedColumns: ["slug"]
+    },{
+      foreignKeyName: "provision_links_to_law_fkey"
+      columns: ["to_law"]
+isOneToOne: false
+      referencedRelation: "laws"
+      referencedColumns: ["slug"]
+    }
+                  ]
                 },"reader_notifications": {
                   Row: {
                     "body": string,"body_bn": string,"created_at": string,"id": string,"kind": string,"link": string | null,"read_at": string | null,"title": string,"title_bn": string,"user_id": string
