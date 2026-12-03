@@ -101,14 +101,15 @@ export const latinDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(
 export const normalize = (s: string) => latinDigits(s).toLowerCase().replace(/\s+/g, " ").trim();
 
 const SECTION = /(?:section|sec\.?|s\.|ধারা|article|art\.|অনুচ্ছেদ)\s*(\d+[a-z]?)/i;
-const ORDER_RULE = /(?:order|o\.|আদেশ)\s*([ivxl]+a?|\d+a?)\s*,?\s*(?:rule|r\.|বিধি)\s*(\d+[a-z]?)/i;
-const ORDER = /(?:order|o\.|আদেশ)\s*([ivxl]+a?|\d+a?)\b/i;
+// "order 39 rule 1", "O.XXXIX r.1", "o 39 r 1", "o39r1", "আদেশ ৩৯ বিধি ১"
+const ORDER_RULE = /(?<![\p{L}\p{N}])(?:order|o\.?|আদেশ)\s*([ivxl]+a?|\d{1,3}a?)\s*,?\s*(?:rule|r\.?|বিধি)\s*(\d+[a-z]?)/iu;
+const ORDER = /(?<![\p{L}\p{N}])(?:order|o\.?|আদেশ)\s*([ivxl]+a?|\d{1,3}a?)(?![\p{L}\p{N}])/iu;
 const BARE_NUMBER = /^\d+[a-z]?$/i;
 /** A section / Article number inside a longer query: up to three digits, maybe a letter ("299", "54a"). */
 const PROVISION_NUMBER = /^\d{1,3}[a-z]?$/i;
 
 export interface NamedProvisions {
-  /** "151", "39.1" (order.rule), "39" — lower-case, as hits list their numbers. */
+  /** "151", "39.1" (order.rule), "o:39" (an Order) — lower-case, as hits list their numbers. */
   numbers: string[];
   /** The query with the provision phrases taken out: what's left to match as words. */
   words: string[];
@@ -121,8 +122,9 @@ export function parseQuery(query: string): NamedProvisions {
   const rule = q.match(ORDER_RULE);
   if (rule) numbers.push(`${rule[1]}.${rule[2]}`.toLowerCase());
   else {
+    // An Order on its own is "o:39" (or "o:xxxix"), so it isn't taken for Section 39
     const order = q.match(ORDER);
-    if (order) numbers.push(order[1]!.toLowerCase());
+    if (order) numbers.push(`o:${order[1]!.toLowerCase()}`);
   }
   const section = q.match(SECTION);
   if (section) numbers.push(section[1]!.toLowerCase());
@@ -134,7 +136,7 @@ export function parseQuery(query: string): NamedProvisions {
     .replace(SECTION, " ")
     .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .filter((w) => w.length > 1);
+    .filter((w) => w.length > 1 || /^\d$/.test(w));
   // "299 penal code", "penal code 302": a short number beside a law's name is a section, not a word to find in
   // texts (which turned up whatever section cites "section 299 of the Penal Code"). Four digits stay a year.
   if (!numbers.length) {
@@ -144,7 +146,7 @@ export function parseQuery(query: string): NamedProvisions {
       words = words.filter((w) => w !== bare[0]);
     }
   }
-  return { numbers, words };
+  return { numbers, words: words.filter((w) => w.length > 1) };
 }
 
 /** Words → a tsquery for the 'simple' configuration: every word must appear, longer ones as prefixes. */

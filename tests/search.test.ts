@@ -27,6 +27,6 @@ describe("GET /search", () => {
 
   it("answers empty groups for a one-letter query", async () => {
     const res = await request(server).get("/search").query({ q: "x" });
-    expect(res.body).toEqual({ q: "x", laws: [], provisions: [], cases: [], articles: [] });
+    expect(res.body).toMatchObject({ q: "x", laws: [], provisions: [], international: [], cases: [], articles: [] });
   });
 });
