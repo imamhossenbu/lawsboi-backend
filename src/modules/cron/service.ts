@@ -21,7 +21,7 @@ export interface TickResult {
   codesDeleted: number;
   subscriptionsExpired: number;
   organizationsReminded: number;
-  /** Whether this tick started the day's embedding batch (it runs in the background). */
+  /** Whether this tick embedded a slice of Lexi's index. */
   embedding: boolean;
   errors: string[];
 }
@@ -64,7 +64,9 @@ async function run(): Promise<TickResult> {
   });
   const subscriptionsExpired = await step("subscriptions", errors, 0, async () => (await expireSubscriptions()).expired);
   const organizationsReminded = await step("organizations", errors, 0, () => remindOrganizations());
-  const embedding = await step("embedding", errors, false, dailyEmbedding);
+  // A slice of Lexi's index, finished inside the tick: cron-job.org waits 30 seconds for the answer, and the function
+  // is stopped once it has answered, so nothing may be left running
+  const embedding = await step("embedding", errors, false, () => dailyEmbedding(start + 25_000));
   const result = { at: new Date(start).toISOString(), ms: Date.now() - start, database, announcements, health, sessionsDeleted, codesDeleted, subscriptionsExpired, organizationsReminded, embedding, errors };
   logger.info(result, "cron tick");
   return result;
