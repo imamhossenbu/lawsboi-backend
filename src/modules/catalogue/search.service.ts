@@ -1,6 +1,6 @@
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
-import { findLawAlias } from "./aliases.js";
+import { findLawAlias, findTopic, slipCandidates, type TopicTarget } from "./aliases.js";
 import { clip, latinDigits, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text } from "./shared.js";
 
 // The dashboard's law search: every section, Order and Rule we hold text for, ranked in Postgres, with a query
@@ -179,6 +179,40 @@ async function actHits(tsq: string, limit: number, words: string[]): Promise<Law
     .map(({ l }) => actHitOf(l));
 }
 
+// Words found in the laws' names or texts, so a real word ("power", "panel") is never taken for a misspelt name
+const realWordCache = new Map<string, boolean>();
+async function isRealWord(word: string): Promise<boolean> {
+  const known = realWordCache.get(word);
+  if (known !== undefined) return known;
+  const [sections, laws] = await Promise.all([
+    db.from("law_sections").select("id").textSearch("search", word, { config: "simple" }).limit(3),
+    db.from("laws").select("slug").textSearch("search", word, { config: "simple" }).limit(1),
+  ]);
+  // Old statutes carry the odd misprint ("evidance"): a word counts when it's in a law's name or several sections
+  const real = (sections.data?.length ?? 0) >= 3 || !!laws.data?.length;
+  if (realWordCache.size > 5000) realWordCache.clear();
+  realWordCache.set(word, real);
+  return real;
+}
+
+/** The words of a query that aren't in any law's text: the only ones a law's or subject's name may be read into. */
+export async function misspeltWords(query: string): Promise<Set<string>> {
+  const candidates = slipCandidates(query).slice(0, 6);
+  const real = await Promise.all(candidates.map((w) => isRealWord(w).catch(() => true)));
+  return new Set(candidates.filter((_, i) => !real[i]));
+}
+
+/** The provisions a subject names ("murder" → Penal Code 302, 300, 299, 304), in the order given. */
+async function topicHits(targets: TopicTarget[]): Promise<LawHit[]> {
+  const found = await Promise.all(targets.map((t) => provisionsNumbered([t.n.toLowerCase()], 5, [t.slug])));
+  const rows = found.flatMap((r, i) => r.filter((x) => (targets[i]!.n.startsWith("o:") ? x.kind === "order" : true)).slice(0, 1));
+  const heads = await lawHeads([...new Set(rows.map((r) => r.law_slug))]);
+  return rows.flatMap((r) => {
+    const law = heads.get(r.law_slug);
+    return law ? [hitOf(r, law)] : [];
+  });
+}
+
 // Words that only say what kind of provision a number is ("section 144"): searching for them as text would match
 // nearly every section and push the numbered ones out
 const PROVISION_WORDS = new Set(["section", "sections", "sec", "s", "article", "art", "order", "rule", "o", "r", "of", "the", "under", "ধারা", "অনুচ্ছেদ", "আদেশ", "বিধি"]);
@@ -196,7 +230,8 @@ const MIN_CANDIDATES = 200;
  * "how"…). */
 export async function searchLaws(query: string, limit = 300, options: { anyWords?: boolean; words?: string[]; candidates?: number } = {}): Promise<LawHit[]> {
   if (query.trim().length < 2) return [];
-  const alias = options.anyWords ? null : findLawAlias(query);
+  const misspelt = options.anyWords ? new Set<string>() : await misspeltWords(query);
+  const alias = options.anyWords ? null : findLawAlias(query, misspelt);
   const parsedQuery = parseQuery(alias ? alias.rest : query);
   const numbers = options.anyWords ? [] : parsedQuery.numbers;
   // A named law with nothing else ("crpc", "evidence") still searches texts for the words typed
@@ -210,12 +245,15 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
   // With a law named by alias, the other words aren't a law's title; without one, they may be ("penal code")
   const titleWords = alias ? [] : words;
   const titleTsq = alias ? null : tsq;
+  // A subject with no number ("murder", "আগাম জামিন"): the provisions a lawyer would open first lead the list
+  const topic = !options.anyWords && !options.words && !numbers.length ? findTopic(query, misspelt) : null;
+  const topicP = topic ? topicHits(topic) : Promise.resolve([] as LawHit[]);
   const actsP: Promise<LawHit[]> = Promise.all([
     alias ? lawHeads([alias.slug]).then((h) => [...h.values()].map(actHitOf)) : Promise.resolve([] as LawHit[]),
     titleTsq ? actHits(titleTsq, 10, titleWords) : Promise.resolve([] as LawHit[]),
   ]).then(([a, b]) => [...a, ...b]);
   // The text search, the numbered provisions and the matching laws don't depend on each other: one round trip
-  const [rows, numbered, inNamedLaws, acts] = await Promise.all([
+  const [rows, numbered, inNamedLaws, acts, topical] = await Promise.all([
     tsq ? db.rpc("search_provisions", { tsq, max_rows: candidates }).then((r) => unwrap(r) as ProvisionRow[]) : Promise.resolve([] as ProvisionRow[]),
     // A named number: the provisions carrying that number, not every text mentioning it
     numbers.length ? provisionsNumbered(numbers, candidates) : Promise.resolve([] as ProvisionRow[]),
@@ -223,6 +261,7 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
     // not reach within its limit
     numbers.length ? actsP.then((a) => provisionsNumbered(numbers, candidates, a.slice(0, 5).map((x) => x.slug))) : Promise.resolve([] as ProvisionRow[]),
     actsP,
+    topicP,
   ]);
   // The law the query names: its alias, or else the laws whose title holds every word
   const namedLaws = new Set(alias ? [alias.slug] : acts.slice(0, 5).map((a) => a.slug));
@@ -247,5 +286,5 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
   // The exact provision of a named law comes before the law itself: "299 penal code" opens Section 299
   const exact = scored.filter((s) => s.score >= 300).map((s) => s.hit);
   const seen = new Set<string>();
-  return [...exact, ...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
+  return [...topical, ...exact, ...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
 }
