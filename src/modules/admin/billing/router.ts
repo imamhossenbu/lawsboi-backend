@@ -265,8 +265,60 @@ async function queryPayments(q: z.infer<typeof paymentsQuery>) {
   }
   const from = (q.page - 1) * q.perPage;
   const { data, count } = await query.range(from, from + q.perPage - 1);
-  const [users, verifications] = await Promise.all([usersById((data ?? []).map((p) => p.user_id)), verificationsOfPayments((data ?? []).map((p) => p.id))]);
-  return { rows: (data ?? []).map((p) => ({ ...paymentOf(p), verification: verifications.get(p.id) ?? null, user: users.get(p.user_id) ? adminUserOf(users.get(p.user_id)!) : null })), total: count ?? 0 };
+  const [users, verifications, sms] = await Promise.all([
+    usersById((data ?? []).map((p) => p.user_id)),
+    verificationsOfPayments((data ?? []).map((p) => p.id)),
+    smsOfPayments(data ?? []),
+  ]);
+  return {
+    rows: (data ?? []).map((p) => ({
+      ...paymentOf(p),
+      verification: verifications.get(p.id) ?? null,
+      sms: sms.get(p.id) ?? null,
+      user: users.get(p.user_id) ? adminUserOf(users.get(p.user_id)!) : null,
+    })),
+    total: count ?? 0,
+  };
+}
+
+/** The bKash/Nagad SMS behind each payment, so the team can check the money came before verifying: the SMS
+ * matched to it, else one carrying its transaction id (an SMS that came before the payment, or was set aside),
+ * with whether its amount and wallet agree with the payment. */
+async function smsOfPayments(payments: Pick<Tables<"payments">, "id" | "trx_id" | "amount" | "method">[]) {
+  const out = new Map<string, ReturnType<typeof paymentSmsOf>>();
+  if (!payments.length) return out;
+  const trx = [...new Set(payments.flatMap((p) => (p.trx_id ? [p.trx_id, p.trx_id.toUpperCase()] : [])))];
+  const [linked, byTrx] = await Promise.all([
+    db.from("payment_sms").select("*").in("payment_id", payments.map((p) => p.id)).order("received_at", { ascending: false }),
+    trx.length ? db.from("payment_sms").select("*").in("trx_id", trx).order("received_at", { ascending: false }) : Promise.resolve({ data: [] as Tables<"payment_sms">[] }),
+  ]);
+  for (const p of payments) {
+    const sms =
+      (linked.data ?? []).find((x) => x.payment_id === p.id) ??
+      (byTrx.data ?? []).find((x) => x.trx_id?.toUpperCase() === p.trx_id?.toUpperCase() && x.status !== "duplicate");
+    if (sms) out.set(p.id, paymentSmsOf(sms, p));
+  }
+  return out;
+}
+
+function paymentSmsOf(sms: Tables<"payment_sms">, p: Pick<Tables<"payments">, "id" | "amount" | "method">) {
+  const amount = sms.amount === null ? null : Number(sms.amount);
+  return {
+    id: sms.id,
+    body: sms.body,
+    sender: sms.sender,
+    source: sms.source,
+    method: sms.method,
+    amount,
+    from: sms.from_number,
+    receivedAt: sms.received_at,
+    status: sms.status,
+    /** Matched to this payment (rather than found by its transaction id). */
+    linked: sms.payment_id === p.id,
+    /** The money in the SMS covers the payment, and came to the same wallet. */
+    amountOk: amount !== null && amount >= Number(p.amount),
+    methodOk: !sms.method || sms.method === p.method,
+  };
 }
 
 adminBillingRouter.get("/payments", requirePermission("payments.view"), validate("query", paymentsQuery), async (req, res) => {
