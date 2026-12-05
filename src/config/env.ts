@@ -38,6 +38,11 @@ const schema = z.object({
   // search) and reading checks; set the same value as SITE_KEY on the site. \`openssl rand -base64 32\`
   SITE_KEY: z.string().min(16).optional(),
 
+  // After a team save, the API asks the reader site to drop the cached pages it touched (POST <READER_URL>/api/revalidate
+  // with this as the bearer); the same value as REVALIDATE_SECRET on the site. Off when unset: pages then refresh
+  // when their cache runs out (minutes to hours). `openssl rand -base64 32`
+  REVALIDATE_SECRET: z.string().min(16).optional(),
+
   // The external scheduler (cron-job.org) calls /cron/tick with this as a Bearer token
   CRON_SECRET: z.string().optional(),
 

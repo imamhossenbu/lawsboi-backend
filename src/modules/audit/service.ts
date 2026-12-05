@@ -1,6 +1,7 @@
 import type { Request } from "express";
 import { db } from "../../lib/supabase.js";
 import { logger } from "../../lib/logger.js";
+import { refreshSite, tagsFor } from "../../lib/site-refresh.js";
 
 // Writes one audit entry per team action. Never pass secrets: a password change records only that it happened.
 
@@ -32,4 +33,6 @@ export async function logAudit(req: Request, input: AuditInput) {
   });
   // The action already happened; a failed log line is worth a warning, not a failed request
   if (error) logger.warn({ error, action: input.action }, "audit entry not written");
+  // Every team save passes here: let the reader site show it at once
+  await refreshSite(tagsFor(input.action, input.target));
 }
