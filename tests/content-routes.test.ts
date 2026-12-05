@@ -12,7 +12,7 @@ try {
 }
 process.env.NODE_ENV = "test";
 // Every call is a round trip to the hosted database
-vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 const { createApp } = await import("../src/app.js");
 const { db } = await import("../src/lib/supabase.js");
 const { createAccount, deleteAccountRow } = await import("../src/lib/accounts.js");

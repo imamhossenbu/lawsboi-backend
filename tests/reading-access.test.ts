@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 // act is for paid plans. Skipped until the reading_access migration is applied. Fixtures: "apitest" readers and a
 // test device id, deleted after.
 
-vi.setConfig({ testTimeout: 90_000 });
+vi.setConfig({ testTimeout: 300_000 }); // many round trips to the shared database
 import request from "supertest";
 import type { Express } from "express";
 import { app, reader, sweep } from "./billing.helpers.js";

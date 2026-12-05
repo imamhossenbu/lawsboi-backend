@@ -173,8 +173,8 @@ describe("campus reading", () => {
   it("a signed-in campus reader reads as paid", async () => {
     expect(await ask(free.id, CAMPUS)).toMatchObject({ allowed: true, viewer: "paid" });
   });
-  it("signed out on the same ip is still a visitor", async () => {
-    expect(await ask(null, CAMPUS)).toMatchObject({ allowed: true, viewer: "visitor" });
+  it("signed out on the same ip is still a visitor (who reads no judgments)", async () => {
+    expect(await ask(null, CAMPUS)).toMatchObject({ allowed: false, viewer: "visitor" });
   });
   it("a Students subscriber reads judgments as paid on campus (no case allowance) and as a student off it", async () => {
     expect(await ask(student.id, CAMPUS)).toMatchObject({ allowed: true, viewer: "paid" });

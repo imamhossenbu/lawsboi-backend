@@ -118,7 +118,7 @@ describeLive("admin catalogue", () => {
     await db.from("catalogue_revisions").delete().like("target_slug", "zz-route-test-%");
     await db.from("audit_logs").delete().like("target_id", "zz-route-test-%");
     await db.from("laws").delete().like("slug", "zz-route-test-%");
-  });
+  }, 60_000);
 
   it("refuses without a team token", async () => {
     await request(app).get("/admin/catalogue/laws").expect(401);
