@@ -8,7 +8,7 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/api"
+      "destination": "https://api.lawsboi.com/$1"
     }
   ],
   "functions": {
