@@ -160,7 +160,7 @@ export function toTsQuery(words: string[]) {
 
 /* ----------------------------------------------------------------- labels */
 
-const bnDigits = (s: string) => s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]!);
+export const bnDigits = (s: string) => s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]!);
 
 /** "Section 151" / "ধারা ১৫১", as the reader's dictionary words them. */
 export const sectionLabel = (n: string, unit: "sections" | "articles" = "sections"): Text =>

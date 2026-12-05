@@ -1,5 +1,6 @@
 import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
+import { findSubject } from "./aliases.js";
 import { provisionLinks, type ProvisionLink } from "./links.service.js";
 import { sectionRelatedCases, type RelatedEntry } from "./related.service.js";
 import {
@@ -25,6 +26,7 @@ export const SUBJECTS: Record<string, Text> = {
   criminal: { en: "Criminal Law", bn: "ফৌজদারী আইন" },
   evidence: { en: "Evidence", bn: "সাক্ষ্য" },
   contract: { en: "Contract Law", bn: "চুক্তি আইন" },
+  land: { en: "Land Law", bn: "ভূমি আইন" },
   property: { en: "Property Law", bn: "সম্পত্তি আইন" },
   limitation: { en: "Limitation", bn: "তামাদি" },
   labour: { en: "Labour Law", bn: "শ্রম আইন" },
@@ -84,7 +86,10 @@ export async function listLaws(f: LawFilters) {
     const letter = escapeLike(f.letter).slice(0, 2);
     q = /^[a-z]$/i.test(letter) ? q.ilike("sort_title", `${letter}%`) : q.ilike("title_bn", `${letter}%`);
   }
-  const query = f.query ? normalize(f.query) : "";
+  // A subject typed on its own ("land law", "ভূমি আইন") lists that whole subject rather than titles holding the word
+  const named = f.query && (!f.subject || f.subject === "all") && (f.field ?? "all") === "all" ? findSubject(f.query) : null;
+  if (named) q = q.eq("subject", named);
+  const query = f.query && !named ? normalize(f.query) : "";
   if (query) {
     const like = `%${escapeLike(query)}%`;
     const field = f.field ?? "all";

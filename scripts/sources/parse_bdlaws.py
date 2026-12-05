@@ -179,7 +179,8 @@ def parse(raw):
     body = body[: body.find('footnoteListAll')] if "footnoteListAll" in body else body
 
     groups, banner, sub, sections = [], None, None, []
-    rows = re.split(r'<div class="row lineremoves\s*">', body)[1:]
+    # Repealed Acts mark each row "lineremoves repealed" (Bangla ones "lineremoves bn-repealed")
+    rows = re.split(r'<div class="row lineremoves(?:\s+(?:bn-)?repealed)?\s*">', body)[1:]
     pending_no = None
     for row in rows:
         for m in re.finditer(r'<p class="(act-(?:part|chapter)-(?:no|name))[^"]*"[^>]*>(.*?)</p>', row, re.S):
@@ -304,11 +305,12 @@ for aid, meta in sorted(acts.items(), key=lambda kv: int(kv[0])):
         continue
     title = re.sub(r"\s+", " ", re.sub(r"[\u200b-\u200d\ufeff]", "", meta["title"])).strip()
     year = re.sub(r"\D", "", latin_digits(meta["year"]))[:4]
-    repealed = bool(re.search(r"repealed", title, re.I)) or (
+    # The chronological index marks repealed Acts "[Repealed]" / "[রহিত]", and their pages carry a red repeal note
+    repealed = bool(re.search(r"repealed|রহিত\]", title, re.I)) or "text-style-repealed" in raw or (
         sum(len(p["sections"]) for p in data["parts"]) <= 1
         and re.search(r"\brepealed\b", " ".join(b["text"] for p in data["parts"] for s in p["sections"] for b in s.get("body", [])), re.I)
     )
-    title = re.sub(r"\s*\[?\(?repealed\)?\]?\s*$", "", title, flags=re.I).strip()
+    title = re.sub(r"\s*\[?\(?(?:repealed|রহিত)\)?\]?\s*$", "", title, flags=re.I).strip()
     # A Bangla title has no Latin words for a slug; the year and bdlaws id keep it short and stable
     slug = ALIAS.get(aid) or NAMED.get(aid) or (slugify(title, year) if re.search(r"[A-Za-z]", title) else f"law-{year}-{aid}")
     slugs[slug] += 1

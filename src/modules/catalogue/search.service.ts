@@ -1,6 +1,6 @@
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
-import { findLawAlias, findTopic, slipCandidates, type TopicTarget } from "./aliases.js";
+import { findLawAlias, findSubject, findTopic, slipCandidates, type TopicTarget } from "./aliases.js";
 import { clip, latinDigits, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text } from "./shared.js";
 
 // The dashboard's law search: every section, Order and Rule we hold text for, ranked in Postgres, with a query
@@ -181,6 +181,14 @@ async function actHits(tsq: string, limit: number, words: string[]): Promise<Law
     .map(({ l }) => actHitOf(l));
 }
 
+/** Every published law of a subject ("land"), in force first, then the most read: what "land law" asks for. */
+export async function subjectActs(subject: string): Promise<LawHit[]> {
+  const rows = unwrap(await db.from("laws").select(HEAD).eq("subject", subject).eq("published", true).limit(1000)) as LawHead[];
+  return rows
+    .sort((a, b) => Number(a.status === "repealed") - Number(b.status === "repealed") || Number(b.views) - Number(a.views) || b.year - a.year)
+    .map(actHitOf);
+}
+
 // Words found in the laws' names or texts, so a real word ("power", "panel") is never taken for a misspelt name
 const realWordCache = new Map<string, boolean>();
 async function isRealWord(word: string): Promise<boolean> {
@@ -250,12 +258,15 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
   // A subject with no number ("murder", "আগাম জামিন"): the provisions a lawyer would open first lead the list
   const topic = !options.anyWords && !options.words && !numbers.length ? findTopic(query, misspelt) : null;
   const topicP = topic ? topicHits(topic) : Promise.resolve([] as LawHit[]);
+  // A whole subject on its own ("land law", "ভূমি আইন"): every law of it, before the provisions mentioning the word
+  const subject = !options.anyWords && !options.words && !numbers.length && !alias ? findSubject(query) : null;
+  const subjectP = subject ? subjectActs(subject) : Promise.resolve([] as LawHit[]);
   const actsP: Promise<LawHit[]> = Promise.all([
     alias ? lawHeads([alias.slug]).then((h) => [...h.values()].map(actHitOf)) : Promise.resolve([] as LawHit[]),
     titleTsq ? actHits(titleTsq, 10, titleWords) : Promise.resolve([] as LawHit[]),
   ]).then(([a, b]) => [...a, ...b]);
   // The text search, the numbered provisions and the matching laws don't depend on each other: one round trip
-  const [rows, numbered, inNamedLaws, acts, topical] = await Promise.all([
+  const [rows, numbered, inNamedLaws, acts, topical, ofSubject] = await Promise.all([
     tsq ? db.rpc("search_provisions", { tsq, max_rows: candidates }).then((r) => unwrap(r) as ProvisionRow[]) : Promise.resolve([] as ProvisionRow[]),
     // A named number: the provisions carrying that number, not every text mentioning it
     numbers.length ? provisionsNumbered(numbers, candidates) : Promise.resolve([] as ProvisionRow[]),
@@ -264,6 +275,7 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
     numbers.length ? actsP.then((a) => provisionsNumbered(numbers, candidates, a.slice(0, 5).map((x) => x.slug))) : Promise.resolve([] as ProvisionRow[]),
     actsP,
     topicP,
+    subjectP,
   ]);
   // The law the query names: its alias, or else the laws whose title holds every word
   const namedLaws = new Set(alias ? [alias.slug] : acts.slice(0, 5).map((a) => a.slug));
@@ -288,5 +300,5 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
   // The exact provision of a named law comes before the law itself: "299 penal code" opens Section 299
   const exact = scored.filter((s) => named(s.hit) && namedLaws.has(s.hit.slug)).map((s) => ({ ...s.hit, exact: true }));
   const seen = new Set<string>();
-  return [...topical, ...exact, ...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
+  return [...topical, ...exact, ...ofSubject, ...acts, ...scored.map((s) => s.hit)].filter((h) => !seen.has(h.id) && seen.add(h.id)).slice(0, limit);
 }

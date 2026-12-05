@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const LAW_TYPES = ["constitution", "act", "ordinance", "po"] as const;
 export const LAW_STATUSES = ["in-force", "repealed"] as const;
-export const SUBJECT_KEYS = ["civil-procedure", "criminal", "evidence", "contract", "property", "limitation", "labour", "family", "constitutional", "registration", "cyber", "banking", "general"] as const;
+export const SUBJECT_KEYS = ["civil-procedure", "criminal", "evidence", "contract", "land", "property", "limitation", "labour", "family", "constitutional", "registration", "cyber", "banking", "general"] as const;
 export const COURTS = ["AD", "HCD"] as const;
 export const CASE_TYPES = ["civil", "criminal", "writ", "company", "tax", "labour", "family", "others"] as const;
 

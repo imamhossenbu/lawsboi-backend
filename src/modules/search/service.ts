@@ -1,9 +1,10 @@
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { listCases } from "../catalogue/cases.service.js";
-import { editDistance, findIntlAlias, findLawAlias, LAW_ALIASES, TOPICS, typosAllowed } from "../catalogue/aliases.js";
-import { misspeltWords, searchLaws } from "../catalogue/search.service.js";
-import { normalize, parseQuery, type Text } from "../catalogue/shared.js";
+import { editDistance, findIntlAlias, findLawAlias, findSubject, LAW_ALIASES, TOPICS, typosAllowed } from "../catalogue/aliases.js";
+import { SUBJECTS } from "../catalogue/laws.service.js";
+import { misspeltWords, searchLaws, subjectActs } from "../catalogue/search.service.js";
+import { bnDigits, normalize, parseQuery, type Text } from "../catalogue/shared.js";
 
 // The reader site's global search: one query, the best few of each kind — laws, provisions (sections, Orders,
 // Rules), judgments and help articles — for the dropdown under the top bar. Each kind is searched the way its own
@@ -35,7 +36,8 @@ export interface GlobalSearch {
   correctedTo?: string;
   /** The one page the query clearly names, for the reader to go straight to: a provision by number and law ("299
    * penal code"), a law by its name ("crpc", "the penal code, 1860") or a treaty by its short name ("udhr"). Absent
-   * when the query could mean more than one thing, and never set on a corrected or loose result. */
+   * when the query could mean more than one thing, and never set on a corrected or loose result. A whole subject
+   * ("land law", "ভূমি আইন") names the list of every law of it: `/dashboard/laws?subject=land`. */
   direct?: SearchHit;
 }
 
@@ -168,11 +170,13 @@ const toHit = (h: Awaited<ReturnType<typeof searchLaws>>[number]): SearchHit => 
 async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
   const order: SearchGroup[] = ["laws", "provisions", "international", "cases", "articles"];
   if (q.length < 2) return { q, laws: [], provisions: [], international: [], cases: [], articles: [], order };
-  const [lawHits, caseHits, articleHits, intl] = await Promise.all([
+  const subject = findSubject(q);
+  const [lawHits, caseHits, articleHits, intl, ofSubject] = await Promise.all([
     searchLaws(q, limit * 4, { candidates: 40 }),
     cases(q, limit),
     articles(q, limit),
     international(q, limit).catch(() => ({ hits: [] as SearchHit[], byAlias: false })),
+    subject ? subjectActs(subject).catch(() => []) : Promise.resolve([]),
   ]);
   const laws = lawHits.filter((h) => h.kind === "act").slice(0, limit).map(toHit);
   const provisions = lawHits.filter((h) => h.kind !== "act").slice(0, limit).map(toHit);
@@ -192,7 +196,7 @@ async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
           : intl.hits.length
             ? ["international"]
             : [];
-  const direct = directHit(q, lawHits, laws, intl);
+  const direct = ofSubject.length && subject ? subjectHit(subject, ofSubject) : directHit(q, lawHits, laws, intl);
   return {
     q,
     laws,
@@ -202,6 +206,22 @@ async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
     articles: articleHits,
     order: [...front, ...order.filter((g) => !front.includes(g))],
     ...(direct ? { direct } : {}),
+  };
+}
+
+/** The row that opens every law of a subject: "All land laws (79)" → the law search filtered to it. */
+function subjectHit(subject: string, laws: { status: string }[]): SearchHit {
+  const label = SUBJECTS[subject] ?? { en: subject, bn: subject };
+  const total = String(laws.length);
+  const repealed = String(laws.filter((l) => l.status === "repealed").length);
+  return {
+    id: `subject-${subject}`,
+    href: `/dashboard/laws?subject=${subject}`,
+    title: { en: `All ${label.en.toLowerCase()}s (${total})`, bn: `সব ${label.bn} (${bnDigits(total)}টি)` },
+    meta: {
+      en: Number(repealed) ? `Every Act, Ordinance and Order — ${repealed} of them repealed, kept for reference` : "Every Act, Ordinance and Order",
+      bn: Number(repealed) ? `সব আইন, অধ্যাদেশ ও আদেশ — এর মধ্যে ${bnDigits(repealed)}টি রহিত, রেফারেন্সের জন্য রাখা` : "সব আইন, অধ্যাদেশ ও আদেশ",
+    },
   };
 }
 

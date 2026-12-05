@@ -140,7 +140,7 @@ export const curatedLaws: CuratedLaw[] = [
     year: 1882,
     type: "act",
     status: "in-force",
-    subject: "property",
+    subject: "land",
     sections: 137,
     unit: "sections",
     views: 48000,
@@ -172,7 +172,7 @@ export const curatedLaws: CuratedLaw[] = [
     year: 1908,
     type: "act",
     status: "in-force",
-    subject: "registration",
+    subject: "land",
     sections: 93,
     unit: "sections",
     views: 33000,
@@ -412,3 +412,32 @@ export function orderIdOf(roman: string) {
   }
   return `${total}${roman.endsWith("A") ? "A" : ""}`;
 }
+
+/** Land law (ভূমি আইন), by bdlaws id: the laws a reader searching "land law" expects. Tenancy and land reform,
+ * survey and alluvion, acquisition and requisition, land administration and development tax, land crime and
+ * recovery of possession, vested and abandoned property, the Chittagong Hill Tracts' land laws, registration and
+ * transfer, waqf and trusts, and the repealed land Ordinances kept for reference. The procedural codes used in land
+ * suits (CPC, Limitation, Specific Relief, Evidence, Court-fees) keep their own subjects. The import writes subject
+ * "land" for these; the rest keep the parser's guess. */
+export const LAND_LAW_IDS = new Set<number>([
+  // Tenancy, ownership & land reform
+  241, 1441, 232, 1455, 411, 234, 243, 244, 286, 516, 284, 276, 275, 292, 315, 507, 287,
+  // Survey, records & alluvion
+  32, 116, 19, 181, 1319, 679,
+  // Acquisition & requisition
+  1220, 1312, 663, 229, 336, 798, 1017, 1075, 1178, 619,
+  // Land administration & development tax
+  1449, 728, 729, 1679, 1605, 1427, 1066, 1453, 519, 665,
+  // Land crime & recovery of possession
+  1454, 363, 322, 351, 1193,
+  // Vested, abandoned & enemy property
+  856, 373, 380, 382, 420, 540, 489, 1483, 1661, 693,
+  // Chittagong Hill Tracts
+  1313, 877,
+  // Registration, transfer & documentation
+  48, 1735, 90, 1643, 77, 1104, 50, 49, 508, 68,
+  // Waqf, trusts & religious property
+  326, 1109, 101, 153, 47, 119,
+  // Other land-related laws
+  1122, 98, 51, 117,
+]);

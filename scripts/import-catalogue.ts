@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { db } from "../src/lib/supabase.js";
-import { cpcGroupTitlesBn, cpcOrderTitles, cpcRelated, curatedLaws, orderIdOf } from "../src/modules/catalogue/editorial.js";
+import { cpcGroupTitlesBn, cpcOrderTitles, cpcRelated, curatedLaws, LAND_LAW_IDS, orderIdOf } from "../src/modules/catalogue/editorial.js";
 import type { TablesInsert } from "../src/types/database.js";
 
 // Loads the reader site's catalogue into Supabase: every bdlaws act with its parts and sections, the CPC with its
@@ -95,7 +95,7 @@ async function importLaws() {
       year: row.year,
       type: row.type,
       status: status(row.status),
-      subject: row.subject,
+      subject: LAND_LAW_IDS.has(row.bdlawsId) ? "land" : row.subject,
       description: c?.description.en ?? row.description,
       description_bn: c?.description.bn ?? null,
       language: row.language,

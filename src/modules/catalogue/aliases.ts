@@ -309,3 +309,23 @@ export function findIntlAlias(query: string, misspelt: Set<string> = new Set()):
   }
   return null;
 }
+
+// A whole subject typed on its own ("land law", "ভূমি আইন", "jomir ain"): the reader wants every law of that
+// subject, not the few whose title happens to hold the word
+const SUBJECT_NAMES: { subject: string; names: string[] }[] = [
+  {
+    subject: "land",
+    names: ["land", "lands", "land law", "land laws", "land related", "land related laws", "bhumi", "bhumi ain", "vumi", "vumi ain", "bhoomi", "jomi", "jomir", "jomi ain", "jomir ain", "ভূমি", "ভূমির", "ভুমি", "জমি", "জমির", "ভূমি আইন", "ভূমি সংক্রান্ত", "ভূমি বিষয়ক", "জমি সংক্রান্ত", "জমির আইন", "ভূমি আইনসমূহ"],
+  },
+];
+// Words a subject is asked for with or without: "all land laws", "bangladesh er jomir ain", "ভূমি সংক্রান্ত সকল আইন"
+const SUBJECT_FILLER = new Set(["the", "all", "every", "of", "in", "bangladesh", "bd", "law", "laws", "act", "acts", "ain", "aine", "related", "list", "er", "সব", "সকল", "সমস্ত", "আইন", "আইনসমূহ", "আইনগুলো", "সমূহ", "বাংলাদেশের", "সংক্রান্ত", "বিষয়ক", "তালিকা"]);
+const SUBJECT_WORDS = new Map(SUBJECT_NAMES.flatMap((s) => s.names.flatMap((n) => tokens(prepareForAliases(n)).filter((w) => !SUBJECT_FILLER.has(w)).map((w) => [w, s.subject] as const))));
+
+/** The subject a query names and nothing else ("land law", "ভূমি আইন", "all land laws" → "land"), or null. */
+export function findSubject(query: string): string | null {
+  const words = tokens(prepareForAliases(query)).filter((w) => !SUBJECT_FILLER.has(w));
+  if (!words.length || words.length > 2) return null;
+  const subjects = new Set(words.map((w) => SUBJECT_WORDS.get(w) ?? null));
+  return subjects.size === 1 && !subjects.has(null) ? [...subjects][0]! : null;
+}
