@@ -81,7 +81,8 @@ export const lawReadReply = z.object({
   parts: z.array(
     z.object({
       title: z.string(),
-      sections: z.array(z.object({ n: z.string(), title: z.string(), blocks: z.array(block), unsure: z.array(z.string()), page: z.number().int().nullable() })),
+      // lang: the language this section is printed in — pages may carry the English text and its Bangla version together
+      sections: z.array(z.object({ n: z.string(), lang, title: z.string(), blocks: z.array(block), unsure: z.array(z.string()), page: z.number().int().nullable() })),
     }),
   ),
 });

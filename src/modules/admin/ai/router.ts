@@ -107,19 +107,19 @@ adminAiRouter.post("/draft/announcement", requireAny("announcements.write"), val
 const MAX_BYTES = 10 * 1024 * 1024;
 const pages = multer({
   storage: multer.memoryStorage(),
-  limits: { files: 20, fileSize: MAX_BYTES },
+  limits: { files: 60, fileSize: MAX_BYTES },
   fileFilter: (_req, file, cb) => {
     if (["image/png", "image/jpeg", "image/webp", "application/pdf"].includes(file.mimetype)) cb(null, true);
-    else cb(badRequest("Photos (PNG, JPEG, WebP) or one PDF only.", { files: "type" }));
+    else cb(badRequest("Photos (PNG, JPEG, WebP) or PDFs only.", { files: "type" }));
   },
-}).array("files", 20);
+}).array("files", 60);
 
-adminAiRouter.post("/laws/read", requireAny("laws.add"), pages, handle(async (req, res) => {
+// Adding a law, or updating one from its pages (the law's page: its text or its translation)
+adminAiRouter.post("/laws/read", requireAny("laws.add", "laws.edit", "laws.translate"), pages, handle(async (req, res) => {
   const files = (req.files as Express.Multer.File[] | undefined) ?? [];
   if (!files.length) throw badRequest("Add the photos or the PDF of the law.", { files: "required" });
   const total = files.reduce((n, f) => n + f.size, 0);
   if (total > MAX_BYTES) throw badRequest("The files come to more than 10 MB together.", { files: "size" });
-  if (files.some((f) => f.mimetype === "application/pdf") && files.length > 1) throw badRequest("Send one PDF, or photos — not both.", { files: "mixed" });
   const options = lawReadOptions.safeParse(req.body ?? {});
   if (!options.success) throw badRequest("Check the options.", { options: "invalid" });
   const { language, onlyStatute } = options.data;

@@ -246,11 +246,15 @@ export interface Upload {
   buffer: Buffer;
 }
 
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+/** "১৪ক" → "14ক": the catalogue keeps section numbers in Western digits. */
+const westernDigits = (n: string) => n.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
+
 /** Reads a law from photos or a PDF into the shape the import page checks section by section. */
 export async function readLaw(files: Upload[], caller: Caller, options: { language?: Lang; onlyStatute?: boolean } = {}) {
   const parts: AiPart[] = [
     ...files.map((f): AiPart => ({ type: f.mimetype === "application/pdf" ? "document" : "image", data: f.buffer.toString("base64"), mimeType: f.mimetype })),
-    { type: "text", text: `Read these ${files.length} file(s) in order as consecutive pages of one law.` },
+    { type: "text", text: `Read these ${files.length} file(s) in order as the pages of one law (a PDF holds several pages; give page as the file's 1-based number). They may be the same law in English and in Bangla.` },
   ];
   const out: AiResult & { value: LawRead } = await tracked("admin.laws.read", caller, () =>
     generateJson({ purpose: "admin.laws.read", system: prompts.lawReadInstruction(options), input: parts, maxOutputTokens: 32_000, thinking: "low" }, lawReadReply),
@@ -268,7 +272,8 @@ export async function readLaw(files: Upload[], caller: Caller, options: { langua
         title: p.title,
         range: p.sections.length ? `${p.sections[0]!.n}–${p.sections.at(-1)!.n}` : "",
         sections: p.sections.map((s) => ({
-          n: s.n,
+          n: westernDigits(s.n.trim()),
+          lang: s.lang,
           title: s.title,
           body: s.blocks.map((b) => (b.kind === "tail" ? { kind: b.kind, text: b.text } : { kind: b.kind, ...(b.mark ? { mark: b.mark } : {}), text: b.text })),
           unsure: s.unsure,

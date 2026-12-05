@@ -76,6 +76,7 @@ reader site prefixes `/bn` itself.
 | `POST /laws` | laws.add | `{ slug?, title, titleBn?, actNo, actNoBn?, year, type, status, subject, description, descriptionBn?, language, unit, longTitle, preamble, date, bdlawsId?, parts: [{ id, title, titleTr?, range, banner?, sub?, sections: [{ n, title, body, notes, relatedCases? }] }], translations: { [n]: { title, b, f? } }, published }` | `201` the detail; drafts unless `published` |
 | `PATCH /laws/:slug` | laws.edit | any of the metadata fields | `{ law }` |
 | `POST /laws/:slug/publish` | laws.publish | `{ published }` | `{ law }` |
+| `POST /laws/:slug/sections` | laws.edit | `{ n, title, body, translation?: { title, b: string[] } }` | `201 { section }` — a section the law was missing, placed by number in the part of the section before it; `409` when the number is taken |
 | `PUT /laws/:slug/sections/:n` | laws.edit | `{ title, body, notes? }` | `{ section }` |
 | `PUT /laws/:slug/sections/:n/translation` | laws.translate | `{ title, b: string[], f?: string[] }` | `{ translation }` |
 | `DELETE /laws/:slug/sections/:n/translation` | laws.translate | | `204` |

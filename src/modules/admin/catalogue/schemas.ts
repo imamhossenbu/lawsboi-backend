@@ -85,6 +85,15 @@ export const sectionPatch = z.object({
   notes: z.array(z.string().max(5000)).optional(),
 });
 
+/** A section the law's pages had and the catalogue didn't: its number, its text in the enacted language (may be empty
+ * when the pages only had the other language) and, optionally, its translation. */
+export const sectionCreate = z.object({
+  n: z.string().trim().min(1).max(20),
+  title: z.string().trim().max(500),
+  body: z.array(block),
+  translation: z.object({ title: z.string().trim().max(500), b: z.array(z.string().max(20_000)) }).optional(),
+});
+
 export const translationPut = z.object({
   title: z.string().trim().max(500),
   b: z.array(z.string().max(20_000)),

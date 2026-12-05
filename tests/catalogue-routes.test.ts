@@ -142,4 +142,24 @@ describeLive("admin catalogue", () => {
     const history = await request(app).get(`/admin/catalogue/laws/${slug}/history`).set(auth).expect(200);
     expect(history.body.history.map((h: { kind: string }) => h.kind)).toEqual(["published", "translation", "section", "created"]);
   }, 30_000);
+
+  it("adds a missing section in its place by number, with its translation", async () => {
+    if (!token) return;
+    const auth = { Authorization: `Bearer ${token}` };
+    const two = `${slug}-b`;
+    await request(app)
+      .post("/admin/catalogue/laws")
+      .set(auth)
+      .send({ slug: two, title: "The Route Test Act (sections), 2099", year: 2099, type: "act", parts: [{ id: "g1", title: "Part I", sections: [1, 3, 10].map((n) => ({ n: String(n), title: `S${n}`, body: [{ kind: "para", text: "x" }] })) }] })
+      .expect(201);
+    await request(app).post(`/admin/catalogue/laws/${two}/sections`).set(auth).send({ n: "2", title: "Two", body: [{ kind: "para", text: "y" }], translation: { title: "দুই", b: ["য"] } }).expect(201);
+    await request(app).post(`/admin/catalogue/laws/${two}/sections`).set(auth).send({ n: "10A", title: "", body: [], translation: { title: "দশ-ক", b: ["ক"] } }).expect(201);
+    await request(app).post(`/admin/catalogue/laws/${two}/sections`).set(auth).send({ n: "3", title: "Again", body: [] }).expect(409);
+    const { data } = await db.from("law_sections").select("n,title,translation,sort_order").eq("law_slug", two).order("sort_order");
+    expect(data!.map((x) => x.n)).toEqual(["1", "2", "3", "10", "10A"]);
+    expect(data![4]!.title).toBe("দশ-ক");
+    expect((data![1]!.translation as { b: string[] }).b).toEqual(["য"]);
+    const law = await db.from("laws").select("section_count").eq("slug", two).single();
+    expect(law.data!.section_count).toBe(5);
+  }, 30_000);
 });

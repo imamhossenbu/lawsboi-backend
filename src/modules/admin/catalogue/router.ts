@@ -12,7 +12,7 @@ import { findLaw, getActText, getLaw } from "../../catalogue/laws.service.js";
 import { lawRelatedCases, replaceSectionRelated } from "../../catalogue/related.service.js";
 import { slugParam } from "../../catalogue/schemas.js";
 import { fetchAll, lawRecordOf, statusIn, text, type Text } from "../../catalogue/shared.js";
-import { adminCasesQuery, adminLawsQuery, createCase, createLaw, linksPut, patchCase, patchLaw, relatedPut, sectionPatch, slugify, translationPut } from "./schemas.js";
+import { adminCasesQuery, adminLawsQuery, createCase, createLaw, linksPut, patchCase, patchLaw, relatedPut, sectionCreate, sectionPatch, slugify, translationPut } from "./schemas.js";
 
 // Team: the Laws & case laws pages. Every change is written to catalogue_revisions (the item's History tab) and
 // to the audit log.
@@ -157,6 +157,46 @@ adminCatalogueRouter.post("/laws/:slug/publish", requirePermission("laws.publish
   await revision(req, "law", slug, published ? "published" : "unpublished");
   await logAudit(req, { action: published ? "law.publish" : "law.unpublish", target: { type: "law", id: slug, label: lawLabel(law) } });
   res.json({ law: lawRecordOf(law) });
+});
+
+/** Orders section numbers as a law prints them: "2" < "10" < "10A" < "11". */
+function sectionOrder(a: string, b: string) {
+  const [, na = "", ra = ""] = a.match(/^(\d*)(.*)$/) ?? [];
+  const [, nb = "", rb = ""] = b.match(/^(\d*)(.*)$/) ?? [];
+  if (na && nb && Number(na) !== Number(nb)) return Number(na) - Number(nb);
+  return ra.localeCompare(rb);
+}
+
+/** Adds a section the catalogue's copy was missing, in its place by number and in the part of the section before it. */
+adminCatalogueRouter.post("/laws/:slug/sections", requirePermission("laws.edit"), validate("params", slugParam), validate("body", sectionCreate), async (req, res) => {
+  const { slug } = parsed<{ slug: string }>(req, "params");
+  const b = req.body as z.infer<typeof sectionCreate>;
+  const law = await findLaw(slug, true);
+  const all = unwrap(await db.from("law_sections").select("id,law_slug,n,title,part_id,sort_order").eq("law_slug", slug).order("sort_order"));
+  if (all.some((x) => x.n === b.n)) throw conflict("That section is already in this law.", { n: "taken" });
+  const at = all.findIndex((x) => sectionOrder(b.n, x.n) < 0);
+  const before = at === -1 ? all.at(-1) : at > 0 ? all[at - 1] : undefined;
+  const partId = (before ?? all[at])?.part_id ?? null;
+  const sortOrder = at === -1 ? (all.at(-1)?.sort_order ?? -1) + 1 : all[at]!.sort_order;
+  // Make room: every section from here on moves down one
+  const later = at === -1 ? [] : all.slice(at).map((x) => ({ id: x.id, law_slug: x.law_slug, n: x.n, title: x.title, sort_order: x.sort_order + 1 }));
+  if (later.length) {
+    const { error } = await db.from("law_sections").upsert(later.reverse(), { onConflict: "id" });
+    if (error) throw new Error(`law_sections: ${error.message}`);
+  }
+  const tr = b.translation;
+  const title = b.title || tr?.title || b.n;
+  const section = unwrap(
+    await db
+      .from("law_sections")
+      .insert({ law_slug: slug, part_id: partId, n: b.n, title, body: b.body as never, title_tr: tr?.title ?? null, translation: tr ? ({ t: tr.title, b: tr.b } as never) : null, sort_order: sortOrder })
+      .select("n,title,body,notes")
+      .single(),
+  );
+  await db.from("laws").update({ section_count: all.length + 1 }).eq("slug", slug);
+  await revision(req, "law", slug, "section", { n: b.n });
+  await logAudit(req, { action: "law.section", target: { type: "law", id: slug, label: lawLabel(law) }, changes: [{ field: "section", to: b.n }] });
+  res.status(201).json({ section });
 });
 
 adminCatalogueRouter.put("/laws/:slug/sections/:n", requirePermission("laws.edit"), validate("params", sectionParam), validate("body", sectionPatch), async (req, res) => {

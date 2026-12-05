@@ -76,6 +76,8 @@ export function lawReadInstruction(options: { language?: Lang; onlyStatute?: boo
     "Return the law's details (title, act number like \"Act No. XLV of 1860\" as printed, year, type: act | ordinance | po | constitution, language: en | bn, date of enactment as printed, long title, preamble) and its parts (chapters) with their sections.",
     "A section has its number as printed (\"1\", \"14A\"), its heading, and its text as blocks: kind para for a paragraph or numbered sub-section (mark is its number like \"(1)\"), kind clause for a lettered clause (mark like \"(a)\"), kind tail for the closing words after a list of clauses.",
     "Put a law with no chapters in one part with an empty title. For each section list in unsure the exact words you could not read with confidence, and give page as the 1-based page or image it is on.",
+    "The pages may mix English and Bangla, for example the English text and its Bangla version of the same law. Give every section's lang (en | bn) as the language its text is printed in; a section printed in both languages appears twice, once with each lang, under the same number. The law's language is the one most of the text is printed in.",
+    "Write section numbers with Western digits (৫ → \"5\", ১৪ক → \"14ক\"), keeping any letter as printed.",
     "If the pages are not a law, return an empty parts list.",
   ].join("\n");
 }
