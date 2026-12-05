@@ -71,9 +71,19 @@ describe("AI routes without the model", () => {
   it("say the model isn't connected, and the assistant still returns its sources", async () => {
     if (live) return;
     const server = await app();
-    const status = await request(server).post("/assistant/preview").send({ question: "What is the punishment for theft?", lang: "en" }).expect(200);
-    expect(status.body.answer.text).toBeNull();
-    expect(status.body.answer.reason).toBe("not_configured");
-    expect(status.body.answer.laws.length).toBeGreaterThan(0);
+    // Lexi answers signed-in readers only (the preview too)
+    const asker = await reader(server, "ai-off");
+    try {
+      const status = await request(server)
+        .post("/assistant/preview")
+        .set("Authorization", `Bearer ${asker.token}`)
+        .send({ question: "What is the punishment for theft?", lang: "en" })
+        .expect(200);
+      expect(status.body.answer.text).toBeNull();
+      expect(status.body.answer.reason).toBe("not_configured");
+      expect(status.body.answer.laws.length).toBeGreaterThan(0);
+    } finally {
+      await asker.cleanup();
+    }
   }, 60_000);
 });

@@ -64,7 +64,7 @@ describe("GET /me/limits", () => {
     expect(res.body.questions).toMatchObject({ used: 0, limit: 50 });
   });
 
-  it("shows free the teaser of 3 cases and no PDFs", async () => {
+  it("shows free no cases (they come with a paid plan) and no PDFs", async () => {
     const { db } = await import("../src/lib/supabase.js");
     await db.from("reading_access").insert([
       { kind: "judgment", item: "lim-f1", user_id: free.id },
@@ -72,6 +72,6 @@ describe("GET /me/limits", () => {
     ]);
     const res = await limits(free);
     expect(res.body.pdfs).toMatchObject({ used: 0, limit: 0 });
-    expect(res.body.cases).toMatchObject({ used: 2, limit: 3 });
+    expect(res.body.cases).toMatchObject({ used: 2, limit: 0 });
   });
 });

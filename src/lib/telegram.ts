@@ -85,12 +85,17 @@ export const setBotWebhook = (token: string, url: string, secretToken: string) =
 
 export const removeBotWebhook = (token: string) => bot<boolean>(token, "deleteWebhook", { drop_pending_updates: true });
 
+/** The test suite runs against the live database, whose settings name the team's real chat: it never writes there. */
+const muted = () => process.env.NODE_ENV === "test" || !!process.env.VITEST;
+
 export async function sendTelegram(token: string, chatId: string | number, text: string) {
+  if (muted()) return null;
   return bot(token, "sendMessage", { chat_id: chatId, text: text.slice(0, 4000), disable_web_page_preview: true });
 }
 
 /** Tells the team's chat, when the bot is set up and this kind of news is on. Never throws. */
 export async function notifyTeam(text: string, kind: keyof SmsSettings["telegram"]["notify"] = "messages") {
+  if (muted()) return;
   try {
     const s = await smsSettings();
     const t = s.telegram;

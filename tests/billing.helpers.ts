@@ -5,6 +5,9 @@ import request from "supertest";
 // Route tests run against the live Supabase database in .env, with fixtures named after a prefix and deleted after.
 
 export function loadEnv() {
+  // Whether or not the variables are loaded already (a worker inherits them): no real mail, test mode
+  process.env.NODE_ENV = "test";
+  delete process.env.SMTP_HOST;
   if (process.env.SUPABASE_URL) return;
   const text = readFileSync(new URL("../.env", import.meta.url), "utf8");
   for (const line of text.split("\n")) {
@@ -54,10 +57,25 @@ export async function reader(server: Express, tag: string, plan = "free") {
   };
 }
 
-/** Removes every test reader left behind by an interrupted run. */
+/** How old a test reader must be before sweep() takes it for a leftover. Test files run in parallel workers against
+ * the same database, so a younger one may belong to a file that is running right now. */
+const LEFTOVER_AFTER_MS = 60 * 60_000;
+
+/** When testEmail() made the address ("apitest+tag-<base36 time>@example.com"); null when it can't tell. */
+export function testEmailTime(email: string) {
+  const m = /-([0-9a-z]+)@example\.com$/.exec(email);
+  const at = m ? parseInt(m[1]!, 36) : NaN;
+  return Number.isFinite(at) ? at : null;
+}
+
+/** Removes the test readers an interrupted run left behind (older than an hour), never another file's live ones. */
 export async function sweep() {
   const { db } = await import("../src/lib/supabase.js");
   const { deleteAccountRow } = await import("../src/lib/accounts.js");
-  const { data } = await db.from("profiles").select("id").like("email", `${PREFIX}+%`);
-  for (const p of data ?? []) await deleteAccountRow(p.id);
+  const { data } = await db.from("profiles").select("id, email").like("email", `${PREFIX}+%`);
+  const cutoff = Date.now() - LEFTOVER_AFTER_MS;
+  for (const p of data ?? []) {
+    const at = testEmailTime(p.email ?? "");
+    if (at === null || at < cutoff) await deleteAccountRow(p.id);
+  }
 }
