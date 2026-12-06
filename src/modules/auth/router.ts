@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { authenticate } from "../../middleware/auth.js";
+import { requireCaptcha } from "../../middleware/captcha.js";
 import { validate } from "../../middleware/validate.js";
 import { profileOf } from "../me/service.js";
 import { unwrap } from "../../lib/errors.js";
@@ -15,7 +16,7 @@ export const authRouter = Router();
 const strict = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false });
 authRouter.use(strict);
 
-authRouter.post("/signup", validate("body", signupSchema), async (req, res) => {
+authRouter.post("/signup", requireCaptcha, validate("body", signupSchema), async (req, res) => {
   const { mail } = await auth.signup(req.body);
   res.status(202).json({ next: "verify", mail });
 });
@@ -34,7 +35,7 @@ authRouter.post("/resend", validate("body", resendSchema), async (req, res) => {
   res.json({ mail: mail === "unknown" ? "sent" : mail });
 });
 
-authRouter.post("/login", validate("body", loginSchema), async (req, res) => {
+authRouter.post("/login", requireCaptcha, validate("body", loginSchema), async (req, res) => {
   const { tokens, userId } = await auth.login(req.body.email, req.body.password);
   const profile = unwrap(await db.from("profiles").select("*").eq("id", userId).single(), "Your profile");
   res.json({ tokens, user: profileOf(profile) });
@@ -56,7 +57,7 @@ authRouter.post("/logout", authenticate, async (req, res) => {
   res.status(204).end();
 });
 
-authRouter.post("/forgot", validate("body", forgotSchema), async (req, res) => {
+authRouter.post("/forgot", requireCaptcha, validate("body", forgotSchema), async (req, res) => {
   const result = await auth.forgotPassword(req.body.email, req.body.lang);
   // Same answer for unknown addresses
   res.status(202).json({ next: "verify", mail: result === "unknown" ? "sent" : result });
