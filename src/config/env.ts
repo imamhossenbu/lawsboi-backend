@@ -34,6 +34,10 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
+  // Cloudflare Turnstile on the reader's sign-in, sign-up and forgot-password forms (Cloudflare dashboard →
+  // Turnstile → Add widget; the site key goes to the reader site as NEXT_PUBLIC_TURNSTILE_SITE_KEY). Off when empty
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+
   // The reader site's server sends this in X-Site-Key for the catalogue's full text (sections, judgments, PDFs,
   // search) and reading checks; set the same value as SITE_KEY on the site. \`openssl rand -base64 32\`
   SITE_KEY: z.string().min(16).optional(),
