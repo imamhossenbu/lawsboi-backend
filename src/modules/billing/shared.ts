@@ -35,14 +35,17 @@ export const TRX_SHAPE: Record<Method, RegExp> = { bkash: /^[A-Z0-9]{10}$/, naga
 export const normalizeTrxId = (value: string) => value.trim().toUpperCase();
 export const isTrxId = (method: Method, value: string) => TRX_SHAPE[method].test(normalizeTrxId(value));
 
-/** The renewal one month or one year after `from`, as a calendar step (31 Jan → 28 Feb, not 2 Mar). */
-export function renewalAfter(from: Date, cycle: Cycle) {
+/** How many months one monthly payment can buy at once. */
+export const MAX_MONTHS = 24;
+
+/** The renewal `months` months (or one year) after `from`, as a calendar step (31 Jan → 28 Feb, not 2 Mar). */
+export function renewalAfter(from: Date, cycle: Cycle, months = 1) {
   const d = new Date(from);
   if (cycle === "yearly") d.setUTCFullYear(d.getUTCFullYear() + 1);
   else {
     const day = d.getUTCDate();
     d.setUTCDate(1);
-    d.setUTCMonth(d.getUTCMonth() + 1);
+    d.setUTCMonth(d.getUTCMonth() + Math.max(1, Math.trunc(months)));
     const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
     d.setUTCDate(Math.min(day, last));
   }
@@ -152,6 +155,8 @@ export function paymentOf(p: PaymentRow) {
     plan: p.plan_id,
     cycle: p.cycle,
     amount: p.amount,
+    // How many months a monthly payment bought (1 for a yearly one)
+    months: p.months ?? 1,
     // How many seats a team payment bought; null for a personal plan
     seats: p.seats ?? null,
     method: p.method,

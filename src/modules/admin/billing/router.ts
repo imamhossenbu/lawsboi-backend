@@ -386,8 +386,8 @@ adminBillingRouter.get("/payments/export", requirePermission("payments.export"),
   const q = parsed<z.infer<typeof paymentsQuery>>(req, "query");
   const { rows } = await queryPayments({ ...q, page: 1, perPage: 500 });
   const csv = toCsv(
-    ["Payment", "User", "Email", "Plan", "Cycle", "Amount", "Method", "Transaction id", "Status", "Submitted"],
-    rows.map((p) => [p.id, p.user?.name.en, p.user?.email, p.plan, p.cycle, p.amount, p.method, p.trxId, p.status, p.submitted]),
+    ["Payment", "User", "Email", "Plan", "Cycle", "Months", "Amount", "Method", "Transaction id", "Status", "Submitted"],
+    rows.map((p) => [p.id, p.user?.name.en, p.user?.email, p.plan, p.cycle, p.months, p.amount, p.method, p.trxId, p.status, p.submitted]),
   );
   await logAudit(req, { action: "payment.export", target: { type: "list", id: "payments", label: { en: "Payments", bn: "পেমেন্ট" } }, changes: [{ field: "rows", to: rows.length }] });
   res.set(csvHeaders("lawsboi-payments.csv")).send(csv);

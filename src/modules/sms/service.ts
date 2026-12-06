@@ -90,6 +90,6 @@ export async function settle(sms: SmsRow, payment: PaymentRow, autoVerify: boole
   const planName = { en: plan.data?.name ?? payment.plan_id, bn: plan.data?.name_bn || plan.data?.name || payment.plan_id };
   if (reader.data) notifyPayment(verified, reader.data, plan.data, "verified");
   void notifyPaymentOutcome(verified, "verified", planName);
-  void notifyTeam(`✅ Auto-verified ${verified.public_id}: ${name} · ${planName.en} (${verified.cycle}) · ${taka(verified.amount)} by ${verified.method === "nagad" ? "Nagad" : "bKash"} · ${verified.trx_id}`, "payments");
+  void notifyTeam(`✅ Auto-verified ${verified.public_id}: ${name} · ${planName.en} (${verified.cycle}${verified.months > 1 ? ` × ${verified.months}` : ""}) · ${taka(verified.amount)} by ${verified.method === "nagad" ? "Nagad" : "bKash"} · ${verified.trx_id}`, "payments");
   return { sms: linked, payment: verified, verified: true };
 }

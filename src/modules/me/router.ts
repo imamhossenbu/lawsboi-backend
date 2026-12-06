@@ -145,6 +145,37 @@ meRouter.post("/notifications/:id/read", validate("params", z.object({ id: z.uui
   res.status(204).end();
 });
 
+/* --------------------------------------------------------- contact messages */
+
+// What the reader wrote on the contact page and the team's reply, newest first: messages sent while signed in, and
+// ones sent signed out from the account's own email address.
+
+meRouter.get("/contact-messages", async (req, res) => {
+  const me = req.reader!;
+  const email = me.email.toLowerCase().replace(/[,()"]/g, "");
+  const rows = unwrap(
+    await db
+      .from("contact_messages")
+      .select("public_id,topic,subject,message,status,reply,replied_at,created_at")
+      .or(`user_id.eq.${me.id},email.eq."${email}"`)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  );
+  res.json({
+    messages: rows.map((m) => ({
+      id: m.public_id,
+      topic: m.topic,
+      subject: m.subject,
+      message: m.message,
+      // The team's own states stay inside: the reader sees whether it is answered
+      status: m.reply ? "replied" : "waiting",
+      reply: m.reply,
+      repliedAt: m.replied_at,
+      createdAt: m.created_at,
+    })),
+  });
+});
+
 /* ----------------------------------------------------------------- resume */
 
 // Where the reader left off (the page, how far down, its title), so the site can offer "continue where you left
