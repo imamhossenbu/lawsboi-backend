@@ -9,6 +9,7 @@ import { requirePermission, requireTeam } from "../../../middleware/auth.js";
 import { parsed, validate } from "../../../middleware/validate.js";
 import type { Tables } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
+import { notifyReader } from "../../../lib/notify.js";
 
 // The contact page's messages for the team: the inbox (new, read, replied, archived), one message (opening it marks
 // it read), a reply emailed to the sender, and marking or archiving.
@@ -126,6 +127,16 @@ adminMessagesRouter.post("/:id/reply", requirePermission("messages.reply"), vali
   const updated = unwrap(
     await db.from("contact_messages").update({ status: "replied", reply: text, replied_at: new Date().toISOString(), replied_by: req.member!.id }).eq("id", m.id).select("*").single(),
   );
+  // The reply also waits on the site (Help centre → Your messages) and rings the reader's bell, for a sender who
+  // was signed in or whose address belongs to an account
+  const readerId = m.user_id ?? (await db.from("profiles").select("id").eq("email", m.email.toLowerCase()).maybeSingle()).data?.id ?? null;
+  if (readerId)
+    void notifyReader(readerId, {
+      kind: "contact_reply",
+      title: { en: "The Lawsboi team replied to your message", bn: "আপনার বার্তার উত্তর দিয়েছে Lawsboi টিম" },
+      body: { en: text.slice(0, 300), bn: text.slice(0, 300) },
+      link: "/dashboard/help/messages",
+    });
   await logAudit(req, { action: "contact.reply", target: { type: "message", id: m.public_id, label: { en: m.name, bn: m.name } } });
   res.json({ message: await shaped(updated), mail: sent });
 });

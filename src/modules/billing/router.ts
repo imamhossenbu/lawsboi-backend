@@ -11,7 +11,7 @@ import { db } from "../../lib/supabase.js";
 import { currentSubscription, featureMatrix, listPlans, setAutoRenew, submitPayment } from "./service.js";
 import { assertStudentCheckout, createVerification, idCardUpload } from "./verification.js";
 import { acceptInvite, inviteMember, removeMember, teamOf } from "./team.js";
-import { cycles, methods, paymentOf, subscriptionOf, walletOf } from "./shared.js";
+import { MAX_MONTHS, cycles, methods, paymentOf, subscriptionOf, walletOf } from "./shared.js";
 
 // Readers: the plans on sale, where to send money, and their own subscription and payments.
 
@@ -44,6 +44,8 @@ const checkoutSchema = z.object({
   session: z.string().trim().min(1).max(40).optional(),
   // Team plans: multipart sends text, hence coerce
   seats: z.coerce.number().int().min(2).max(5).optional(),
+  // Monthly plans: how many months to pay for at once
+  months: z.coerce.number().int().min(1).max(MAX_MONTHS).optional(),
 });
 
 billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", checkoutSchema), async (req, res) => {
@@ -63,7 +65,7 @@ billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", ch
   // The bKash/Nagad SMS may have come first: then the payment is verified right here
   const payment = await matchWaitingSms(submitted);
   if (payment.status === "awaiting")
-    void notifyTeam(`💳 New payment to verify ${payment.public_id}: ${req.reader!.name} · ৳${payment.amount} by ${payment.method === "nagad" ? "Nagad" : "bKash"} · ${payment.trx_id}`, "payments");
+    void notifyTeam(`💳 New payment to verify ${payment.public_id}: ${req.reader!.name} · ৳${payment.amount}${payment.months > 1 ? ` (${payment.months} months)` : ""} by ${payment.method === "nagad" ? "Nagad" : "bKash"} · ${payment.trx_id}`, "payments");
   res.status(201).json({ payment: paymentOf(payment) });
 });
 

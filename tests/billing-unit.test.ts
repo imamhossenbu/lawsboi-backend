@@ -21,6 +21,12 @@ describe("renewals", () => {
     expect(renewalAfter(new Date("2026-03-15T00:00:00Z"), "monthly").toISOString()).toBe("2026-04-15T00:00:00.000Z");
     expect(renewalAfter(new Date("2026-12-10T00:00:00Z"), "monthly").toISOString()).toBe("2027-01-10T00:00:00.000Z");
   });
+  it("steps several months at once, clamping the day once", () => {
+    expect(renewalAfter(new Date("2026-01-31T10:00:00Z"), "monthly", 3).toISOString()).toBe("2026-04-30T10:00:00.000Z");
+    expect(renewalAfter(new Date("2026-08-31T00:00:00Z"), "monthly", 6).toISOString()).toBe("2027-02-28T00:00:00.000Z");
+    expect(renewalAfter(new Date("2026-12-06T00:00:00Z"), "monthly", 12).toISOString()).toBe("2027-12-06T00:00:00.000Z");
+    expect(renewalAfter(new Date("2026-12-06T00:00:00Z"), "yearly", 5).toISOString()).toBe("2027-12-06T00:00:00.000Z");
+  });
   it("steps a year", () => {
     expect(renewalAfter(new Date("2024-02-29T00:00:00Z"), "yearly").toISOString()).toBe("2025-03-01T00:00:00.000Z");
   });
@@ -98,5 +104,15 @@ describe("audit areas", () => {
     expect(areaOf("payment.refund")).toBe("payments");
     expect(areaOf("team.invite")).toBe("settings");
     expect(areaOf("mystery.thing")).toBe("mystery");
+  });
+});
+
+describe("invoice lines", () => {
+  it("names several months of a personal plan, and seats with months on a team plan", async () => {
+    const { seatLine } = await import("../src/modules/billing/invoice.js");
+    expect(seatLine({ seats: null, amount: 299, months: 1 }, { en: "Pro", bn: "প্রো" })).toBeNull();
+    expect(seatLine({ seats: null, amount: 1794, months: 6 }, { en: "Pro", bn: "প্রো" })?.en).toBe("Lawsboi Pro plan — 6 months × ৳299");
+    expect(seatLine({ seats: 3, amount: 2241, months: 3 }, { en: "Team", bn: "টিম" })?.en).toBe("Team plan — 3 members — 3 months × ৳249");
+    expect(seatLine({ seats: 3, amount: 747 })?.en).toBe("Team plan — 3 members × ৳249");
   });
 });

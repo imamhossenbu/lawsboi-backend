@@ -9,9 +9,17 @@ import type { PaymentRow } from "./shared.js";
 
 export const invoiceNumber = (p: Pick<PaymentRow, "public_id">) => p.public_id.replace(/^PAY-/, "INV-");
 
-/** The description line of a team payment ("Team plan — 3 members × ৳249"); null for a personal plan. */
-export function seatLine(payment: Pick<PaymentRow, "seats" | "amount">): { en: string; bn: string } | null {
+/** The description line of a team payment ("Team plan — 3 members × ৳249") or of several months paid at once
+ * ("6 months × ৳299"); null for one month of a personal plan. */
+export function seatLine(payment: Pick<PaymentRow, "seats" | "amount"> & { months?: number | null }, plan?: { en: string; bn: string }): { en: string; bn: string } | null {
   const seats = payment.seats;
+  const months = payment.months && payment.months > 1 ? payment.months : 1;
+  if (months > 1) {
+    const each = payment.amount / months / (seats && seats > 0 ? seats : 1);
+    const who = seats && seats > 0 ? { en: `Team plan — ${seats} members`, bn: `টিম প্ল্যান — ${digits(seats, "bn")} জন` } : { en: `Lawsboi ${plan?.en ?? ""} plan`.trim(), bn: `Lawsboi ${plan?.bn ?? ""} প্ল্যান`.trim() };
+    if (!Number.isInteger(each)) return { en: `${who.en} — ${months} months`, bn: `${who.bn} — ${digits(months, "bn")} মাস` };
+    return { en: `${who.en} — ${months} months × ৳${each}`, bn: `${who.bn} — ${digits(months, "bn")} মাস × ৳${digits(each, "bn")}` };
+  }
   if (!seats || seats < 1) return null;
   // The price per member only when it multiplies back to the total; otherwise just the count
   if (payment.amount % seats !== 0) return { en: `Team plan — ${seats} members`, bn: `টিম প্ল্যান — ${digits(seats, "bn")} জন` };
@@ -36,7 +44,7 @@ export async function invoiceDataFor(payment: PaymentRow, lang: Lang): Promise<I
   const r = unwrap(reader);
   const c = (contact.data?.value ?? {}) as { email?: string; phone?: string; office?: { en: string; bn: string } };
   const issued = payment.reviewed_at ?? payment.submitted_at;
-  const line = seatLine(payment);
+  const line = seatLine(payment, { en: plan.data?.name ?? payment.plan_id, bn: plan.data?.name_bn || plan.data?.name || payment.plan_id });
   return {
     number: invoiceNumber(payment),
     issued,

@@ -14,6 +14,7 @@ import {
   planOf,
   priceOf,
   renewalAfter,
+  MAX_MONTHS,
   type ApiPlan,
   type Cycle,
   type Method,
@@ -56,6 +57,8 @@ export interface CheckoutInput {
   trxId: string;
   /** Team plans only: how many seats the payment buys. */
   seats?: number;
+  /** Monthly cycle only: how many months the payment buys at once (default 1). */
+  months?: number;
 }
 
 /** The reader paid into a wallet and typed the transaction id: an awaiting payment for the team to verify. */
@@ -65,6 +68,9 @@ export async function submitPayment(user: ProfileRow, input: CheckoutInput): Pro
   if (plan.kind === "team" && input.seats === undefined) throw badRequest("Choose how many seats.", { seats: "required" });
   if (plan.kind !== "team" && input.seats !== undefined) throw badRequest("Seats only apply to a team plan.", { seats: "unexpected" });
   const seats = plan.kind === "team" ? input.seats! : null;
+  const months = input.months ?? 1;
+  if (input.cycle === "yearly" && months !== 1) throw badRequest("A yearly plan is bought one year at a time.", { months: "unexpected" });
+  if (!Number.isInteger(months) || months < 1 || months > MAX_MONTHS) throw badRequest(`Choose between 1 and ${MAX_MONTHS} months.`, { months: "range" });
   if (seats !== null) {
     // Nobody is owner and member at once: an active member of someone else's team can't start their own
     const joined = await db.from("team_group_members").select("group_id, team_groups!inner(owner_id)").eq("user_id", user.id).eq("status", "active").neq("team_groups.owner_id", user.id).limit(1);
@@ -89,7 +95,7 @@ export async function submitPayment(user: ProfileRow, input: CheckoutInput): Pro
   return unwrap(
     await db
       .from("payments")
-      .insert({ user_id: user.id, plan_id: plan.id, cycle: input.cycle, amount: priceOf(plan, input.cycle) * (seats ?? 1), seats, method: input.method, trx_id: trxId })
+      .insert({ user_id: user.id, plan_id: plan.id, cycle: input.cycle, amount: priceOf(plan, input.cycle) * months * (seats ?? 1), months, seats, method: input.method, trx_id: trxId })
       .select("*")
       .single(),
   );
@@ -116,16 +122,19 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
   const now = new Date();
   const current = await currentSubscription(payment.user_id);
   let subscription: SubscriptionRow;
+  // The subscription keeps the price of one cycle (revenue counts it per month); the payment keeps the whole sum
+  const months = payment.months ?? 1;
+  const perCycle = Math.round(payment.amount / months);
   if (current && current.plan_id === payment.plan_id && current.cycle === payment.cycle) {
     // A renewal: run on from the later of now and the old renewal date
     const from = current.renews_at && Date.parse(current.renews_at) > now.getTime() ? new Date(current.renews_at) : now;
-    subscription = unwrap(await db.from("subscriptions").update({ renews_at: renewalAfter(from, payment.cycle).toISOString(), amount: payment.amount, reminded_at: null, reminded_1d_at: null }).eq("id", current.id).select("*").single());
+    subscription = unwrap(await db.from("subscriptions").update({ renews_at: renewalAfter(from, payment.cycle, months).toISOString(), amount: perCycle, reminded_at: null, reminded_1d_at: null }).eq("id", current.id).select("*").single());
   } else {
     if (current) await db.from("subscriptions").update({ status: "canceled", canceled_at: now.toISOString(), renews_at: null }).eq("id", current.id);
     subscription = unwrap(
       await db
         .from("subscriptions")
-        .insert({ user_id: payment.user_id, plan_id: payment.plan_id, cycle: payment.cycle, amount: payment.amount, started_at: now.toISOString(), renews_at: renewalAfter(now, payment.cycle).toISOString() })
+        .insert({ user_id: payment.user_id, plan_id: payment.plan_id, cycle: payment.cycle, amount: perCycle, started_at: now.toISOString(), renews_at: renewalAfter(now, payment.cycle, months).toISOString() })
         .select("*")
         .single(),
     );

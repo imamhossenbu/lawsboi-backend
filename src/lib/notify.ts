@@ -4,7 +4,7 @@ import { db } from "./supabase.js";
 // row can't undo what caused it.
 
 export interface ReaderNotice {
-  kind: "ticket_reply" | "payment_verified" | "payment_rejected" | "news";
+  kind: "ticket_reply" | "contact_reply" | "payment_verified" | "payment_rejected" | "news";
   title: { en: string; bn: string };
   body?: { en: string; bn: string };
   /** A language-neutral site path ("/dashboard/plan"). */
