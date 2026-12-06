@@ -113,6 +113,26 @@ describe("checkout, verification and refund", () => {
     expect(after.id).toBe(before.id);
     expect(Date.parse(after.renews)).toBeGreaterThan(Date.parse(before.renews));
   });
+  it("buys several months at once: months × the price, and the renewal moves on that many months", async () => {
+    const { db } = await import("../src/lib/supabase.js");
+    const { data: plan } = await db.from("plans").select("price_monthly").eq("id", "students").single();
+    const price = Number(plan!.price_monthly);
+    // Out of range, or months on a yearly cycle, is refused before anything is stored
+    expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId: trx(), months: 25 })).status).toBe(400);
+    expect((await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId: trx(), months: 0 })).status).toBe(400);
+    const res = await request(server).post("/billing/checkout").set(auth(me.token)).send({ plan: "students", cycle: "monthly", method: "bkash", trxId: trx(), months: 3 });
+    expect(res.status).toBe(201);
+    expect(res.body.payment).toMatchObject({ status: "awaiting", amount: price * 3, months: 3 });
+    const before = (await request(server).get("/billing/subscription").set(auth(me.token))).body.subscription;
+    await request(server).post(`/admin/billing/payments/${res.body.payment.id}/verify`).set(auth(admin)).expect(200);
+    const after = (await request(server).get("/billing/subscription").set(auth(me.token))).body.subscription;
+    expect(after.id).toBe(before.id);
+    // The subscription keeps one month's price; the renewal is three calendar months later
+    expect(after.amount).toBe(price);
+    const from = new Date(before.renews);
+    const { renewalAfter } = await import("../src/modules/billing/shared.js");
+    expect(Date.parse(after.renews)).toBe(renewalAfter(from, "monthly", 3).getTime());
+  });
   it("refunding ends the subscription and drops the reader to the default plan", async () => {
     const res = await request(server).post(`/admin/billing/payments/${paymentId}/refund`).set(auth(admin));
     expect(res.status).toBe(200);
