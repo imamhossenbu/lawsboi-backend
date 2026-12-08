@@ -671,14 +671,14 @@ isOneToOne: false
                   ]
                 },"payment_quotes": {
                   Row: {
-                    "amount": number,"bill_to_address": string,"bill_to_name": string,"created_at": string,"created_by": string | null,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"months": number,"note": string,"number": number,"payment_id": string | null,"plan_id": string,"public_id": string,"seats": number | null,"status": string,"updated_at": string,"user_id": string
+                    "amount": number,"bill_to_address": string,"bill_to_name": string,"created_at": string,"created_by": string | null,"credit": number,"credit_plan": string | null,"credit_until": string | null,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"months": number,"note": string,"number": number,"payment_id": string | null,"plan_id": string,"public_id": string,"seats": number | null,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"bill_to_address"?: string,"bill_to_name": string,"created_at"?: string,"created_by"?: string | null,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"months"?: number,"note"?: string,"number"?: never,"payment_id"?: string | null,"plan_id": string,"public_id"?: never,"seats"?: number | null,"status"?: string,"updated_at"?: string,"user_id": string
+                    "amount": number,"bill_to_address"?: string,"bill_to_name": string,"created_at"?: string,"created_by"?: string | null,"credit"?: number,"credit_plan"?: string | null,"credit_until"?: string | null,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"months"?: number,"note"?: string,"number"?: never,"payment_id"?: string | null,"plan_id": string,"public_id"?: never,"seats"?: number | null,"status"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "amount"?: number,"bill_to_address"?: string,"bill_to_name"?: string,"created_at"?: string,"created_by"?: string | null,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"months"?: number,"note"?: string,"number"?: never,"payment_id"?: string | null,"plan_id"?: string,"public_id"?: never,"seats"?: number | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "amount"?: number,"bill_to_address"?: string,"bill_to_name"?: string,"created_at"?: string,"created_by"?: string | null,"credit"?: number,"credit_plan"?: string | null,"credit_until"?: string | null,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"months"?: number,"note"?: string,"number"?: never,"payment_id"?: string | null,"plan_id"?: string,"public_id"?: never,"seats"?: number | null,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1007,14 +1007,14 @@ isOneToOne: false
                   ]
                 },"student_verifications": {
                   Row: {
-                    "created_at": string | null,"id": string,"id_card_path": string,"payment_id": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"session": string,"status": string,"university": string,"user_id": string
+                    "created_at": string | null,"doc_type": string,"full_name": string,"id": string,"id_card_path": string | null,"note": string,"payment_id": string | null,"reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"session": string,"source": string,"status": string,"uni_email": string,"uni_email_verified_at": string | null,"university": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string | null,"id"?: string,"id_card_path": string,"payment_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session": string,"status"?: string,"university": string,"user_id": string
+                    "created_at"?: string | null,"doc_type"?: string,"full_name"?: string,"id"?: string,"id_card_path"?: string | null,"note"?: string,"payment_id"?: string | null,"reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session": string,"source"?: string,"status"?: string,"uni_email"?: string,"uni_email_verified_at"?: string | null,"university": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string | null,"id"?: string,"id_card_path"?: string,"payment_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session"?: string,"status"?: string,"university"?: string,"user_id"?: string
+                    "created_at"?: string | null,"doc_type"?: string,"full_name"?: string,"id"?: string,"id_card_path"?: string | null,"note"?: string,"payment_id"?: string | null,"reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"session"?: string,"source"?: string,"status"?: string,"uni_email"?: string,"uni_email_verified_at"?: string | null,"university"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1394,7 +1394,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "actor_kind": "reader"|"team"|"system","announcement_channel": "in_app"|"email"|"banner","announcement_status": "draft"|"scheduled"|"sent","billing_cycle": "monthly"|"yearly","contact_status": "new"|"read"|"replied"|"archived","content_status": "draft"|"published","lang": "en"|"bn","message_kind": "reader"|"reply"|"note","notification_topic": "legal"|"cases"|"saved"|"ai"|"billing"|"product","otp_purpose": "signup"|"reset","payment_method": "bkash"|"nagad","payment_status": "verified"|"awaiting"|"rejected"|"refunded","reject_reason": "not_found"|"amount"|"duplicate","sms_status": "matched"|"unmatched"|"ignored"|"duplicate","subscription_status": "active"|"past_due"|"canceled"|"expired","team_role": "admin"|"editor"|"support","ticket_category": "account"|"billing"|"content"|"ai"|"technical"|"other","ticket_event_kind": "created"|"assigned"|"unassigned"|"status"|"priority"|"category"|"reply"|"note","ticket_priority": "low"|"medium"|"high"|"urgent","ticket_status": "open"|"progress"|"waiting"|"resolved"|"closed"
+            "actor_kind": "reader"|"team"|"system","announcement_channel": "in_app"|"email"|"banner","announcement_status": "draft"|"scheduled"|"sent","billing_cycle": "monthly"|"yearly","contact_status": "new"|"read"|"replied"|"archived","content_status": "draft"|"published","lang": "en"|"bn","message_kind": "reader"|"reply"|"note","notification_topic": "legal"|"cases"|"saved"|"ai"|"billing"|"product","otp_purpose": "signup"|"reset"|"student","payment_method": "bkash"|"nagad","payment_status": "verified"|"awaiting"|"rejected"|"refunded","reject_reason": "not_found"|"amount"|"duplicate","sms_status": "matched"|"unmatched"|"ignored"|"duplicate","subscription_status": "active"|"past_due"|"canceled"|"expired","team_role": "admin"|"editor"|"support","ticket_category": "account"|"billing"|"content"|"ai"|"technical"|"other","ticket_event_kind": "created"|"assigned"|"unassigned"|"status"|"priority"|"category"|"reply"|"note","ticket_priority": "low"|"medium"|"high"|"urgent","ticket_status": "open"|"progress"|"waiting"|"resolved"|"closed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1510,7 +1510,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "actor_kind": ["reader", "team", "system"],"announcement_channel": ["in_app", "email", "banner"],"announcement_status": ["draft", "scheduled", "sent"],"billing_cycle": ["monthly", "yearly"],"contact_status": ["new", "read", "replied", "archived"],"content_status": ["draft", "published"],"lang": ["en", "bn"],"message_kind": ["reader", "reply", "note"],"notification_topic": ["legal", "cases", "saved", "ai", "billing", "product"],"otp_purpose": ["signup", "reset"],"payment_method": ["bkash", "nagad"],"payment_status": ["verified", "awaiting", "rejected", "refunded"],"reject_reason": ["not_found", "amount", "duplicate"],"sms_status": ["matched", "unmatched", "ignored", "duplicate"],"subscription_status": ["active", "past_due", "canceled", "expired"],"team_role": ["admin", "editor", "support"],"ticket_category": ["account", "billing", "content", "ai", "technical", "other"],"ticket_event_kind": ["created", "assigned", "unassigned", "status", "priority", "category", "reply", "note"],"ticket_priority": ["low", "medium", "high", "urgent"],"ticket_status": ["open", "progress", "waiting", "resolved", "closed"]
+            "actor_kind": ["reader", "team", "system"],"announcement_channel": ["in_app", "email", "banner"],"announcement_status": ["draft", "scheduled", "sent"],"billing_cycle": ["monthly", "yearly"],"contact_status": ["new", "read", "replied", "archived"],"content_status": ["draft", "published"],"lang": ["en", "bn"],"message_kind": ["reader", "reply", "note"],"notification_topic": ["legal", "cases", "saved", "ai", "billing", "product"],"otp_purpose": ["signup", "reset", "student"],"payment_method": ["bkash", "nagad"],"payment_status": ["verified", "awaiting", "rejected", "refunded"],"reject_reason": ["not_found", "amount", "duplicate"],"sms_status": ["matched", "unmatched", "ignored", "duplicate"],"subscription_status": ["active", "past_due", "canceled", "expired"],"team_role": ["admin", "editor", "support"],"ticket_category": ["account", "billing", "content", "ai", "technical", "other"],"ticket_event_kind": ["created", "assigned", "unassigned", "status", "priority", "category", "reply", "note"],"ticket_priority": ["low", "medium", "high", "urgent"],"ticket_status": ["open", "progress", "waiting", "resolved", "closed"]
           }
         }
 } as const

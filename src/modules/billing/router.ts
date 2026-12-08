@@ -5,6 +5,7 @@ import { parsed, validate } from "../../middleware/validate.js";
 import { sendPdf } from "../../lib/pdf/document.js";
 import { invoiceFor } from "./invoice.js";
 import { QUOTE_ID, findQuote, openQuotesOf, quotePdf } from "./quotes.js";
+import { docTypes, latestVerification, sendStudentEmailCode, studentDocUpload, submitVerification, verificationOf } from "./student.js";
 import { matchWaitingSms } from "../sms/service.js";
 import { notifyTeam } from "../../lib/telegram.js";
 import { notFound, unwrap } from "../../lib/errors.js";
@@ -79,6 +80,36 @@ async function lapsedSubscription(userId: string) {
   return data?.status === "expired" ? subscriptionOf(data) : null;
 }
 
+/* ------------------------------------------------------ student verification */
+
+/** The reader's newest student verification (null when they never sent one). */
+billingRouter.get("/student", requireReader, async (req, res) => {
+  const v = await latestVerification(req.reader!.id);
+  res.json({ verification: v ? verificationOf(v) : null });
+});
+
+/** Sends a code to the university email. */
+billingRouter.post("/student/email-code", requireReader, validate("body", z.object({ email: z.string().trim().toLowerCase().email().max(254) })), async (req, res) => {
+  await sendStudentEmailCode(req.reader!, req.body.email);
+  res.status(202).json({ sent: true });
+});
+
+const studentSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  university: z.string().trim().min(2).max(160),
+  session: z.string().trim().min(1).max(40),
+  uniEmail: z.string().trim().toLowerCase().email().max(254),
+  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code."),
+  docType: z.enum(docTypes),
+});
+
+/** The verification itself, as multipart: the fields and one `document` (ID card, transcript or fee receipt). */
+billingRouter.post("/student", requireReader, studentDocUpload, validate("body", studentSchema), async (req, res) => {
+  const v = await submitVerification(req.reader!, req.body as z.infer<typeof studentSchema>, req.file);
+  void notifyTeam(`🎓 New student verification: ${req.reader!.name} · ${v.university} · ${v.uni_email}`, "payments");
+  res.status(201).json({ verification: verificationOf(v) });
+});
+
 /** The reader's plan page: the current subscription and every payment, newest first. */
 billingRouter.get("/subscription", requireReader, async (req, res) => {
   const me = req.reader!;
@@ -96,6 +127,8 @@ billingRouter.get("/subscription", requireReader, async (req, res) => {
     verification: verification.data ?? null,
     // Invoices the team made out for this reader (an office's), still to pay from the plan page
     quotes: await openQuotesOf(me.id),
+    // The newest student verification in full (status, reason when rejected)
+    student: await latestVerification(me.id).then((v) => (v ? verificationOf(v) : null)),
   });
 });
 

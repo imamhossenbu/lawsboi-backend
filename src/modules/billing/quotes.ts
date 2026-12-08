@@ -4,7 +4,7 @@ import { invoicePdf } from "../../lib/pdf/invoice.js";
 import { db } from "../../lib/supabase.js";
 import type { PaymentQuoteRow, PlanRow, ProfileRow } from "../../types/rows.js";
 import { seatLine } from "./invoice.js";
-import { STUDENT_PLAN } from "./verification.js";
+import { hasApprovedVerification, STUDENT_PLAN } from "./verification.js";
 import { assertSellable, MAX_MONTHS, priceOf, type Cycle, type PaymentRow } from "./shared.js";
 
 // Invoices sent before payment ("quotes"): an office or company asks for an invoice first. The team makes one out to
@@ -26,7 +26,22 @@ export type QuoteInput = {
   billTo: string;
   address?: string;
   note?: string;
+  /** An upgrade: what is left of the reader's current plan comes off the price. */
+  upgrade?: boolean;
 };
+
+const DAY = 86_400_000;
+
+/** What is left of the reader's running plan, in taka: its price per cycle × the share of the cycle still to run
+ * (a month counted as 30 days, a year as 365). Null when nothing paid is running. */
+export async function upgradeCredit(userId: string) {
+  const { data: sub } = await db.from("subscriptions").select("*").eq("user_id", userId).eq("status", "active").order("started_at", { ascending: false }).limit(1).maybeSingle();
+  if (!sub || !sub.renews_at || sub.amount <= 0) return null;
+  const left = Date.parse(sub.renews_at) - Date.now();
+  if (left <= 0) return null;
+  const credit = Math.round((sub.amount * left) / ((sub.cycle === "yearly" ? 365 : 30) * DAY));
+  return { plan: sub.plan_id, cycle: sub.cycle, amount: sub.amount, renews: sub.renews_at, daysLeft: Math.ceil(left / DAY), credit };
+}
 
 /** A quote as both sites read it. `awaiting` is true while a payment for it waits to be checked. */
 export function quoteOf(q: PaymentQuoteRow, extra?: { awaiting?: boolean; payment?: string | null }) {
@@ -39,6 +54,8 @@ export function quoteOf(q: PaymentQuoteRow, extra?: { awaiting?: boolean; paymen
     amount: q.amount,
     billTo: { name: q.bill_to_name, address: q.bill_to_address || null },
     note: q.note || null,
+    // An upgrade invoice: the unused part of the current plan taken off the price
+    credit: q.credit > 0 ? { amount: q.credit, plan: q.credit_plan, until: q.credit_until } : null,
     status: q.status as "open" | "paid" | "canceled",
     awaiting: extra?.awaiting ?? false,
     payment: extra?.payment ?? null,
@@ -77,17 +94,24 @@ async function quoteDraft(input: QuoteInput) {
   const reader = (await db.from("profiles").select("*").ilike("email", input.email.trim()).limit(1).maybeSingle()).data;
   if (!reader) throw badRequest("No reader has an account with that email. Ask them to sign up first.", { email: "unknown" });
   const plan = assertSellable((await db.from("plans").select("*").eq("id", input.plan).maybeSingle()).data, input.cycle);
-  // A student plan needs the student's own ID check at checkout, so it isn't sold by invoice
-  if (plan.id === STUDENT_PLAN) throw badRequest("The students plan can't be sold by invoice.", { plan: "unavailable" });
+  // The Students plan only for a reader the team has verified as a student
+  if (plan.id === STUDENT_PLAN && !(await hasApprovedVerification(reader.id))) throw badRequest("That reader isn't verified as a student yet.", { plan: "student_unverified" });
   const months = input.cycle === "yearly" ? 1 : (input.months ?? 1);
   if (!Number.isInteger(months) || months < 1 || months > MAX_MONTHS) throw badRequest(`Choose between 1 and ${MAX_MONTHS} months.`, { months: "range" });
   const team = plan.kind === "team";
   if (team && input.seats === undefined) throw badRequest("Choose how many seats.", { seats: "required" });
   const seats = team ? input.seats! : null;
   if (seats !== null && (seats < QUOTE_SEATS.min || seats > QUOTE_SEATS.max)) throw badRequest(`Choose between ${QUOTE_SEATS.min} and ${QUOTE_SEATS.max} seats.`, { seats: "range" });
-  const amount = input.amount ?? priceOf(plan, input.cycle) * months * (seats ?? 1);
+  const full = priceOf(plan, input.cycle) * months * (seats ?? 1);
+  const current = input.upgrade ? await upgradeCredit(reader.id) : null;
+  if (input.upgrade && !current) throw badRequest("That reader has no paid plan running to upgrade from.", { upgrade: "no_plan" });
+  const credit = current ? Math.min(current.credit, full - 1) : 0;
+  const amount = input.amount ?? full - credit;
   if (!Number.isInteger(amount) || amount < 1) throw badRequest("Enter the amount in whole taka.", { amount: "range" });
   const fields = {
+    credit: Math.max(0, credit),
+    credit_plan: current?.plan ?? null,
+    credit_until: current?.renews ?? null,
     user_id: reader.id,
     plan_id: plan.id,
     cycle: input.cycle,
@@ -149,6 +173,14 @@ const forLength = (q: PaymentQuoteRow) =>
     ? { en: "1 year from payment", bn: "পরিশোধের দিন থেকে ১ বছর" }
     : { en: `${q.months} month${q.months === 1 ? "" : "s"} from payment`, bn: `পরিশোধের দিন থেকে ${digits(q.months, "bn")} মাস` };
 
+async function creditLabel(q: PaymentQuoteRow) {
+  const p = q.credit_plan ? (await db.from("plans").select("name,name_bn").eq("id", q.credit_plan).maybeSingle()).data : null;
+  const day = (lang: Lang) => (q.credit_until ? new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date(q.credit_until)) : "");
+  const en = p?.name ?? q.credit_plan ?? "";
+  const bn = p?.name_bn || p?.name || q.credit_plan || "";
+  return { en: `Credit for unused ${en} plan${q.credit_until ? ` (to ${day("en")})` : ""}`, bn: `অব্যবহৃত ${bn} প্ল্যানের ক্রেডিট${q.credit_until ? ` (${day("bn")} পর্যন্ত)` : ""}` };
+}
+
 /** The quote as a PDF: the invoice layout, stamped DUE, with how to pay from the dashboard. */
 export async function quotePdf(q: PaymentQuoteRow, lang: Lang) {
   const [reader, plan, wallets, contact] = await Promise.all([
@@ -177,6 +209,7 @@ export async function quotePdf(q: PaymentQuoteRow, lang: Lang) {
       period: { from: q.created_at, to: null },
       periodText: forLength(q),
       amount: q.amount,
+      ...(q.credit > 0 ? { credit: { amount: q.credit, label: await creditLabel(q) } } : {}),
       method: "",
       trxId: "",
       submitted: q.created_at,

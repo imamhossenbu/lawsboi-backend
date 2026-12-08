@@ -28,20 +28,16 @@ export async function hasApprovedVerification(userId: string): Promise<boolean> 
   return (data?.length ?? 0) > 0;
 }
 
-/** Checkout's gate for the Students plan: a first-time student must send university, session and the ID card,
- * and uploads must be possible. Throws before any payment is made. */
-export async function assertStudentCheckout(userId: string, planId: string, input: { university?: string; session?: string }, file: unknown) {
+/** Checkout's gate for the Students plan: only a reader the team has verified as a student (Dashboard → My plan →
+ * Student verification) can buy it. Throws before any payment is made; never asks for a card at checkout now. */
+export async function assertStudentCheckout(userId: string, planId: string, _input?: { university?: string; session?: string }, _file?: unknown): Promise<false> {
   if (planId !== STUDENT_PLAN || (await hasApprovedVerification(userId))) return false;
-  // Grandfathered researcher subscribers keep their access until it lapses: no ID asked while the plan is current
+  // Grandfathered researcher subscribers keep their access until it lapses: no verification asked while current
   const { data: profile } = await db.from("profiles").select("plan_id").eq("id", userId).maybeSingle();
   if (profile?.plan_id === "researcher") return false;
-  const missing: Record<string, string> = {};
-  if (!input.university) missing.university = "Enter your university.";
-  if (!input.session) missing.session = "Enter your session.";
-  if (!file) missing.idCard = "Attach your student ID card.";
-  if (Object.keys(missing).length) throw badRequest("The Students plan needs your university, session and student ID card.", missing);
-  if (!storageConfigured()) throw new HttpError("unavailable", "ID card uploads are unavailable right now. Try again later.");
-  return true;
+  const { data: latest } = await db.from("student_verifications").select("status").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (latest?.status === "awaiting") throw new HttpError("forbidden", "Your student verification is still being reviewed.", { plan: "student_awaiting" });
+  throw new HttpError("forbidden", "Verify that you're a student first (Dashboard → My plan → Student verification).", { plan: "student_unverified" });
 }
 
 /** Stores the card and records an awaiting verification for the payment. */

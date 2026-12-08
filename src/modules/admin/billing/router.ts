@@ -28,7 +28,8 @@ import { adminUserOf } from "../users/router.js";
 import { notifyPayment } from "./mail.js";
 import { notifyPaymentOutcome } from "../../../lib/notify.js";
 import { invoiceFor } from "../../billing/invoice.js";
-import { QUOTE_ID, QUOTE_SEATS, cancelQuote, createQuote, findQuote, previewQuote, quotePdf, quotesOut, type QuoteInput } from "../../billing/quotes.js";
+import { QUOTE_ID, QUOTE_SEATS, cancelQuote, createQuote, findQuote, previewQuote, quotePdf, quotesOut, upgradeCredit, type QuoteInput } from "../../billing/quotes.js";
+import { approveManually, approveVerification, documentUrl, findVerification, nameMatches, rejectReasons as studentRejectReasons, rejectVerification, verificationOf } from "../../billing/student.js";
 import { sendPdf } from "../../../lib/pdf/document.js";
 import { csvHeaders, toCsv } from "./csv.js";
 
@@ -480,6 +481,8 @@ const quoteBody = z.object({
   billTo: z.string().trim().min(1).max(120),
   address: z.string().trim().max(160).optional(),
   note: z.string().trim().max(300).optional(),
+  // An upgrade: the unused part of the reader's current plan comes off the price
+  upgrade: z.coerce.boolean().optional(),
 });
 const quoteIdParam = z.object({ id: z.string().regex(QUOTE_ID) });
 const pdfQuery = z.object({ lang: z.enum(["en", "bn"]).optional(), inline: z.enum(["1"]).optional() });
@@ -506,6 +509,14 @@ adminBillingRouter.get(
     res.json({ quotes: out.map((q, i) => ({ ...q, user: adminUserOf(users.get(rows[i]!.user_id)!) })), page: f.page, perPage: f.perPage, total: count ?? 0 });
   },
 );
+
+/** What an upgrade invoice would take off: the reader's running plan and the credit left on it. */
+adminBillingRouter.get("/quotes/credit", requirePermission("payments.view"), validate("query", z.object({ email: z.string().trim().toLowerCase().email().max(254) })), async (req, res) => {
+  const { email } = parsed<{ email: string }>(req, "query");
+  const reader = (await db.from("profiles").select("id").ilike("email", email).limit(1).maybeSingle()).data;
+  if (!reader) throw badRequest("No reader has an account with that email.", { email: "unknown" });
+  res.json({ current: await upgradeCredit(reader.id) });
+});
 
 /** The PDF a quote would be, before it is saved. */
 adminBillingRouter.post("/quotes/preview", requirePermission("payments.verify"), validate("query", pdfQuery), validate("body", quoteBody), async (req, res) => {
@@ -537,3 +548,85 @@ adminBillingRouter.post("/quotes/:id/cancel", requirePermission("payments.verify
   const [out] = await quotesOut([quote]);
   res.json({ quote: out });
 });
+
+/* --------------------------------------------------- student verifications */
+// Students send their name, university, session, a university email (confirmed by code) and a document; the
+// team approves or rejects. One with no university email is approved by hand after talking to support.
+
+const verificationIdParam = z.object({ id: z.string().uuid() });
+const verificationLabel = (v: { id: string; full_name: string; university: string }) => {
+  const label = `${v.full_name || "Student"} · ${v.university}`;
+  return { type: "student", id: v.id, label: { en: label, bn: label } };
+};
+
+adminBillingRouter.get(
+  "/student-verifications",
+  requirePermission("payments.view"),
+  validate("query", z.object({ status: z.enum(["awaiting", "approved", "rejected"]).optional(), q: z.string().trim().max(120).optional(), page: z.coerce.number().int().min(1).default(1), perPage: z.coerce.number().int().min(1).max(100).default(20) })),
+  async (req, res) => {
+    const f = parsed<{ status?: "awaiting" | "approved" | "rejected"; q?: string; page: number; perPage: number }>(req, "query");
+    let query = db.from("student_verifications").select("*", { count: "exact" }).order("created_at", { ascending: false });
+    if (f.status) query = query.eq("status", f.status);
+    if (f.q) {
+      const like = `%${f.q.replace(/[%_,()]/g, " ")}%`;
+      const people = (await db.from("profiles").select("id").or(`email.ilike.${like},name.ilike.${like}`).limit(200)).data ?? [];
+      query = query.or([`full_name.ilike.${like}`, `university.ilike.${like}`, `uni_email.ilike.${like}`, ...(people.length ? [`user_id.in.(${people.map((p) => p.id).join(",")})`] : [])].join(","));
+    }
+    const from = (f.page - 1) * f.perPage;
+    const [{ data, count, error }, counts] = await Promise.all([
+      query.range(from, from + f.perPage - 1),
+      db.from("student_verifications").select("id", { count: "exact", head: true }).eq("status", "awaiting"),
+    ]);
+    if (error) throw new Error(`Database: ${error.message}`);
+    const rows = data ?? [];
+    const users = await usersById(rows.map((r) => r.user_id));
+    res.json({
+      verifications: rows.map((v) => {
+        const u = users.get(v.user_id);
+        // Does the name given match the account? The team sees it beside the account's own name
+        const matches = !!u && nameMatches(v.full_name, u);
+        return { ...verificationOf(v), nameMatches: matches, user: u ? adminUserOf(u) : null };
+      }),
+      awaiting: counts.count ?? 0,
+      page: f.page,
+      perPage: f.perPage,
+      total: count ?? 0,
+    });
+  },
+);
+
+/** A short-lived link to the student's document (ID card, transcript or fee receipt). */
+adminBillingRouter.get("/student-verifications/:id/document", requirePermission("payments.view"), validate("params", verificationIdParam), async (req, res) => {
+  res.json({ url: await documentUrl(await findVerification(parsed<{ id: string }>(req, "params").id)) });
+});
+
+adminBillingRouter.post("/student-verifications/:id/approve", requirePermission("payments.verify"), validate("params", verificationIdParam), validate("body", z.object({ note: z.string().trim().max(300).optional() })), async (req, res) => {
+  const v = await approveVerification(await findVerification(parsed<{ id: string }>(req, "params").id), req.member?.id ?? null, req.body.note);
+  await logAudit(req, { action: "student.approve", target: verificationLabel(v), changes: [] });
+  res.json({ verification: verificationOf(v) });
+});
+
+adminBillingRouter.post(
+  "/student-verifications/:id/reject",
+  requirePermission("payments.reject"),
+  validate("params", verificationIdParam),
+  validate("body", z.object({ reason: z.enum(studentRejectReasons), note: z.string().trim().max(300).optional() })),
+  async (req, res) => {
+    const v = await rejectVerification(await findVerification(parsed<{ id: string }>(req, "params").id), req.member?.id ?? null, req.body.reason, req.body.note);
+    await logAudit(req, { action: "student.reject", target: verificationLabel(v), changes: [{ field: "reason", to: req.body.reason }] });
+    res.json({ verification: verificationOf(v) });
+  },
+);
+
+/** After support has checked a student with no university email: approve them by hand. */
+adminBillingRouter.post(
+  "/student-verifications/manual",
+  requirePermission("payments.verify"),
+  validate("body", z.object({ email: z.string().trim().toLowerCase().email().max(254), fullName: z.string().trim().max(120).optional(), university: z.string().trim().min(2).max(160), session: z.string().trim().max(40).optional(), note: z.string().trim().max(300).optional() })),
+  async (req, res) => {
+    const { row, profile } = await approveManually(req.body, req.member?.id ?? null);
+    await logAudit(req, { action: "student.manual", target: verificationLabel(row), changes: [{ field: "reader", to: profile.email }] });
+    res.status(201).json({ verification: { ...verificationOf(row), nameMatches: true, user: adminUserOf(profile) } });
+  },
+);
+

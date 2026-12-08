@@ -79,3 +79,31 @@ its receipt (`INV-…`) is made out to the same office.
 | POST | `/admin/billing/quotes/:id/cancel` | payments.verify | | `{ quote }`; 409 unless open with nothing being checked |
 
 `GET /admin/billing/payments/:id/invoice` also takes `billTo`, `address` (an office named on the spot) and `inline=1` (preview).
+
+### Upgrade invoices
+`POST /admin/billing/quotes` takes `upgrade: true`: the unused part of the reader's running plan (its price per cycle ×
+the share left, a month as 30 days, a year as 365) comes off the price (`Quote.credit = { amount, plan, until }`; the PDF
+shows it under the subtotal). Verifying that payment starts the new plan afresh. `GET /admin/billing/quotes/credit?email=`
+→ `{ current: { plan, cycle, amount, renews, daysLeft, credit } | null }`. The Students plan can be quoted only for a
+verified student (`details.plan: "student_unverified"`).
+
+## Student verification
+
+Before the Students plan: the reader sends full name (must match the account name, loosely), university, session, a
+university email (`…edu`, `…edu.bd`, `…ac.bd`, `…ac.uk`…) confirmed with a 6-digit code, and a document (`docType`:
+`id_card` | `transcript` | `fee_receipt`). The team approves or rejects; no university email → support, and the team
+approves by hand (`source: "manual"`). Checkout of `students` answers 403 `details.plan: "student_unverified"` or
+`"student_awaiting"` until approved. Outcome: email + bell.
+
+`Verification = { id, status: "awaiting"|"approved"|"rejected", fullName, university, session, uniEmail, uniEmailVerified, docType: "id_card"|"transcript"|"fee_receipt"|"none", hasDocument, source: "checkout"|"self"|"manual", reason: "name_mismatch"|"unclear_document"|"not_student"|"expired"|"other"|null, reasonText: {en,bn}|null, note, submitted, reviewed }`
+
+| Method | Path | Who | Body | Returns |
+| --- | --- | --- | --- | --- |
+| GET | `/billing/student` | reader | | `{ verification: Verification|null }` (also `student` on `/billing/subscription`) |
+| POST | `/billing/student/email-code` | reader | `{ email }` | 202; 400 `details.uniEmail: "not_university"`, 409 `"taken"`, 429 within a minute |
+| POST | `/billing/student` | reader | multipart `fullName, university, session, uniEmail, code, docType, document` | 201 `{ verification }`; 400 `details.fullName: "mismatch"`, `uniEmail`, `document: "required"|"type"`, `code: "wrong"|"expired"`; 409 `details.status: "awaiting"|"approved"` |
+| GET | `/admin/billing/student-verifications` | payments.view | `status, q, page, perPage` | `{ verifications: (Verification & { nameMatches, user: AdminUser|null })[], awaiting, page, perPage, total }` |
+| GET | `/admin/billing/student-verifications/:id/document` | payments.view | | `{ url }` (10 minutes, inline) |
+| POST | `…/:id/approve` | payments.verify | `{ note? }` | `{ verification }` |
+| POST | `…/:id/reject` | payments.reject | `{ reason, note? }` | `{ verification }` |
+| POST | `/admin/billing/student-verifications/manual` | payments.verify | `{ email, university, fullName?, session?, note? }` | 201 `{ verification }`; 400 `details.email: "unknown"`, 409 `"approved"` |

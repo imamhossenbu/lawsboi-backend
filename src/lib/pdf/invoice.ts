@@ -19,6 +19,8 @@ export interface InvoiceData {
   period: { from: string; to: string | null };
   /** Shown in the Period column instead of the dates (a quote's "12 months from payment"). */
   periodText?: { en: string; bn: string };
+  /** An upgrade's credit for the unused part of the current plan: shown under the subtotal, taken off the total. */
+  credit?: { amount: number; label: { en: string; bn: string } };
   /** For a due invoice: the wallets to pay into, one line each. */
   payTo?: string[];
   amount: number;
@@ -163,17 +165,23 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
   pdf.write(inv.line?.[lang] ?? w.plan(inv.plan[lang], w.cycles[inv.cycle]), { x: cols[0]! + 12, y: tr, width: cols[1]! - cols[0]! - 24, size: 10 });
   const rowEnd = doc.y;
   pdf.write(inv.periodText?.[lang] ?? `${date(inv.period.from, lang)} – ${inv.period.to ? date(inv.period.to, lang) : w.open}`, { x: cols[1], y: tr, width: cols[2]! - cols[1]! - 10, size: 9.5, color: colors.muted });
-  pdf.write(money(inv.amount, lang), { x: cols[2], y: tr, width: pdf.left + pdf.width - cols[2]! - 12, size: 10, align: "right" });
+  pdf.write(money(inv.amount + (inv.credit?.amount ?? 0), lang), { x: cols[2], y: tr, width: pdf.left + pdf.width - cols[2]! - 12, size: 10, align: "right" });
   doc.y = Math.max(doc.y, rowEnd) + 10;
   pdf.rule(colors.line, 6);
 
   // Totals
   const total = (label: string, value: string, strong = false) => {
     const y = doc.y;
-    pdf.write(label, { x: cols[1], y, width: 160, size: strong ? 11 : 9.5, bold: strong, color: strong ? colors.primary : colors.muted });
+    // The label may wrap (an upgrade's credit line): the next row starts below whichever ran longer
+    pdf.write(label, { x: cols[1], y, width: cols[2]! - cols[1]! - 10, size: strong ? 11 : 9.5, bold: strong, color: strong ? colors.primary : colors.muted });
+    const labelEnd = doc.y;
     pdf.write(value, { x: cols[2], y, width: pdf.left + pdf.width - cols[2]! - 12, size: strong ? 12 : 9.5, bold: strong, color: strong ? colors.primary : colors.ink, align: "right", after: 6 });
+    doc.y = Math.max(doc.y, labelEnd + 6);
   };
-  total(w.subtotal, money(inv.amount, lang));
+  if (inv.credit && inv.credit.amount > 0) {
+    total(w.subtotal, money(inv.amount + inv.credit.amount, lang));
+    total(inv.credit.label[lang], `− ${money(inv.credit.amount, lang)}`);
+  } else total(w.subtotal, money(inv.amount, lang));
   total(due ? w.totalDue : w.total, money(inv.amount, lang), true);
   doc.y += 14;
 

@@ -131,7 +131,9 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
   // The subscription keeps the price of one cycle (revenue counts it per month); the payment keeps the whole sum
   const months = payment.months ?? 1;
   const perCycle = Math.round(payment.amount / months);
-  if (current && current.plan_id === payment.plan_id && current.cycle === payment.cycle) {
+  // An upgrade invoice already took the unused part of the current plan off its price: it starts afresh, never runs on
+  const upgrade = payment.quote_id ? ((await db.from("payment_quotes").select("credit").eq("id", payment.quote_id).maybeSingle()).data?.credit ?? 0) > 0 : false;
+  if (!upgrade && current && current.plan_id === payment.plan_id && current.cycle === payment.cycle) {
     // A renewal: run on from the later of now and the old renewal date
     const from = current.renews_at && Date.parse(current.renews_at) > now.getTime() ? new Date(current.renews_at) : now;
     subscription = unwrap(await db.from("subscriptions").update({ renews_at: renewalAfter(from, payment.cycle, months).toISOString(), amount: perCycle, reminded_at: null, reminded_1d_at: null }).eq("id", current.id).select("*").single());
