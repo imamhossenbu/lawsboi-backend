@@ -7,6 +7,8 @@ export interface InvoiceData {
   issued: string;
   status: "verified" | "refunded";
   reader: { name: string; email: string; id: string; phone?: string };
+  /** An office or company the invoice is made out to instead of the reader (the reader stays on it as the contact). */
+  billTo?: { name: string; address?: string };
   plan: { en: string; bn: string };
   cycle: "monthly" | "yearly";
   /** Overrides the generated "Lawsboi {plan} plan — {cycle} subscription" line (the organization invoices use it). */
@@ -31,6 +33,7 @@ const words = {
     billedTo: "Billed to",
     from: "From",
     readerId: "Reader ID",
+    attn: "Attn",
     description: "Description",
     period: "Period",
     amount: "Amount",
@@ -59,6 +62,7 @@ const words = {
     billedTo: "বিল প্রাপক",
     from: "প্রদানকারী",
     readerId: "পাঠক আইডি",
+    attn: "যোগাযোগ",
     description: "বিবরণ",
     period: "মেয়াদ",
     amount: "পরিমাণ",
@@ -108,15 +112,23 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
   // From / billed to
   const col = (pdf.width - 20) / 2;
   const y0 = doc.y;
-  doc.roundedRect(pdf.left, y0, col, 112, 10).fill(colors.primarySoft);
-  doc.roundedRect(pdf.left + col + 20, y0, col, 112, 10).fill(colors.goldSoft);
+  const boxH = inv.billTo ? (inv.billTo.address ? 140 : 124) : 112;
+  doc.roundedRect(pdf.left, y0, col, boxH, 10).fill(colors.primarySoft);
+  doc.roundedRect(pdf.left + col + 20, y0, col, boxH, 10).fill(colors.goldSoft);
   const block = (x: number, label: string, lines: string[]) => {
     pdf.write(label.toUpperCase(), { x: x + 14, y: y0 + 12, width: col - 28, size: 7.5, bold: true, color: colors.gold, after: 3 });
     lines.forEach((l, i) => pdf.write(l, { x: x + 14, width: col - 28, size: i === 0 ? 11 : 9, bold: i === 0, color: i === 0 ? colors.primary : colors.muted, after: 1 }));
   };
   block(pdf.left, w.from, ["Lawsboi", inv.seller.address, inv.seller.email, inv.seller.phone].filter(Boolean));
-  block(pdf.left + col + 20, w.billedTo, [inv.reader.name, inv.reader.email, `${inv.labels?.id?.[lang] ?? w.readerId}: ${inv.reader.id}`, inv.reader.phone ?? ""].filter(Boolean));
-  doc.y = y0 + 130;
+  const readerId = `${inv.labels?.id?.[lang] ?? w.readerId}: ${inv.reader.id}`;
+  block(
+    pdf.left + col + 20,
+    w.billedTo,
+    inv.billTo
+      ? [inv.billTo.name, inv.billTo.address ?? "", `${w.attn}: ${inv.reader.name}`, inv.reader.email, readerId].filter(Boolean)
+      : [inv.reader.name, inv.reader.email, readerId, inv.reader.phone ?? ""].filter(Boolean),
+  );
+  doc.y = y0 + boxH + 18;
 
   // The line
   const cols = [pdf.left, pdf.left + pdf.width * 0.5, pdf.left + pdf.width * 0.78];

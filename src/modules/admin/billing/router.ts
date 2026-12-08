@@ -449,8 +449,16 @@ adminBillingRouter.post("/payments/:id/refund", requirePermission("payments.refu
 });
 
 /** A verified payment's invoice, as the reader gets it. */
-adminBillingRouter.get("/payments/:id/invoice", requirePermission("payments.view"), validate("params", paymentIdParam), validate("query", z.object({ lang: z.enum(["en", "bn"]).optional() })), async (req, res) => {
+// billTo/address make the invoice out to an office or company the reader named, with the reader as its contact
+const invoiceQuery = z.object({
+  lang: z.enum(["en", "bn"]).optional(),
+  billTo: z.string().trim().max(120).optional(),
+  address: z.string().trim().max(160).optional(),
+});
+adminBillingRouter.get("/payments/:id/invoice", requirePermission("payments.view"), validate("params", paymentIdParam), validate("query", invoiceQuery), async (req, res) => {
   const payment = await findPayment(parsed<{ id: string }>(req, "params").id);
-  const { bytes, name } = await invoiceFor(payment, parsed<{ lang?: "en" | "bn" }>(req, "query").lang ?? "en");
+  const q = parsed<z.infer<typeof invoiceQuery>>(req, "query");
+  const billTo = q.billTo ? { name: q.billTo, ...(q.address ? { address: q.address } : {}) } : undefined;
+  const { bytes, name } = await invoiceFor(payment, q.lang ?? "en", billTo);
   sendPdf(res, bytes, name);
 });

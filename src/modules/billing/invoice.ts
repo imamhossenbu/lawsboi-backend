@@ -27,8 +27,12 @@ export function seatLine(payment: Pick<PaymentRow, "seats" | "amount"> & { month
   return { en: `Team plan — ${seats} members × ৳${each}`, bn: `টিম প্ল্যান — ${digits(seats, "bn")} জন × ৳${digits(each, "bn")}` };
 }
 
-export async function invoiceFor(payment: PaymentRow, lang: Lang) {
-  return invoicePdf(await invoiceDataFor(payment, lang), lang);
+/** An office or company to make the invoice out to, set by the team for a reader who asks for one. */
+export type BillTo = { name: string; address?: string };
+
+export async function invoiceFor(payment: PaymentRow, lang: Lang, billTo?: BillTo) {
+  const data = await invoiceDataFor(payment, lang);
+  return invoicePdf(billTo ? { ...data, billTo } : data, lang);
 }
 
 /** What the invoice says, before it is drawn. */
