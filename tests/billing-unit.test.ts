@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cyclesOf, isFree, isTrxId, normalizeTrxId, planBody, planOf, planPatchOf, planRowOf, recurringRevenue, renewalAfter, type PlanRow } from "../src/modules/billing/shared.js";
+import { cyclesOf, isFree, priceOf, isTrxId, normalizeTrxId, planBody, planOf, planPatchOf, planRowOf, recurringRevenue, renewalAfter, type PlanRow } from "../src/modules/billing/shared.js";
 import { toCsv } from "../src/modules/admin/billing/csv.js";
 import { areaOf } from "../src/modules/admin/audit/areas.js";
 
@@ -37,8 +37,13 @@ describe("plans", () => {
     expect(isFree({ price_monthly: 0, price_yearly: 0 })).toBe(true);
     expect(isFree({ price_monthly: 0, price_yearly: null })).toBe(true);
     expect(cyclesOf({ price_monthly: 0, price_yearly: 0 })).toEqual([]);
-    expect(cyclesOf({ price_monthly: 100, price_yearly: null })).toEqual(["monthly"]);
+    expect(cyclesOf({ price_monthly: 100, price_yearly: null })).toEqual(["monthly", "yearly"]);
     expect(cyclesOf({ price_monthly: 100, price_yearly: 960 })).toEqual(["monthly", "yearly"]);
+  });
+  it("prices a year at twelve months less 20% unless the plan has its own yearly price", () => {
+    expect(priceOf({ price_monthly: 299, price_yearly: null }, "yearly")).toBe(2870);
+    expect(priceOf({ price_monthly: 100, price_yearly: 960 }, "yearly")).toBe(960);
+    expect(priceOf({ price_monthly: 299, price_yearly: null }, "monthly")).toBe(299);
   });
   it("adds up recurring revenue", () => {
     const mrr = recurringRevenue([

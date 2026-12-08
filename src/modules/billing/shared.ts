@@ -23,12 +23,18 @@ export const text = z.object({ en: z.string().trim().max(500), bn: z.string().tr
 /** Free means nothing to pay on any cycle. */
 export const isFree = (plan: Pick<PlanRow, "price_monthly" | "price_yearly">) => plan.price_monthly === 0 && !plan.price_yearly;
 
-/** Every cycle a plan is sold on: none for a free plan, yearly only when it has a yearly price. */
-export const cyclesOf = (plan: Pick<PlanRow, "price_monthly" | "price_yearly">): Cycle[] =>
-  isFree(plan) ? [] : plan.price_yearly ? ["monthly", "yearly"] : ["monthly"];
+/** Off twelve monthly payments when a plan has no yearly price of its own. */
+export const YEARLY_DISCOUNT = 0.2;
+
+/** A year's price: the plan's own yearly price, else twelve months less YEARLY_DISCOUNT (whole taka); 0 when free. */
+export const yearlyPriceOf = (plan: Pick<PlanRow, "price_monthly" | "price_yearly">) =>
+  plan.price_yearly ?? Math.round(plan.price_monthly * 12 * (1 - YEARLY_DISCOUNT));
+
+/** Every cycle a plan is sold on: none for a free plan, else monthly and yearly. */
+export const cyclesOf = (plan: Pick<PlanRow, "price_monthly" | "price_yearly">): Cycle[] => (isFree(plan) ? [] : ["monthly", "yearly"]);
 
 export const priceOf = (plan: Pick<PlanRow, "price_monthly" | "price_yearly">, cycle: Cycle) =>
-  cycle === "yearly" ? (plan.price_yearly ?? 0) : plan.price_monthly;
+  cycle === "yearly" ? yearlyPriceOf(plan) : plan.price_monthly;
 
 /** A wallet's own transaction id: bKash prints 10 characters, Nagad 8. Case doesn't matter. */
 export const TRX_SHAPE: Record<Method, RegExp> = { bkash: /^[A-Z0-9]{10}$/, nagad: /^[A-Z0-9]{8}$/ };
@@ -69,7 +75,8 @@ export function planOf(p: PlanRow, counts?: { subscribers: number; yearlySubscri
     id: p.id,
     name: { en: p.name, bn: p.name_bn },
     description: { en: p.description, bn: p.description_bn },
-    price: { monthly: p.price_monthly, yearly: p.price_yearly },
+    // A plan without its own yearly price is sold yearly at twelve months less YEARLY_DISCOUNT
+    price: { monthly: p.price_monthly, yearly: isFree(p) ? p.price_yearly : yearlyPriceOf(p) },
     cycles: cyclesOf(p),
     features: featuresOf(p.features),
     // null is unlimited; the questions and case limits are per day and per month of the reader's plan
