@@ -689,16 +689,28 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"payments": {
+                },"payment_quotes": {
                   Row: {
-                    "amount": number,"created_at": string,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"method": Database["public"]['Enums']["payment_method"],"months": number,"number": number,"plan_id": string,"public_id": string,"reason": Database["public"]['Enums']["reject_reason"] | null,"refunded_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"seats": number | null,"status": Database["public"]['Enums']["payment_status"],"submitted_at": string,"subscription_id": string | null,"trx_id": string,"updated_at": string,"user_id": string
+                    "amount": number,"bill_to_address": string,"bill_to_name": string,"created_at": string,"created_by": string | null,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"months": number,"note": string,"number": number,"payment_id": string | null,"plan_id": string,"public_id": string,"seats": number | null,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"method": Database["public"]['Enums']["payment_method"],"months"?: number,"number"?: never,"plan_id": string,"public_id"?: never,"reason"?: Database["public"]['Enums']["reject_reason"] | null,"refunded_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seats"?: number | null,"status"?: Database["public"]['Enums']["payment_status"],"submitted_at"?: string,"subscription_id"?: string | null,"trx_id": string,"updated_at"?: string,"user_id": string
+                    "amount": number,"bill_to_address"?: string,"bill_to_name": string,"created_at"?: string,"created_by"?: string | null,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"months"?: number,"note"?: string,"number"?: never,"payment_id"?: string | null,"plan_id": string,"public_id"?: never,"seats"?: number | null,"status"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"months"?: number,"number"?: never,"plan_id"?: string,"public_id"?: never,"reason"?: Database["public"]['Enums']["reject_reason"] | null,"refunded_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seats"?: number | null,"status"?: Database["public"]['Enums']["payment_status"],"submitted_at"?: string,"subscription_id"?: string | null,"trx_id"?: string,"updated_at"?: string,"user_id"?: string
+                    "amount"?: number,"bill_to_address"?: string,"bill_to_name"?: string,"created_at"?: string,"created_by"?: string | null,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"months"?: number,"note"?: string,"number"?: never,"payment_id"?: string | null,"plan_id"?: string,"public_id"?: never,"seats"?: number | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: []
+                },"payments": {
+                  Row: {
+                    "amount": number,"created_at": string,"cycle": Database["public"]['Enums']["billing_cycle"],"id": string,"method": Database["public"]['Enums']["payment_method"],"months": number,"number": number,"plan_id": string,"public_id": string,"quote_id": string | null,"reason": Database["public"]['Enums']["reject_reason"] | null,"refunded_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"seats": number | null,"status": Database["public"]['Enums']["payment_status"],"submitted_at": string,"subscription_id": string | null,"trx_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"cycle": Database["public"]['Enums']["billing_cycle"],"id"?: string,"method": Database["public"]['Enums']["payment_method"],"months"?: number,"number"?: never,"plan_id": string,"public_id"?: never,"quote_id"?: string | null,"reason"?: Database["public"]['Enums']["reject_reason"] | null,"refunded_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seats"?: number | null,"status"?: Database["public"]['Enums']["payment_status"],"submitted_at"?: string,"subscription_id"?: string | null,"trx_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"cycle"?: Database["public"]['Enums']["billing_cycle"],"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"months"?: number,"number"?: never,"plan_id"?: string,"public_id"?: never,"quote_id"?: string | null,"reason"?: Database["public"]['Enums']["reject_reason"] | null,"refunded_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seats"?: number | null,"status"?: Database["public"]['Enums']["payment_status"],"submitted_at"?: string,"subscription_id"?: string | null,"trx_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

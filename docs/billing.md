@@ -57,3 +57,25 @@ A verified (or later refunded) payment has an invoice, drawn when it is asked fo
 | --- | --- | --- |
 | `GET /billing/payments/:id/invoice?lang=` | reader (own payments) | The PDF; 409 until the payment is verified. |
 | `GET /admin/billing/payments/:id/invoice?lang=` | payments.view | The same PDF for the team. |
+
+## Invoices before payment (quotes)
+
+An office asks for an invoice first: the team makes one out to it for a reader's account (`payment_quotes`, `QUO-000001`)
+with the plan, cycle, months, seats (team: 2–50) and amount fixed (the plan's price × months × seats unless an agreed
+amount is given; not for the students plan). The reader sees it on My plan and pays it there: `POST /billing/checkout`
+with `quote` (plan/cycle are taken from the quote). Verifying that payment starts the plan and marks the quote `paid`;
+its receipt (`INV-…`) is made out to the same office.
+
+`Quote = { id, plan, cycle, months, seats, amount, billTo: { name, address|null }, note, status: "open"|"paid"|"canceled", awaiting /* a payment for it is being checked */, payment /* PAY-… that paid it */, created }`
+
+| Method | Path | Who | Body / query | Returns |
+| --- | --- | --- | --- | --- |
+| GET | `/billing/subscription` | reader | | also `quotes: Quote[]` (open ones) |
+| GET | `/billing/quotes/:id/pdf` | reader (own) | `lang, inline=1` | the due invoice PDF |
+| GET | `/admin/billing/quotes` | payments.view | `status, q, page, perPage` | `{ quotes: (Quote & { user: AdminUser })[], page, perPage, total }` |
+| POST | `/admin/billing/quotes/preview?lang=` | payments.verify | as create | the PDF it would be (inline), nothing saved |
+| POST | `/admin/billing/quotes` | payments.verify | `{ email, plan, cycle, months?, seats?, amount?, billTo, address?, note? }` | 201 `{ quote }`; 400 `details.email: "unknown"`, `plan`, `seats`, `months`, `amount` |
+| GET | `/admin/billing/quotes/:id/pdf` | payments.view | `lang, inline=1` | the PDF |
+| POST | `/admin/billing/quotes/:id/cancel` | payments.verify | | `{ quote }`; 409 unless open with nothing being checked |
+
+`GET /admin/billing/payments/:id/invoice` also takes `billTo`, `address` (an office named on the spot) and `inline=1` (preview).

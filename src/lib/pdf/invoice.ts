@@ -5,7 +5,8 @@ import { colors, digits, Pdf, type Lang } from "./document.js";
 export interface InvoiceData {
   number: string;
   issued: string;
-  status: "verified" | "refunded";
+  /** "due" is an invoice sent before payment (a quote): stamped DUE, with how to pay instead of the payment made. */
+  status: "verified" | "refunded" | "due";
   reader: { name: string; email: string; id: string; phone?: string };
   /** An office or company the invoice is made out to instead of the reader (the reader stays on it as the contact). */
   billTo?: { name: string; address?: string };
@@ -16,6 +17,10 @@ export interface InvoiceData {
   /** Overrides the "Reader ID" / "Transaction ID" labels. */
   labels?: { id?: { en: string; bn: string }; trx?: { en: string; bn: string } };
   period: { from: string; to: string | null };
+  /** Shown in the Period column instead of the dates (a quote's "12 months from payment"). */
+  periodText?: { en: string; bn: string };
+  /** For a due invoice: the wallets to pay into, one line each. */
+  payTo?: string[];
   amount: number;
   method: "bkash" | "nagad" | (string & {});
   trxId: string;
@@ -52,6 +57,14 @@ const words = {
     open: "until cancelled",
     thanks: "Thank you for reading with Lawsboi.",
     note: "This invoice was generated when the payment was verified. Prices are in Bangladeshi Taka (BDT).",
+    due: "DUE",
+    totalDue: "Amount due",
+    howToPay: "How to pay",
+    payStep: (email: string) => `Sign in to lawsboi.com as ${email}, open Dashboard → My plan and choose "Pay" on this invoice. Pay by bKash or Nagad and enter the transaction ID there.`,
+    payInto: "Pay into",
+    reference: "Reference",
+    dueThanks: "Thank you for choosing Lawsboi.",
+    dueNote: "The plan starts as soon as the payment is verified; a receipt is then issued in the same name. Prices are in Bangladeshi Taka (BDT).",
     footer: "Lawsboi · Invoice",
   },
   bn: {
@@ -81,6 +94,14 @@ const words = {
     open: "বাতিল না করা পর্যন্ত",
     thanks: "Lawsboi-এর সাথে থাকার জন্য ধন্যবাদ।",
     note: "পেমেন্ট যাচাইয়ের সময় এই ইনভয়েস তৈরি হয়েছে। মূল্য বাংলাদেশি টাকায় (BDT)।",
+    due: "বকেয়া",
+    totalDue: "মোট বকেয়া",
+    howToPay: "যেভাবে পরিশোধ করবেন",
+    payStep: (email: string) => `${email} দিয়ে lawsboi.com-এ সাইন ইন করুন, ড্যাশবোর্ড → আমার প্ল্যান-এ এই ইনভয়েসের "পরিশোধ করুন" বাটনে চাপুন। বিকাশ বা নগদে টাকা পাঠিয়ে সেখানে ট্রানজেকশন আইডি দিন।`,
+    payInto: "যেখানে পাঠাবেন",
+    reference: "রেফারেন্স",
+    dueThanks: "Lawsboi বেছে নেওয়ার জন্য ধন্যবাদ।",
+    dueNote: "পেমেন্ট যাচাই হলেই প্ল্যান চালু হবে, এবং একই নামে রসিদ দেওয়া হবে। মূল্য বাংলাদেশি টাকায় (BDT)।",
     footer: "Lawsboi · ইনভয়েস",
   },
 } as const;
@@ -102,8 +123,9 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
   pdf.write(`${w.number}  ${inv.number}`, { size: 9.5, color: colors.muted });
   pdf.write(`${w.issued}  ${date(inv.issued, lang)}`, { size: 9.5, color: colors.muted });
   const headEnd = doc.y;
-  const stamp = inv.status === "refunded" ? w.refunded : w.paid;
-  const tone = inv.status === "refunded" ? "#a3412b" : colors.primary;
+  const due = inv.status === "due";
+  const stamp = inv.status === "refunded" ? w.refunded : due ? w.due : w.paid;
+  const tone = inv.status === "refunded" ? "#a3412b" : due ? colors.gold : colors.primary;
   const sx = pdf.left + pdf.width - 140;
   doc.roundedRect(sx, top + 4, 140, 34, 8).lineWidth(1.4).strokeColor(tone).stroke();
   pdf.write(stamp, { x: sx, y: top + 13, width: 140, size: 12, bold: true, color: tone, align: "center" });
@@ -140,7 +162,7 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
   const tr = th + 34;
   pdf.write(inv.line?.[lang] ?? w.plan(inv.plan[lang], w.cycles[inv.cycle]), { x: cols[0]! + 12, y: tr, width: cols[1]! - cols[0]! - 24, size: 10 });
   const rowEnd = doc.y;
-  pdf.write(`${date(inv.period.from, lang)} – ${inv.period.to ? date(inv.period.to, lang) : w.open}`, { x: cols[1], y: tr, width: cols[2]! - cols[1]! - 10, size: 9.5, color: colors.muted });
+  pdf.write(inv.periodText?.[lang] ?? `${date(inv.period.from, lang)} – ${inv.period.to ? date(inv.period.to, lang) : w.open}`, { x: cols[1], y: tr, width: cols[2]! - cols[1]! - 10, size: 9.5, color: colors.muted });
   pdf.write(money(inv.amount, lang), { x: cols[2], y: tr, width: pdf.left + pdf.width - cols[2]! - 12, size: 10, align: "right" });
   doc.y = Math.max(doc.y, rowEnd) + 10;
   pdf.rule(colors.line, 6);
@@ -152,24 +174,32 @@ export async function invoicePdf(inv: InvoiceData, lang: Lang): Promise<{ bytes:
     pdf.write(value, { x: cols[2], y, width: pdf.left + pdf.width - cols[2]! - 12, size: strong ? 12 : 9.5, bold: strong, color: strong ? colors.primary : colors.ink, align: "right", after: 6 });
   };
   total(w.subtotal, money(inv.amount, lang));
-  total(w.total, money(inv.amount, lang), true);
+  total(due ? w.totalDue : w.total, money(inv.amount, lang), true);
   doc.y += 14;
 
-  // Payment details
-  pdf.write(w.payment.toUpperCase(), { size: 7.5, bold: true, color: colors.gold, after: 4 });
   const detail = (label: string, value: string) => {
     const y = doc.y;
     pdf.write(label, { y, width: 140, size: 9, color: colors.muted });
     pdf.write(value, { x: pdf.left + 150, y, width: pdf.width - 150, size: 9.5, after: 3 });
   };
-  detail(w.methodLabel, (w.method as Record<string, string>)[inv.method] ?? inv.method);
-  detail(inv.labels?.trx?.[lang] ?? w.trx, inv.trxId || "—");
-  detail(w.paidOn, date(inv.submitted, lang));
-  if (inv.wallet) detail(w.to, inv.wallet);
+  if (due) {
+    // How to pay: from the reader's own dashboard, into one of the wallets
+    pdf.write(w.howToPay.toUpperCase(), { size: 7.5, bold: true, color: colors.gold, after: 4 });
+    pdf.write(w.payStep(inv.reader.email), { size: 9.5, after: 6 });
+    (inv.payTo ?? []).forEach((line, i) => detail(i === 0 ? w.payInto : "", line));
+    detail(w.reference, inv.number);
+  } else {
+    // Payment details
+    pdf.write(w.payment.toUpperCase(), { size: 7.5, bold: true, color: colors.gold, after: 4 });
+    detail(w.methodLabel, (w.method as Record<string, string>)[inv.method] ?? inv.method);
+    detail(inv.labels?.trx?.[lang] ?? w.trx, inv.trxId || "—");
+    detail(w.paidOn, date(inv.submitted, lang));
+    if (inv.wallet) detail(w.to, inv.wallet);
+  }
 
   doc.y += 24;
-  pdf.write(w.thanks, { size: 11, bold: true, color: colors.primary, after: 3 });
-  pdf.write(w.note, { size: 8.5, color: colors.muted });
+  pdf.write(due ? w.dueThanks : w.thanks, { size: 11, bold: true, color: colors.primary, after: 3 });
+  pdf.write(due ? w.dueNote : w.note, { size: 8.5, color: colors.muted });
 
   return { bytes: await pdf.finish(`${w.footer} ${inv.number}`), name: `Lawsboi-invoice-${inv.number}` };
 }

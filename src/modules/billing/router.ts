@@ -4,9 +4,10 @@ import { requireReader } from "../../middleware/auth.js";
 import { parsed, validate } from "../../middleware/validate.js";
 import { sendPdf } from "../../lib/pdf/document.js";
 import { invoiceFor } from "./invoice.js";
+import { QUOTE_ID, findQuote, openQuotesOf, quotePdf } from "./quotes.js";
 import { matchWaitingSms } from "../sms/service.js";
 import { notifyTeam } from "../../lib/telegram.js";
-import { unwrap } from "../../lib/errors.js";
+import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { currentSubscription, featureMatrix, listPlans, setAutoRenew, submitPayment } from "./service.js";
 import { assertStudentCheckout, createVerification, idCardUpload } from "./verification.js";
@@ -46,6 +47,8 @@ const checkoutSchema = z.object({
   seats: z.coerce.number().int().min(2).max(5).optional(),
   // Monthly plans: how many months to pay for at once
   months: z.coerce.number().int().min(1).max(MAX_MONTHS).optional(),
+  // Paying an invoice the team sent first: the quote fixes plan, cycle, months, seats and amount
+  quote: z.string().regex(QUOTE_ID).optional(),
 });
 
 billingRouter.post("/checkout", requireReader, idCardUpload, validate("body", checkoutSchema), async (req, res) => {
@@ -91,6 +94,8 @@ billingRouter.get("/subscription", requireReader, async (req, res) => {
     subscription: subscription ? subscriptionOf(subscription) : (await lapsedSubscription(me.id)),
     payments: unwrap(payments).map(paymentOf),
     verification: verification.data ?? null,
+    // Invoices the team made out for this reader (an office's), still to pay from the plan page
+    quotes: await openQuotesOf(me.id),
   });
 });
 
@@ -104,6 +109,16 @@ billingRouter.post("/subscription/auto-renew", requireReader, validate("body", z
 });
 
 const invoiceQuery = z.object({ lang: z.enum(["en", "bn"]).optional(), inline: z.enum(["1"]).optional() });
+
+/** An invoice the team sent before payment (a quote), as a PDF; only the reader's own. */
+billingRouter.get("/quotes/:id/pdf", requireReader, validate("params", z.object({ id: z.string().regex(QUOTE_ID) })), validate("query", invoiceQuery), async (req, res) => {
+  const me = req.reader!;
+  const q = parsed<z.infer<typeof invoiceQuery>>(req, "query");
+  const quote = await findQuote(parsed<{ id: string }>(req, "params").id);
+  if (quote.user_id !== me.id) throw notFound("That invoice");
+  const { bytes, name } = await quotePdf(quote, q.lang ?? me.lang);
+  sendPdf(res, bytes, name, !!q.inline);
+});
 
 /** The invoice of one of the reader's verified payments, as a PDF. */
 billingRouter.get("/payments/:id/invoice", requireReader, validate("params", z.object({ id: z.string().regex(/^PAY-\d{6}$/) })), validate("query", invoiceQuery), async (req, res) => {

@@ -10,6 +10,7 @@ import { findPayment, findPlan, findSubscription, listPlans, refundPayment, reje
 import {
   cycles,
   methods,
+  MAX_MONTHS,
   paymentOf,
   paymentStatuses,
   planBody,
@@ -27,6 +28,7 @@ import { adminUserOf } from "../users/router.js";
 import { notifyPayment } from "./mail.js";
 import { notifyPaymentOutcome } from "../../../lib/notify.js";
 import { invoiceFor } from "../../billing/invoice.js";
+import { QUOTE_ID, QUOTE_SEATS, cancelQuote, createQuote, findQuote, previewQuote, quotePdf, quotesOut, type QuoteInput } from "../../billing/quotes.js";
 import { sendPdf } from "../../../lib/pdf/document.js";
 import { csvHeaders, toCsv } from "./csv.js";
 
@@ -449,9 +451,11 @@ adminBillingRouter.post("/payments/:id/refund", requirePermission("payments.refu
 });
 
 /** A verified payment's invoice, as the reader gets it. */
-// billTo/address make the invoice out to an office or company the reader named, with the reader as its contact
+// billTo/address make the invoice out to an office or company the reader named, with the reader as its contact;
+// inline=1 shows it in the browser (the admin's preview) instead of downloading it
 const invoiceQuery = z.object({
   lang: z.enum(["en", "bn"]).optional(),
+  inline: z.enum(["1"]).optional(),
   billTo: z.string().trim().max(120).optional(),
   address: z.string().trim().max(160).optional(),
 });
@@ -460,5 +464,76 @@ adminBillingRouter.get("/payments/:id/invoice", requirePermission("payments.view
   const q = parsed<z.infer<typeof invoiceQuery>>(req, "query");
   const billTo = q.billTo ? { name: q.billTo, ...(q.address ? { address: q.address } : {}) } : undefined;
   const { bytes, name } = await invoiceFor(payment, q.lang ?? "en", billTo);
-  sendPdf(res, bytes, name);
+  sendPdf(res, bytes, name, !!q.inline);
+});
+
+/* ----------------------------------------------------------------- quotes */
+// Invoices sent before payment: an office asks for one first, then the reader pays it from the dashboard.
+
+const quoteBody = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  plan: z.string().min(1).max(40),
+  cycle: z.enum(cycles),
+  months: z.coerce.number().int().min(1).max(MAX_MONTHS).optional(),
+  seats: z.coerce.number().int().min(QUOTE_SEATS.min).max(QUOTE_SEATS.max).optional(),
+  amount: z.coerce.number().int().min(1).max(10_000_000).optional(),
+  billTo: z.string().trim().min(1).max(120),
+  address: z.string().trim().max(160).optional(),
+  note: z.string().trim().max(300).optional(),
+});
+const quoteIdParam = z.object({ id: z.string().regex(QUOTE_ID) });
+const pdfQuery = z.object({ lang: z.enum(["en", "bn"]).optional(), inline: z.enum(["1"]).optional() });
+
+adminBillingRouter.get(
+  "/quotes",
+  requirePermission("payments.view"),
+  validate("query", z.object({ status: z.enum(["open", "paid", "canceled"]).optional(), q: z.string().trim().max(120).optional(), page: z.coerce.number().int().min(1).default(1), perPage: z.coerce.number().int().min(1).max(100).default(20) })),
+  async (req, res) => {
+    const f = parsed<{ status?: "open" | "paid" | "canceled"; q?: string; page: number; perPage: number }>(req, "query");
+    let query = db.from("payment_quotes").select("*", { count: "exact" }).order("created_at", { ascending: false });
+    if (f.status) query = query.eq("status", f.status);
+    if (f.q) {
+      const like = `%${f.q.replace(/[%_,()]/g, " ")}%`;
+      const people = (await db.from("profiles").select("id").or(`email.ilike.${like},name.ilike.${like}`).limit(200)).data ?? [];
+      const ors = [`bill_to_name.ilike.${like}`, `public_id.ilike.${like}`, ...(people.length ? [`user_id.in.(${people.map((p) => p.id).join(",")})`] : [])];
+      query = query.or(ors.join(","));
+    }
+    const from = (f.page - 1) * f.perPage;
+    const { data, count, error } = await query.range(from, from + f.perPage - 1);
+    if (error) throw new Error(`Database: ${error.message}`);
+    const rows = data ?? [];
+    const [users, out] = await Promise.all([usersById(rows.map((r) => r.user_id)), quotesOut(rows)]);
+    res.json({ quotes: out.map((q, i) => ({ ...q, user: adminUserOf(users.get(rows[i]!.user_id)!) })), page: f.page, perPage: f.perPage, total: count ?? 0 });
+  },
+);
+
+/** The PDF a quote would be, before it is saved. */
+adminBillingRouter.post("/quotes/preview", requirePermission("payments.verify"), validate("query", pdfQuery), validate("body", quoteBody), async (req, res) => {
+  const q = parsed<z.infer<typeof pdfQuery>>(req, "query");
+  const { bytes, name } = await previewQuote(req.body as QuoteInput, q.lang ?? "en");
+  sendPdf(res, bytes, name, true);
+});
+
+adminBillingRouter.post("/quotes", requirePermission("payments.verify"), validate("body", quoteBody), async (req, res) => {
+  const { quote, reader } = await createQuote(req.body as QuoteInput, req.member?.id ?? null);
+  await logAudit(req, {
+    action: "quote.create",
+    target: { type: "quote", id: quote.public_id, label: { en: `${quote.public_id} · ${quote.bill_to_name}`, bn: `${quote.public_id} · ${quote.bill_to_name}` } },
+    changes: [{ field: "invoice", to: { reader: reader.email, plan: quote.plan_id, cycle: quote.cycle, months: quote.months, seats: quote.seats, amount: quote.amount } }],
+  });
+  const [out] = await quotesOut([quote]);
+  res.status(201).json({ quote: { ...out!, user: adminUserOf(reader) } });
+});
+
+adminBillingRouter.get("/quotes/:id/pdf", requirePermission("payments.view"), validate("params", quoteIdParam), validate("query", pdfQuery), async (req, res) => {
+  const q = parsed<z.infer<typeof pdfQuery>>(req, "query");
+  const { bytes, name } = await quotePdf(await findQuote(parsed<{ id: string }>(req, "params").id), q.lang ?? "en");
+  sendPdf(res, bytes, name, !!q.inline);
+});
+
+adminBillingRouter.post("/quotes/:id/cancel", requirePermission("payments.verify"), validate("params", quoteIdParam), async (req, res) => {
+  const quote = await cancelQuote(await findQuote(parsed<{ id: string }>(req, "params").id));
+  await logAudit(req, { action: "quote.cancel", target: { type: "quote", id: quote.public_id, label: { en: `${quote.public_id} · ${quote.bill_to_name}`, bn: `${quote.public_id} · ${quote.bill_to_name}` } }, changes: [] });
+  const [out] = await quotesOut([quote]);
+  res.json({ quote: out });
 });

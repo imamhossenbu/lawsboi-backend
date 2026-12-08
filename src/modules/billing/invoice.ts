@@ -3,6 +3,7 @@ import { invoicePdf, type InvoiceData } from "../../lib/pdf/invoice.js";
 import { digits, type Lang } from "../../lib/pdf/document.js";
 import { db } from "../../lib/supabase.js";
 import type { PaymentRow } from "./shared.js";
+import { billToOfPayment } from "./quotes.js";
 
 // The invoice of a verified (or later refunded) payment. It is made from the payment's own rows whenever it is
 // asked for, so it always matches what was paid; its number follows the payment's ("PAY-000042" → "INV-000042").
@@ -30,9 +31,11 @@ export function seatLine(payment: Pick<PaymentRow, "seats" | "amount"> & { month
 /** An office or company to make the invoice out to, set by the team for a reader who asks for one. */
 export type BillTo = { name: string; address?: string };
 
+/** The payment's invoice; made out to `billTo` when given, else to the office of the quote it paid, if any. */
 export async function invoiceFor(payment: PaymentRow, lang: Lang, billTo?: BillTo) {
-  const data = await invoiceDataFor(payment, lang);
-  return invoicePdf(billTo ? { ...data, billTo } : data, lang);
+  const [data, quoted] = await Promise.all([invoiceDataFor(payment, lang), billTo ? undefined : billToOfPayment(payment)]);
+  const to = billTo ?? quoted;
+  return invoicePdf(to ? { ...data, billTo: to } : data, lang);
 }
 
 /** What the invoice says, before it is drawn. */

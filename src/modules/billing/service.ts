@@ -6,6 +6,7 @@ import { subscriptionExpiredMail, subscriptionReminderMail } from "../../lib/mai
 import { db } from "../../lib/supabase.js";
 import { ensureTeamGroup } from "./team.js";
 import { reviewVerificationOf } from "./verification.js";
+import { markQuotePaid, quoteForCheckout } from "./quotes.js";
 import type { Tables } from "../../types/database.js";
 import {
   assertSellable,
@@ -59,11 +60,16 @@ export interface CheckoutInput {
   seats?: number;
   /** Monthly cycle only: how many months the payment buys at once (default 1). */
   months?: number;
+  /** Paying an invoice the team sent first (QUO-000001): it fixes the plan, cycle, months, seats and amount. */
+  quote?: string;
 }
 
 /** The reader paid into a wallet and typed the transaction id: an awaiting payment for the team to verify. */
 export async function submitPayment(user: ProfileRow, input: CheckoutInput): Promise<PaymentRow> {
-  const plan = assertSellable(await db.from("plans").select("*").eq("id", input.plan).maybeSingle().then((r) => r.data), input.cycle);
+  // Paying an invoice the team sent first: its plan, cycle, months, seats and amount are the ones fixed on it
+  const quote = input.quote ? await quoteForCheckout(input.quote, user.id) : null;
+  if (quote) input = { ...input, plan: quote.plan_id, cycle: quote.cycle, months: quote.months, seats: quote.seats ?? undefined };
+  const plan = quote ? await findPlan(quote.plan_id) : assertSellable(await db.from("plans").select("*").eq("id", input.plan).maybeSingle().then((r) => r.data), input.cycle);
   // A team plan is bought per seat; a personal plan has no seats to count
   if (plan.kind === "team" && input.seats === undefined) throw badRequest("Choose how many seats.", { seats: "required" });
   if (plan.kind !== "team" && input.seats !== undefined) throw badRequest("Seats only apply to a team plan.", { seats: "unexpected" });
@@ -95,7 +101,7 @@ export async function submitPayment(user: ProfileRow, input: CheckoutInput): Pro
   return unwrap(
     await db
       .from("payments")
-      .insert({ user_id: user.id, plan_id: plan.id, cycle: input.cycle, amount: priceOf(plan, input.cycle) * months * (seats ?? 1), months, seats, method: input.method, trx_id: trxId })
+      .insert({ user_id: user.id, plan_id: plan.id, cycle: input.cycle, amount: quote ? quote.amount : priceOf(plan, input.cycle) * months * (seats ?? 1), months, seats, method: input.method, trx_id: trxId, quote_id: quote?.id ?? null })
       .select("*")
       .single(),
   );
@@ -142,6 +148,7 @@ export async function verifyPayment(payment: PaymentRow, reviewerId: string | nu
   if (plan.kind === "team") await ensureTeamGroup({ ...payment, seats: payment.seats! }, subscription); // seats checked above
   await db.from("profiles").update({ plan_id: payment.plan_id, cycle: payment.cycle }).eq("id", payment.user_id);
   await reviewVerificationOf(payment.id, reviewerId, "approved");
+  await markQuotePaid(payment);
   return unwrap(
     await db
       .from("payments")

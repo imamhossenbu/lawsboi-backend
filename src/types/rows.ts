@@ -25,6 +25,7 @@ export type AnnouncementChannel = Enums<"announcement_channel">;
 export type NotificationTopic = Enums<"notification_topic">;
 
 export type PlanRow = Tables<"plans">;
+export type PaymentQuoteRow = Tables<"payment_quotes">;
 export type ProfileRow = Tables<"profiles">;
 export type TeamMemberRow = Tables<"team_members">;
 export type EmailOtpRow = Tables<"email_otps">;
