@@ -6,6 +6,7 @@ import { db } from "../../lib/supabase.js";
 import { latinDigits, type Text } from "../catalogue/shared.js";
 import { pinnedSource, retrieve, type Answer, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
 import { MAX_SOURCE_CHARS, retrieveWithRag, sourceText } from "./rag.js";
+import { documentNote, FILES_ABILITY, type FileFormat } from "./files.js";
 
 // Writes the assistant's answer, library first: each source the search found (laws, judgments, the international
 // collection) goes to the model numbered, with its full text (not just the snippet); the model cites them as [1],
@@ -276,6 +277,7 @@ export function systemInstruction(lang: Lang, short: boolean, persona: Persona =
     "Where the sources don't cover something the answer needs, fill it from your own legal knowledge of Bangladeshi and international law, without a [n] marker, and say so lightly only when it matters (\"the library doesn't hold the judgment, but…\"); never answer with only a disclaimer, and never let a gap in the sources stop you from giving the full picture.",
     "Leading cases from your own knowledge are welcome when they are well known and you are sure of them: write each one as {{case: Name v. Name, citation}} (the citation as courts write it, e.g. 46 DLR (AD) 241, AIR 1977 SC 45), so the reader sees it is not from the library and should verify it. Never invent a case, citation, section number, date or penalty: if you aren't sure of one, explain the rule without it.",
     "If the message isn't really a legal question, reply naturally and briefly without forcing the sources in.",
+    FILES_ABILITY,
     `Write in ${language}. Write the whole answer in that one language (section numbers, act names and citations stay as they are).`,
     "When the reader describes their own situation (a case filed in their name, an arrest, a notice, a dispute), help them understand it before they see a lawyer: the provisions that likely apply and what they say, what that usually means for them (bailable or not, what the court can do, what the other side must show), and practical next steps (what to ask a lawyer, which papers and dates to gather: FIR or GD number, case number, notices, receipts). Practical steps that aren't rules of law need no citation. Be calm and kind; don't predict the outcome.",
     short ? "Keep it to two or three sentences, no headings or tables." : "",
@@ -403,6 +405,8 @@ export interface Turn {
   answer: string | null;
   /** The language that turn was answered in. */
   lang?: Lang | null;
+  /** The stored question's id. */
+  id?: string;
 }
 
 /** How many earlier turns of the chat the model sees, and how many characters of them at most. */
@@ -482,7 +486,7 @@ export async function writeAnswer(
   question: string,
   siteLang: Lang,
   retrieved: Retrieved,
-  options: { short?: boolean; caller: Caller; earlier?: Turn[]; images?: AiPart[]; pinned?: string; persona?: Persona },
+  options: { short?: boolean; caller: Caller; earlier?: Turn[]; images?: AiPart[]; pinned?: string; persona?: Persona; document?: FileFormat },
 ): Promise<Written> {
   const lang = languageOf(question, siteLang, options.earlier ?? []);
   const persona = options.persona ?? { style: "concise" };
@@ -496,7 +500,7 @@ export async function writeAnswer(
     const out = await tracked(options.short ? "assistant.preview" : "assistant.answer", options.caller, () =>
       generate({
         purpose: options.short ? "assistant.preview" : "assistant.answer",
-        system: systemInstruction(lang, !!options.short, persona),
+        system: options.document ? `${systemInstruction(lang, false, persona)}\n${documentNote(options.document)}` : systemInstruction(lang, !!options.short, persona),
         input: options.images?.length
           ? [{ type: "text", text: `${buildPrompt(question, sources, options.earlier)}\n\n${IMAGE_NOTE}${pinnedNote(options.pinned)}` }, ...options.images]
           : `${buildPrompt(question, sources, options.earlier)}${pinnedNote(options.pinned)}`,
