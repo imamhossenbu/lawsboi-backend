@@ -216,7 +216,8 @@ export async function usage(userId: string, ip?: string | null): Promise<Usage> 
   const start = dayStart();
   const [{ dailyQuestions, org }, used] = await Promise.all([
     entitlementsOf(userId, ip),
-    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).is("org_id", null).gte("created_at", start.toISOString()),
+    // A file of the last answer ("word file a dao") isn't a question
+    db.from("assistant_questions").select("id", { count: "exact", head: true }).eq("user_id", userId).is("org_id", null).gte("created_at", start.toISOString()).or("answer->>kind.is.null,answer->>kind.neq.file"),
   ]);
   const pool = org
     ? { orgId: org.id, used: (await orgUsage(org.id)).questions, limit: org.monthlyQuestions, resetsAt: nextMonth(monthStart()).toISOString() }

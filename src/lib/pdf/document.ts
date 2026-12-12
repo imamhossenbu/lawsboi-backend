@@ -125,6 +125,47 @@ export class Pdf {
     return this;
   }
 
+  /** Writes a paragraph made of styled pieces ("plain **bold** plain"), each split into script runs. With
+   * `measureOnly`, moves down by the height it would take without drawing (close enough to lay out table rows). */
+  rich(spans: { text: string; bold?: boolean }[], o: WriteOptions & { measureOnly?: boolean } = {}): this {
+    const doc = this.doc;
+    const size = o.size ?? 10.5;
+    const width = o.width ?? this.width - ((o.x ?? this.left) - this.left);
+    const pieces = spans.map((s) => ({ ...s, text: s.text.replace(/\s+/g, " ") })).filter((s) => s.text);
+    if (pieces.length) {
+      pieces[0]!.text = pieces[0]!.text.trimStart();
+      pieces[pieces.length - 1]!.text = pieces[pieces.length - 1]!.text.trimEnd();
+    }
+    const runs = pieces.flatMap((s) => scriptRuns(s.text).map((r) => ({ ...r, bold: o.bold || !!s.bold }))).filter((r) => r.text);
+    if (!runs.length) return o.after ? this.space(o.after) : this;
+    // pdfkit aligns only the first of several continued runs: measure, then write left-aligned from the right spot
+    if (runs.length > 1 && (o.align === "right" || o.align === "center")) {
+      const measured = runs.reduce((sum, run) => sum + doc.font(this.fontOf(run.bangla, run.bold)).fontSize(size).widthOfString(run.text), 0);
+      const shift = measured <= width ? (o.align === "right" ? width - measured : (width - measured) / 2) : 0;
+      return this.rich(spans, { ...o, align: "left", x: (o.x ?? this.left) + shift, width: measured <= width ? measured + 1 : width });
+    }
+    if (o.measureOnly) {
+      const plain = runs.map((r) => r.text).join("");
+      doc.font(this.fontOf(BANGLA.test(plain), o.bold)).fontSize(size);
+      doc.y += doc.heightOfString(plain, { width, lineGap: o.lineGap ?? 3 });
+      return this;
+    }
+    runs.forEach((run, i) => {
+      doc
+        .font(this.fontOf(run.bangla, run.bold))
+        .fontSize(size)
+        .fillColor(o.color ?? colors.ink);
+      // Justifying across runs of two fonts leaves wide gaps where a run ends: mixed lines stay ragged
+      const align = o.align === "justify" && runs.length > 1 ? "left" : (o.align ?? "left");
+      const layout = { width, align, lineGap: o.lineGap ?? 3, continued: i < runs.length - 1 };
+      if (i === 0) doc.text(run.text, o.x ?? this.left, o.y ?? doc.y, layout);
+      else doc.text(run.text, layout);
+    });
+    if (o.after) doc.y += o.after;
+    doc.x = this.left;
+    return this;
+  }
+
   /** A marked block with a hanging indent: "(a)  text that wraps under itself". */
   marked(mark: string, text: string, o: WriteOptions & { indent?: number } = {}) {
     const indent = o.indent ?? 26;

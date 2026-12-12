@@ -29,6 +29,7 @@ daily allowance; days run on Bangladesh time.
 | `POST /assistant/preview` | reader (20 an hour per address) | `{ question, scope?: all\|laws\|cases, lang? }` | `{ answer: Answer }` — a short answer, not logged; closed to visitors (Lexi is for signed-in readers) |
 | `POST /assistant/ask` | reader | same, plus `conversationId?` (a follow-up in that chat), `async?: true` | `201 { id, conversationId, at, answer: Answer, usage }`; with `async: true` the question is stored and answered in the background and the reply is `202 { id, conversationId, at, status: "searching", usage }` (the reader site uses this: a serverless front end can't wait the half minute an answer takes); `403 { details: { allowance: "exhausted" } }` when today's questions are used up; `404` for someone else's chat. A follow-up is planned and searched in the light of the chat's last turns |
 | `GET /assistant/ask/:id` | reader | | `{ id, conversationId, at, status: "searching"\|"writing"\|"done"\|"failed", answer?: Answer, sources?: { laws, cases, intl } }` — `answer` once done or failed (failed: `text: null` and a `reason`); `sources` the ones found so far while writing; a row stuck past three minutes is reported failed |
+| `GET /assistant/ask/:id/file` | reader | `format=docx\|pdf` | the answer as a Word file or PDF (`files.ts`): the document made for it when the reader asked for a file, else its text; Lawsboi's fonts (Bangla shaped), logo and footer |
 | `GET /assistant/usage` | reader | | `{ usage: { used, limit: number \| null, resetsAt } }` |
 | `GET /assistant/history` | reader | `page`, `perPage`, `conversationId?`, `saved=true\|false` | `{ questions: [{ id, conversationId, question, lang, scope, answer, saved, at }], total, … }` |
 | `GET /assistant/conversations` | reader | `page`, `perPage` | `{ conversations: [{ id, title /* the first question */, lang, count, saved, startedAt, lastAt }], total, … }`, latest activity first |
@@ -73,3 +74,14 @@ under ~1 MB (the reader site shrinks them to 1600px JPEG; this route alone accep
 them (`readImages`: a short gist and English search terms); what those terms find takes turns with the question's own
 sources, and the images go to the model with the sources when it writes. Images aren't stored: the logged answer keeps
 `attachments: { images, gist }`.
+
+## Word and PDF files
+
+A reader who asks for a file gets one (`src/modules/assistant/files.ts`). `fileRequest` hears "word file a dao",
+"PDF দিন", "docx e dao"…: when that is all the message says and the chat has an answer, Lexi doesn't search or
+answer again: the model turns the last answer into the document the reader wants (a draft alone, cleaned up, or the
+answer as a tidy note), stored as `answer.document` with `kind: "file"` and `file: { format }`, and the chat shows
+a one-line "your file is ready". That turn isn't counted against the day's questions. A question that asks for a
+file as well ("a plaint for … as a Word file") is answered as the document itself (`documentNote`), with
+`file: { format }`. Every answer can be downloaded either way from `GET /assistant/ask/:id/file`; the model writes
+markdown and the API sets it in Word (`docx`) or PDF (pdfkit, `lib/pdf/document.ts`).
