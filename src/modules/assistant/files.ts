@@ -79,7 +79,7 @@ export async function documentFromAnswer(question: string, answer: string, forma
         system: [
           "You are Lexi, Lawsboi's AI legal assistant for the law of Bangladesh.",
           documentNote(format),
-          "You are given a question the reader asked and the answer they got. Turn that answer into the document they want: if it contains a draft, the draft alone, complete and cleaned up; otherwise the whole answer as a tidy note. Keep its substance, language and details; don't add new law. Drop [n] markers.",
+          "You are given a question the reader asked and the answer they got. Turn that answer into the document they want. If the answer contains a draft (a plaint, petition, application, notice, letter, agreement, deed or affidavit), the file is that draft alone, complete and cleaned up, starting with its own title: leave out everything around it, such as the introduction, the table of provisions, the explanations, the summary and the tips. If it holds no draft, the whole answer as a tidy note with a title. Keep its substance, language and details; don't add new law. Drop [n] markers.",
           `Write in ${lang === "bn" ? "Bangla (Bengali script); act names, section numbers and citations may stay in Latin letters" : "English"}.`,
         ].join("\n"),
         input: `Question: ${question}\n\nAnswer:\n${answer}`,
@@ -202,10 +202,10 @@ export function blocksOf(markdown: string): Block[] {
   return out;
 }
 
-/** The document's title: its own first heading, else the question. */
+/** The document's title: the heading it opens with, else the question. */
 function titleOf(blocks: Block[], question: string) {
-  const first = blocks.find((b) => b.kind === "heading");
-  return (first && first.kind === "heading" ? first.spans.map((s) => s.text).join("") : question).trim().slice(0, 140) || "Lawsboi";
+  const first = blocks[0];
+  return (first?.kind === "heading" ? first.spans.map((s) => s.text).join("") : question).trim().slice(0, 140) || "Lawsboi";
 }
 
 export interface AnswerFile {
@@ -379,7 +379,8 @@ export async function answerPdf(f: AnswerFile): Promise<{ bytes: Buffer; name: s
       if (b.level === 1) pdf.rich(b.spans, { size: 16, bold: true, color: colors.primary, align: "center", after: 8 });
       else pdf.space(6).rich(b.spans, { size: b.level === 2 ? 13.5 : 12, bold: true, color: colors.primary, after: 5 });
     } else if (b.kind === "paragraph") {
-      pdf.rich(b.spans, { size: 10.5, align: "justify", after: 7 });
+      // A paragraph opening with a Latin "(" or "1." would leave that alone at the foot of a page
+      pdf.ensure(30).rich(b.spans, { size: 10.5, align: "justify", after: 7 });
     } else if (b.kind === "quote") {
       pdf.ensure(30);
       const top = pdf.doc.y;

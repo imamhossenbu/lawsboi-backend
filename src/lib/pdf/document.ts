@@ -155,7 +155,9 @@ export class Pdf {
         .font(this.fontOf(run.bangla, run.bold))
         .fontSize(size)
         .fillColor(o.color ?? colors.ink);
-      const layout = { width, align: o.align ?? "left", lineGap: o.lineGap ?? 3, continued: i < runs.length - 1 };
+      // Justifying across runs of two fonts leaves wide gaps where a run ends: mixed lines stay ragged
+      const align = o.align === "justify" && runs.length > 1 ? "left" : (o.align ?? "left");
+      const layout = { width, align, lineGap: o.lineGap ?? 3, continued: i < runs.length - 1 };
       if (i === 0) doc.text(run.text, o.x ?? this.left, o.y ?? doc.y, layout);
       else doc.text(run.text, layout);
     });
