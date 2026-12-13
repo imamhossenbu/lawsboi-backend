@@ -9,6 +9,7 @@ import { catalogueTotals, getActText, getLaw, getOrder, getSection, LAW_TYPES, l
 import { casesQuery, latestQuery, lawsQuery, provisionParam, readSchema, searchQuery, slugParam } from "./schemas.js";
 import { searchLaws } from "./search.service.js";
 import { sitemapIndex, sitemapSections, slugIndex } from "./sitemap.service.js";
+import { sectionHub } from "./section-hub.service.js";
 import { sectionLabel, text } from "./shared.js";
 import { siteOnly } from "../../middleware/site-only.js";
 import { requireReader } from "../../middleware/auth.js";
@@ -181,6 +182,14 @@ catalogueRouter.get("/sitemap", async (_req, res) => {
 /** Every law and judgment address, and where renamed laws went: the reader site's proxy checks addresses with it. */
 catalogueRouter.get("/slugs", async (_req, res) => {
   res.json(await slugIndex());
+});
+
+const hubParam = z.object({ n: z.string().regex(/^[0-9]+[a-z]{0,3}$/i, "Not a section number.") });
+
+/** One section number across every law (section 73 of the Contract Act, the CPC, the CrPC…), most-read laws first. */
+catalogueRouter.get("/sections/:n", validate("params", hubParam), async (req, res) => {
+  const { n } = parsed<z.infer<typeof hubParam>>(req, "params");
+  res.json(await sectionHub(n.toUpperCase().replace(/^0+(?=\d)/, "")));
 });
 
 /** A range of sections, for one sitemap file. */
