@@ -6,7 +6,7 @@ import { hubNumbers } from "./section-hub.service.js";
 // holds), every published judgment, and the sections, which are many (tens of thousands) and so read in ranges.
 
 export interface SitemapIndex {
-  laws: { slug: string; updatedAt: string; text: boolean; orders: string[] }[];
+  laws: { slug: string; updatedAt: string; text: boolean; orders: string[]; cases: boolean }[];
   cases: { slug: string; updatedAt: string }[];
   /** Section numbers with a hub page (/bd/sections/<n>). */
   sectionNumbers: string[];
@@ -15,19 +15,22 @@ export interface SitemapIndex {
 }
 
 export async function sitemapIndex(): Promise<SitemapIndex> {
-  const [laws, parts, orders, cases, sections, sectionNumbers] = await Promise.all([
+  const [laws, parts, orders, cases, sections, sectionNumbers, cited] = await Promise.all([
     fetchAll<{ slug: string; updated_at: string }>((from, to) => db.from("laws").select("slug,updated_at").eq("published", true).order("slug").range(from, to)),
     fetchAll<{ law_slug: string }>((from, to) => db.from("law_parts").select("law_slug").order("law_slug").range(from, to)),
     fetchAll<{ law_slug: string; n: string }>((from, to) => db.from("law_orders").select("law_slug,n").order("law_slug").order("sort_order").range(from, to)),
     fetchAll<{ slug: string; updated_at: string }>((from, to) => db.from("judgments").select("slug,updated_at").eq("published", true).order("slug").range(from, to)),
     countPublishedSections(),
     hubNumbers(),
+    // Laws with judgments linked to them have a "Related cases" page worth listing
+    fetchAll<{ law_slug: string }>((from, to) => db.from("judgment_laws").select("law_slug").order("law_slug").range(from, to)),
   ]);
+  const withCases = new Set(cited.map((c) => c.law_slug));
   const withText = new Set(parts.map((p) => p.law_slug));
   const ordersOf = new Map<string, string[]>();
   for (const o of orders) ordersOf.set(o.law_slug, [...(ordersOf.get(o.law_slug) ?? []), o.n]);
   return {
-    laws: laws.map((l) => ({ slug: l.slug, updatedAt: l.updated_at, text: withText.has(l.slug), orders: ordersOf.get(l.slug) ?? [] })),
+    laws: laws.map((l) => ({ slug: l.slug, updatedAt: l.updated_at, text: withText.has(l.slug), orders: ordersOf.get(l.slug) ?? [], cases: withCases.has(l.slug) })),
     cases: cases.map((c) => ({ slug: c.slug, updatedAt: c.updated_at })),
     sectionNumbers,
     sections,
