@@ -1317,6 +1317,11 @@ isOneToOne: false
               "actor_id": string,"count": number
             }[]
                            },
+"section_hub_numbers":
+{ Args: never; Returns: {
+              "n": string
+            }[]
+                           },
 "blocks_text":
 { Args: { "blocks": Json }; Returns: string
                            },

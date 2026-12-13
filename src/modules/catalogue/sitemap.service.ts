@@ -1,5 +1,6 @@
 import { db } from "../../lib/supabase.js";
 import { fetchAll } from "./shared.js";
+import { hubNumbers } from "./section-hub.service.js";
 
 // What the reader site's sitemap lists: every published law (with whether it has a full text and which Orders it
 // holds), every published judgment, and the sections, which are many (tens of thousands) and so read in ranges.
@@ -7,17 +8,20 @@ import { fetchAll } from "./shared.js";
 export interface SitemapIndex {
   laws: { slug: string; updatedAt: string; text: boolean; orders: string[] }[];
   cases: { slug: string; updatedAt: string }[];
+  /** Section numbers with a hub page (/bd/sections/<n>). */
+  sectionNumbers: string[];
   /** Sections in all: read them in ranges with sitemapSections(from, to). */
   sections: number;
 }
 
 export async function sitemapIndex(): Promise<SitemapIndex> {
-  const [laws, parts, orders, cases, sections] = await Promise.all([
+  const [laws, parts, orders, cases, sections, sectionNumbers] = await Promise.all([
     fetchAll<{ slug: string; updated_at: string }>((from, to) => db.from("laws").select("slug,updated_at").eq("published", true).order("slug").range(from, to)),
     fetchAll<{ law_slug: string }>((from, to) => db.from("law_parts").select("law_slug").order("law_slug").range(from, to)),
     fetchAll<{ law_slug: string; n: string }>((from, to) => db.from("law_orders").select("law_slug,n").order("law_slug").order("sort_order").range(from, to)),
     fetchAll<{ slug: string; updated_at: string }>((from, to) => db.from("judgments").select("slug,updated_at").eq("published", true).order("slug").range(from, to)),
     countPublishedSections(),
+    hubNumbers(),
   ]);
   const withText = new Set(parts.map((p) => p.law_slug));
   const ordersOf = new Map<string, string[]>();
@@ -25,6 +29,7 @@ export async function sitemapIndex(): Promise<SitemapIndex> {
   return {
     laws: laws.map((l) => ({ slug: l.slug, updatedAt: l.updated_at, text: withText.has(l.slug), orders: ordersOf.get(l.slug) ?? [] })),
     cases: cases.map((c) => ({ slug: c.slug, updatedAt: c.updated_at })),
+    sectionNumbers,
     sections,
   };
 }
@@ -63,6 +68,8 @@ async function unpublishedLaws() {
 export interface SlugIndex {
   laws: string[];
   cases: string[];
+  /** Section numbers with a hub page. */
+  sections: string[];
   /** Old law slug → the law's address now. */
   moved: Record<string, string>;
 }
@@ -70,10 +77,11 @@ export interface SlugIndex {
 /** Every published law and judgment address and every renamed law's old one, for the reader site to answer a
  * moved address with a redirect and an unknown one with a 404 before it renders anything. */
 export async function slugIndex(): Promise<SlugIndex> {
-  const [laws, cases, moved] = await Promise.all([
+  const [laws, cases, moved, sections] = await Promise.all([
     fetchAll<{ slug: string }>((from, to) => db.from("laws").select("slug").eq("published", true).order("slug").range(from, to)),
     fetchAll<{ slug: string }>((from, to) => db.from("judgments").select("slug").eq("published", true).order("slug").range(from, to)),
     fetchAll<{ old_slug: string; new_slug: string }>((from, to) => db.from("law_slug_redirects").select("old_slug,new_slug").order("old_slug").range(from, to)),
+    hubNumbers(),
   ]);
-  return { laws: laws.map((l) => l.slug), cases: cases.map((c) => c.slug), moved: Object.fromEntries(moved.map((m) => [m.old_slug, m.new_slug])) };
+  return { laws: laws.map((l) => l.slug), cases: cases.map((c) => c.slug), sections, moved: Object.fromEntries(moved.map((m) => [m.old_slug, m.new_slug])) };
 }
