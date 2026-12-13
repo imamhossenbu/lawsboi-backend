@@ -8,7 +8,7 @@ import { casesCitingLaw, courtTotals, getCase, latestCases, listCases, mostCited
 import { catalogueTotals, getActText, getLaw, getOrder, getSection, LAW_TYPES, listLaws, popularLaws, SUBJECTS } from "./laws.service.js";
 import { casesQuery, latestQuery, lawsQuery, provisionParam, readSchema, searchQuery, slugParam } from "./schemas.js";
 import { searchLaws } from "./search.service.js";
-import { sitemapIndex, sitemapSections } from "./sitemap.service.js";
+import { sitemapIndex, sitemapSections, slugIndex } from "./sitemap.service.js";
 import { sectionLabel, text } from "./shared.js";
 import { siteOnly } from "../../middleware/site-only.js";
 import { requireReader } from "../../middleware/auth.js";
@@ -176,6 +176,11 @@ const sitemapRange = z.object({
  * and how many sections there are. */
 catalogueRouter.get("/sitemap", async (_req, res) => {
   res.json(await sitemapIndex());
+});
+
+/** Every law and judgment address, and where renamed laws went: the reader site's proxy checks addresses with it. */
+catalogueRouter.get("/slugs", async (_req, res) => {
+  res.json(await slugIndex());
 });
 
 /** A range of sections, for one sitemap file. */

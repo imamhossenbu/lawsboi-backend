@@ -543,6 +543,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"law_slug_redirects": {
+                  Row: {
+                    "created_at": string,"new_slug": string,"old_slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"new_slug": string,"old_slug": string
+                  }
+                  Update: {
+                    "created_at"?: string,"new_slug"?: string,"old_slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "law_slug_redirects_new_slug_fkey"
+      columns: ["new_slug"]
+isOneToOne: false
+      referencedRelation: "laws"
+      referencedColumns: ["slug"]
+    }
+                  ]
                 },"law_section_related_cases": {
                   Row: {
                     "case_slug": string | null,"citation": string,"created_at": string,"id": string,"law_slug": string,"n": string,"sort_order": number,"title": string,"url": string | null

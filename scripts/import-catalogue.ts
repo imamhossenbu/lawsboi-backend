@@ -32,6 +32,8 @@ interface BdlawsRow {
   slug: string; bdlawsId: number; curated: boolean; language: "en" | "bn"; title: string; actNo: string; year: number;
   type: "constitution" | "act" | "ordinance" | "po"; status: "in-force" | "repealed"; subject: string; description: string;
   sections: number; unit: "sections" | "articles";
+  /** A law enacted in Bangla carries its English name in title/actNo/description and the Bangla here */
+  titleBn?: string; actNoBn?: string; descriptionBn?: string;
 }
 interface BdlawsAct {
   slug: string; longTitle: string; preamble: string; date: string;
@@ -89,15 +91,15 @@ async function importLaws() {
       slug: row.slug,
       bdlaws_id: row.bdlawsId,
       title: c?.title.en ?? row.title,
-      title_bn: c?.title.bn ?? null,
+      title_bn: c?.title.bn ?? row.titleBn ?? null,
       act_no: c?.actNo.en ?? row.actNo,
-      act_no_bn: c?.actNo.bn ?? null,
+      act_no_bn: c?.actNo.bn ?? row.actNoBn ?? null,
       year: row.year,
       type: row.type,
       status: status(row.status),
       subject: LAND_LAW_IDS.has(row.bdlawsId) ? "land" : row.subject,
       description: c?.description.en ?? row.description,
-      description_bn: c?.description.bn ?? null,
+      description_bn: c?.description.bn ?? (row.descriptionBn || null),
       language: row.language,
       unit: row.unit,
       section_count: row.sections,
