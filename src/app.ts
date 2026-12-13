@@ -27,6 +27,8 @@ import { newsRouter } from "./modules/news/router.js";
 import { internationalRouter } from "./modules/international/router.js";
 import { adminInternationalRouter } from "./modules/admin/international/router.js";
 import { adminNewsRouter } from "./modules/admin/news/router.js";
+import { adminAdsRouter } from "./modules/admin/ads/router.js";
+import { adsRouter } from "./modules/ads/router.js";
 import { adminSmsRouter } from "./modules/admin/sms/router.js";
 import { usersRouter } from "./modules/admin/users/router.js";
 import { assistantRouter } from "./modules/assistant/router.js";
@@ -80,6 +82,7 @@ export function createApp() {
   app.use("/billing", billingRouter);
   app.use("/library", libraryRouter);
   app.use("/content", contentRouter);
+  app.use("/ads", adsRouter);
   app.use("/contact", contactRouter);
   app.use("/hooks", hooksRouter);
   app.use("/news", newsRouter);
@@ -92,6 +95,7 @@ export function createApp() {
   app.use("/admin/tickets", adminTicketsRouter);
   app.use("/admin/messages", adminMessagesRouter);
   app.use("/admin/news", adminNewsRouter);
+  app.use("/admin/ads", adminAdsRouter);
   app.use("/admin/catalogue", adminCatalogueRouter);
   app.use("/admin/international", adminInternationalRouter);
   app.use("/admin/assistant", adminAssistantRouter);

@@ -23,6 +23,38 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"ad_daily": {
+                  Row: {
+                    "ad_id": string,"clicks": number,"day": string,"views": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ad_id": string,"clicks"?: number,"day": string,"views"?: number
+                  }
+                  Update: {
+                    "ad_id"?: string,"clicks"?: number,"day"?: string,"views"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_daily_ad_id_fkey"
+      columns: ["ad_id"]
+isOneToOne: false
+      referencedRelation: "ads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ads": {
+                  Row: {
+                    "active": boolean,"alt": string,"created_at": string,"ends_on": string | null,"id": string,"image_key": string,"lang": string,"link": string,"name": string,"place": string,"starts_on": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"alt"?: string,"created_at"?: string,"ends_on"?: string | null,"id"?: string,"image_key": string,"lang"?: string,"link": string,"name": string,"place": string,"starts_on"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"alt"?: string,"created_at"?: string,"ends_on"?: string | null,"id"?: string,"image_key"?: string,"lang"?: string,"link"?: string,"name"?: string,"place"?: string,"starts_on"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: []
                 },"ai_chunks": {
                   Row: {
                     "embedding": unknown,"hash": string,"id": number,"kind": string,"part": number,"ref": string,"span_from": number,"span_to": number,"title": string,"updated_at": string
@@ -1316,6 +1348,9 @@ isOneToOne: false
 { Args: { "since": string }; Returns: {
               "actor_id": string,"count": number
             }[]
+                           },
+"ad_count":
+{ Args: { "p_ad": string,"p_clicks": number,"p_views": number }; Returns: undefined
                            },
 "section_hub_numbers":
 { Args: never; Returns: {
