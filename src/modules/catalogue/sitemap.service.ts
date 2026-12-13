@@ -59,3 +59,21 @@ async function unpublishedLaws() {
   if (error) throw new Error(`Database: ${error.message}`);
   return new Set((data ?? []).map((l) => l.slug));
 }
+
+export interface SlugIndex {
+  laws: string[];
+  cases: string[];
+  /** Old law slug → the law's address now. */
+  moved: Record<string, string>;
+}
+
+/** Every published law and judgment address and every renamed law's old one, for the reader site to answer a
+ * moved address with a redirect and an unknown one with a 404 before it renders anything. */
+export async function slugIndex(): Promise<SlugIndex> {
+  const [laws, cases, moved] = await Promise.all([
+    fetchAll<{ slug: string }>((from, to) => db.from("laws").select("slug").eq("published", true).order("slug").range(from, to)),
+    fetchAll<{ slug: string }>((from, to) => db.from("judgments").select("slug").eq("published", true).order("slug").range(from, to)),
+    fetchAll<{ old_slug: string; new_slug: string }>((from, to) => db.from("law_slug_redirects").select("old_slug,new_slug").order("old_slug").range(from, to)),
+  ]);
+  return { laws: laws.map((l) => l.slug), cases: cases.map((c) => c.slug), moved: Object.fromEntries(moved.map((m) => [m.old_slug, m.new_slug])) };
+}

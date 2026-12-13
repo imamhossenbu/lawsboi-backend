@@ -304,7 +304,7 @@ for (const l of rows) {
 }
 console.log(`${autoCount} links read from the texts; ${rows.filter((r) => r.source === "curated").length} curated (${curatedMissing} skipped); ${rows.length} in all`);
 console.log(byKind);
-for (const sample of ["cpc-1908|section|94", "crpc-1898|section|497", "law-2000-835|section|20", "cpc-1908|rule|1"]) {
+for (const sample of ["cpc-1908|section|94", "crpc-1898|section|497", "women-and-children-repression-prevention-act-2000|section|20", "cpc-1908|rule|1"]) {
   const [law, kind, n] = sample.split("|");
   console.log(sample, "→", rows.filter((r) => r.from_law === law && r.from_kind === kind && r.from_n === n).slice(0, 8).map((r) => `${r.to_law === law ? "" : r.to_law + " "}${r.to_kind} ${r.to_order ? r.to_order + "." : ""}${r.to_n} [${r.source}]`));
 }

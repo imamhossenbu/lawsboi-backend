@@ -47,7 +47,7 @@ describe("law names readers use", () => {
     expect(findLawAlias("ফৌজদারি কার্যবিধি ৪৯৮")).toMatchObject({ slug: "crpc-1898", rest: "498" });
     expect(findLawAlias("দণ্ডবিধির ৩০২ ধারা")).toMatchObject({ slug: "penal-code-1860", rest: "302 ধারা" });
     expect(findLawAlias("সংবিধানের অনুচ্ছেদ ২৭")?.slug).toBe("constitution-1972");
-    expect(findLawAlias("nari o shishu 9")).toMatchObject({ slug: "law-2000-835", rest: "9" });
+    expect(findLawAlias("nari o shishu 9")).toMatchObject({ slug: "women-and-children-repression-prevention-act-2000", rest: "9" });
     expect(findLawAlias("evidence act 45")).toMatchObject({ slug: "evidence-act-1872", rest: "45" });
   });
   it("matches abbreviations only as whole words", () => {
