@@ -15,6 +15,7 @@ export const actionCatalogue = {
   assistant: ["view", "manage"],
   announcements: ["view", "write", "send", "endBanner", "delete"],
   news: ["view", "write", "publish", "delete"],
+  ads: ["view", "manage"],
   flags: ["view", "manage"],
   audit: ["view", "export"],
   health: ["view", "manage"],

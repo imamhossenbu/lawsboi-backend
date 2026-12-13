@@ -19,6 +19,8 @@ export function tagsFor(action: string, target: { type: string; id: string }): s
       return ["international", `international:${target.id}`, "sitemap"];
     case "news":
       return ["news", "sitemap"];
+    case "ad":
+      return ["ads"];
     case "article":
       return ["content-articles"];
     case "faq":
@@ -30,7 +32,7 @@ export function tagsFor(action: string, target: { type: string; id: string }): s
     case "plan":
       return ["billing-plans"];
     case "settings":
-      return action === "settings.contact" ? ["content-contact"] : action === "settings.accounts" ? ["billing-accounts"] : [];
+      return action === "settings.ads" ? ["ads"] : action === "settings.contact" ? ["content-contact"] : action === "settings.accounts" ? ["billing-accounts"] : [];
     default:
       return [];
   }

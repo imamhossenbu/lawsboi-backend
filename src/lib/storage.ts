@@ -35,6 +35,14 @@ export async function signedFileUrl(key: string, downloadName: string, seconds =
   return getSignedUrl(s3, new GetObjectCommand({ Bucket: bucket, Key: key, ResponseContentDisposition: disposition }), { expiresIn: seconds });
 }
 
+/** The file's bytes and type, for the API to serve itself (ad pictures, which the public sees). */
+export async function getFile(key: string) {
+  const { s3, bucket } = bucketClient();
+  const out = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  const body = Buffer.from(await out.Body!.transformToByteArray());
+  return { body, contentType: out.ContentType ?? "application/octet-stream" };
+}
+
 /** Removes a file (an unsent chat message's attachment). Missing files are fine. */
 export async function deleteFile(key: string) {
   const { s3, bucket } = bucketClient();
