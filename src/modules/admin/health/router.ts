@@ -7,6 +7,8 @@ import { getTransport } from "../../../lib/mail/transport.js";
 import { requirePermission, requireTeam } from "../../../middleware/auth.js";
 import { probeBucket, storageConfigured } from "../../../lib/storage.js";
 import { db } from "../../../lib/supabase.js";
+import { alertTeam, smsSettings } from "../../../lib/telegram.js";
+import { confirming, diskPercent, diskProblem, loadAlerts, reportHealth } from "./alerts.js";
 
 // System health: what the API can really check right now. No sample figures; what can't be known is null.
 
@@ -124,10 +126,16 @@ async function record(overall: Status, checks: Checks, source: "schedule" | "pag
 }
 
 const SCHEDULE_EVERY_MS = 5 * 60_000;
+let lastScheduled = 0;
 
 /** One scheduled run, called by /cron/tick. Skipped when the last one is under five minutes old, so a scheduler
- * calling every minute still records one run per five minutes. Returns whether it ran. */
+ * calling every minute still records one run per five minutes. A failure seen for the first time is checked again on
+ * the next call, and the live API never waits for a run some other copy (a developer's) recorded. Returns whether it ran. */
 export async function scheduledHealthRun() {
+  if (isProduction && (confirming() || Date.now() - lastScheduled >= SCHEDULE_EVERY_MS)) {
+    await scheduledRun();
+    return true;
+  }
   const { data: last } = await db.from("health_runs").select("at").eq("source", "schedule").order("at", { ascending: false }).limit(1).maybeSingle();
   if (last && Date.now() - Date.parse(last.at) < SCHEDULE_EVERY_MS - 30_000) return false;
   await scheduledRun();
@@ -135,9 +143,17 @@ export async function scheduledHealthRun() {
 }
 
 async function scheduledRun() {
+  lastScheduled = Date.now();
   const [database, storage, mail, site] = await Promise.all([checkDatabase(), checkStorage(), checkMail(), checkSite(env.READER_URL)]);
   const checks: Checks = { database: { status: database.status, ms: database.ms }, storage: { status: storage.status, ms: storage.ms }, mail: { status: mail.status, ms: mail.ms }, site: { status: site.status, ms: site.ms } };
   await record(worst(Object.values(checks).map((c) => c.status)), checks, "schedule");
+  // A developer's copy must not write to the team's chat about its own machine
+  if (isProduction) {
+    const problem = (c: { status: Status; error: string | null }) => ({ down: c.status === "down", detail: c.error });
+    // Read while the database answers: the bot's settings must be at hand when it doesn't
+    await Promise.all([loadAlerts(), smsSettings().catch(() => null)]);
+    await reportHealth({ database: problem(database), storage: problem(storage), mail: problem(mail), site: problem(site), disk: diskProblem(await diskPercent()) }, alertTeam);
+  }
   await db.from("health_runs").delete().lt("at", new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString());
 }
 
