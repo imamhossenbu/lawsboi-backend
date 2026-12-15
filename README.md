@@ -192,6 +192,10 @@ bKash/Nagad payments can verify themselves (admin → Settings → SMS verificat
   auto-verify is on (`reviewed_by` stays empty), with the usual email + invoice, a bell row and a Telegram line; a
   payment submitted after its SMS is matched at checkout. Anything off (short amount, other wallet) is linked and the
   team is told instead; `POST /admin/settings/sms/:id/match` links one by hand.
+- Alerts: the live API writes to the same chat when the website, the database, file storage or email stops working, or
+  the server's disk reaches 80%, and again when it is back (`src/modules/admin/health/alerts.ts`). A failure must show in
+  two checks about a minute apart; slow answers don't count. There is no switch for it. It can't report the whole server
+  being down: that needs a monitor outside it.
 - The Telegram bot: the token is checked with `getMe` and its webhook set to `POST /hooks/telegram/<secret>` (Telegram
   also sends the secret header). `/start` answers with the chat id; in the team's chat it takes pasted/forwarded
   SMS and `/pending`; it reports payments, contact messages and tickets (`notifyTeam`).
