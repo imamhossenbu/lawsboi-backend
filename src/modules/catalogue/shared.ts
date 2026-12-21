@@ -191,3 +191,16 @@ export async function fetchAll<T>(page: (from: number, to: number) => PromiseLik
     if (!data || data.length < size) return all;
   }
 }
+
+/**
+ * fetchAll for a filter on a long list of values (`.in(column, values)`), asked in batches. supabase-js puts the list
+ * in the URL, and PostgREST refuses a URL past its header limit: section 2 alone is in hundreds of laws.
+ */
+export async function fetchAllIn<T>(values: string[], page: (batch: string[], from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, batch = 150): Promise<T[]> {
+  const all: T[] = [];
+  for (let i = 0; i < values.length; i += batch) {
+    const part = values.slice(i, i + batch);
+    all.push(...(await fetchAll<T>((from, to) => page(part, from, to))));
+  }
+  return all;
+}

@@ -1,6 +1,6 @@
 import { db } from "../../lib/supabase.js";
 import { notFound } from "../../lib/errors.js";
-import { blocksOf, fetchAll, statusOut, text, translationOf, type Text } from "./shared.js";
+import { blocksOf, fetchAll, fetchAllIn, statusOut, text, translationOf, type Text } from "./shared.js";
 
 // The section hub: one section number across every published law ("section 73" is the Contract Act's compensation
 // rule, the CPC's rateable distribution, the CrPC's warrants…), for the reader site's /bd/sections/<n>. Laws are
@@ -50,9 +50,10 @@ export async function sectionHub(n: string): Promise<{ n: string; total: number;
   );
   if (!rows.length) throw notFound("That section number");
   const slugs = [...new Set(rows.map((r) => r.law_slug))];
-  const laws = await fetchAll<{ slug: string; title: string; title_bn: string | null; year: number; status: string; views: number; act_no: string; act_no_bn: string | null; language: string }>(
-    (from, to) =>
-      db.from("laws").select("slug,title,title_bn,year,status,views,act_no,act_no_bn,language").in("slug", slugs).eq("published", true).eq("unit", "sections").order("slug").range(from, to),
+  const laws = await fetchAllIn<{ slug: string; title: string; title_bn: string | null; year: number; status: string; views: number; act_no: string; act_no_bn: string | null; language: string }>(
+    slugs,
+    (batch, from, to) =>
+      db.from("laws").select("slug,title,title_bn,year,status,views,act_no,act_no_bn,language").in("slug", batch).eq("published", true).eq("unit", "sections").order("slug").range(from, to),
   );
   const bySlug = new Map(laws.map((l) => [l.slug, l]));
   const picked = rows
