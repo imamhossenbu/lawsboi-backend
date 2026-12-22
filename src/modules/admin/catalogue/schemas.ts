@@ -53,6 +53,9 @@ export const partInput = z.object({
 export const lawInfo = z.object({
   title: z.string().trim().min(1).max(300),
   titleBn: z.string().trim().max(300).nullable().optional(),
+  /** The name people search by ("Speedy Trial Act, 2002"), when it differs from the long title; empty clears it. */
+  shortName: z.string().trim().max(120).nullable().optional(),
+  shortNameBn: z.string().trim().max(120).nullable().optional(),
   actNo: z.string().trim().max(120).default(""),
   actNoBn: z.string().trim().max(120).nullable().optional(),
   year: z.number().int().min(1700).max(2100),

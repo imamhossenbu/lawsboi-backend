@@ -30,6 +30,8 @@ export interface LawRecord {
   slug: string;
   bdlawsId: number | null;
   title: Text;
+  /** The name people search by ("Speedy Trial Act, 2002" / "দ্রুত বিচার আইন, ২০০২"); absent when none is set. */
+  shortName?: Text;
   description: Text;
   actNo: Text;
   year: number;
@@ -58,6 +60,7 @@ export function lawRecordOf(l: LawRowDb, orders?: number): LawRecord {
     slug: l.slug,
     bdlawsId: l.bdlaws_id,
     title: text(l.title, l.title_bn),
+    ...(l.short_name || l.short_name_bn ? { shortName: text(l.short_name || l.short_name_bn!, l.short_name_bn || l.short_name) } : {}),
     description: text(l.description, l.description_bn),
     actNo: text(l.act_no, l.act_no_bn),
     year: l.year,

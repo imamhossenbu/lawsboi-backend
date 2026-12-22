@@ -49,9 +49,10 @@ visitor address.
 ### Shapes
 
 ```ts
-LawRecord = { slug, bdlawsId, title: Text, description: Text, actNo: Text, year, type: "constitution"|"act"|"ordinance"|"po",
+LawRecord = { slug, bdlawsId, title: Text, shortName?: Text, description: Text, actNo: Text, year, type: "constitution"|"act"|"ordinance"|"po",
   status: "in-force"|"repealed", subject, sections: number, unit: "sections"|"articles", orders?: number, language?: "bn",
   curated, views, published, longTitle, preamble, date, updatedAt }
+// shortName: the name people search by ("Speedy Trial Act, 2002"), only when one is set; the reader site leads its search titles with it
 LawHit = { id, kind: "act"|"section"|"rule", slug, lawTitle: Text, heading: Text, title: Text, n, orderN, roman,
   snippet: Text, numbers: string[], year, status, lawType, subject, href, views }
 CaseSummary = { slug, title, titleTr, citation, caseNo, court: "AD"|"HCD", date, dateKnown, year, judges, author, type,
@@ -73,7 +74,7 @@ reader site prefixes `/bn` itself.
 | `GET /laws` | laws.view | `q`, `status=all\|published\|draft`, `type`, `subject`, `language`, `translation=none\|partial\|full`, `sort=updated\|az\|newest\|popular`, `page`, `perPage` | `{ laws: (LawRecord & { translated })[], total, … }`; `translation` filters on the share of sections translated (kept on `laws.translation_state` by a trigger) |
 | `GET /laws/:slug` | laws.view | | the public detail plus `text: ActText`, `history` and `relatedCases: { [n]: RelatedEntry[] }` |
 | `GET /laws/:slug/history` | laws.view | | `{ history: [{ at, kind, n, law, by }] }` |
-| `POST /laws` | laws.add | `{ slug?, title, titleBn?, actNo, actNoBn?, year, type, status, subject, description, descriptionBn?, language, unit, longTitle, preamble, date, bdlawsId?, parts: [{ id, title, titleTr?, range, banner?, sub?, sections: [{ n, title, body, notes, relatedCases? }] }], translations: { [n]: { title, b, f? } }, published }` | `201` the detail; drafts unless `published` |
+| `POST /laws` | laws.add | `{ slug?, title, titleBn?, shortName?, shortNameBn?, actNo, actNoBn?, year, type, status, subject, description, descriptionBn?, language, unit, longTitle, preamble, date, bdlawsId?, parts: [{ id, title, titleTr?, range, banner?, sub?, sections: [{ n, title, body, notes, relatedCases? }] }], translations: { [n]: { title, b, f? } }, published }` | `201` the detail; drafts unless `published` |
 | `PATCH /laws/:slug` | laws.edit | any of the metadata fields | `{ law }` |
 | `POST /laws/:slug/publish` | laws.publish | `{ published }` | `{ law }` |
 | `POST /laws/:slug/sections` | laws.edit | `{ n, title, body, translation?: { title, b: string[] } }` | `201 { section }` — a section the law was missing, placed by number in the part of the section before it; `409` when the number is taken |
