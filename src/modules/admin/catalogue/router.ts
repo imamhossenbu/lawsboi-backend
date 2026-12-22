@@ -94,7 +94,7 @@ adminCatalogueRouter.post("/laws", requirePermission("laws.add"), validate("body
     await db
       .from("laws")
       .insert({
-        slug, bdlaws_id: b.bdlawsId ?? null, title: b.title, title_bn: b.titleBn ?? null, act_no: b.actNo, act_no_bn: b.actNoBn ?? null, year: b.year, type: b.type,
+        slug, bdlaws_id: b.bdlawsId ?? null, title: b.title, title_bn: b.titleBn ?? null, short_name: b.shortName || null, short_name_bn: b.shortNameBn || null, act_no: b.actNo, act_no_bn: b.actNoBn ?? null, year: b.year, type: b.type,
         status: statusIn(b.status), subject: b.subject, description: b.description, description_bn: b.descriptionBn ?? null, language: b.language, unit: b.unit,
         section_count: sections.length, long_title: b.longTitle, preamble: b.preamble, enacted_on: b.date, published: b.published,
       })
@@ -128,6 +128,8 @@ adminCatalogueRouter.patch("/laws/:slug", requirePermission("laws.edit"), valida
   const patch = {
     ...(b.title !== undefined && { title: b.title }),
     ...(b.titleBn !== undefined && { title_bn: b.titleBn }),
+    ...(b.shortName !== undefined && { short_name: b.shortName || null }),
+    ...(b.shortNameBn !== undefined && { short_name_bn: b.shortNameBn || null }),
     ...(b.actNo !== undefined && { act_no: b.actNo }),
     ...(b.actNoBn !== undefined && { act_no_bn: b.actNoBn }),
     ...(b.year !== undefined && { year: b.year }),
