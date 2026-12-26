@@ -12,6 +12,7 @@ export const auditActions = {
   flags: ["flag.on", "flag.off", "flag.edit"],
   announcements: ["announcement.draft", "announcement.schedule", "announcement.send", "announcement.unschedule", "announcement.endBanner", "announcement.duplicate", "announcement.delete"],
   news: ["news.create", "news.edit", "news.publish", "news.unpublish", "news.delete"],
+  guides: ["guide.create", "guide.edit", "guide.publish", "guide.unpublish", "guide.delete"],
   ads: ["ad.create", "ad.edit", "ad.delete", "settings.ads"],
   audit: ["audit.export"],
   settings: ["settings.accounts", "settings.contact", "settings.sms", "sms.match", "team.invite", "team.reinvite", "team.edit", "team.role", "team.permissions", "team.activate", "team.deactivate", "role.create", "role.edit", "role.delete", "account.profile", "account.password"],

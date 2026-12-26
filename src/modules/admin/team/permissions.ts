@@ -15,6 +15,7 @@ export const actionCatalogue = {
   assistant: ["view", "manage"],
   announcements: ["view", "write", "send", "endBanner", "delete"],
   news: ["view", "write", "publish", "delete"],
+  guides: ["view", "write", "publish", "delete"],
   ads: ["view", "manage"],
   flags: ["view", "manage"],
   audit: ["view", "export"],
@@ -54,6 +55,9 @@ export const presets: Record<"admin" | "editor" | "support", Action[]> = {
     "news.view",
     "news.write",
     "news.publish",
+    "guides.view",
+    "guides.write",
+    "guides.publish",
   ],
   support: [
     "dashboard.view",

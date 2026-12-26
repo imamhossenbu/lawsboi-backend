@@ -19,6 +19,8 @@ export function tagsFor(action: string, target: { type: string; id: string }): s
       return ["international", `international:${target.id}`, "sitemap"];
     case "news":
       return ["news", "sitemap"];
+    case "guide":
+      return ["guides", "sitemap"];
     case "ad":
       return ["ads"];
     case "article":

@@ -1,0 +1,14 @@
+{
+  "slug": "free-legal-aid",
+  "order": 25,
+  "category": "work",
+  "checkedOn": "2026-12-26",
+  "title": {
+    "en": "Free government legal aid in Bangladesh: who qualifies and how to apply",
+    "bn": "সরকারি খরচে আইনজীবী ও আইনি সহায়তা: কারা পাবেন, কীভাবে আবেদন করবেন"
+  },
+  "summary": {
+    "en": "Free legal advice for anyone, a free lawyer for those who qualify, and the disputes that must go to mediation first in 30 districts.",
+    "bn": "পরামর্শ সবার জন্য বিনা খরচে, যোগ্য হলে আইনজীবীও। আর ৩০ জেলায় কোন বিরোধে মামলার আগে মধ্যস্থতা বাধ্যতামূলক।"
+  }
+}

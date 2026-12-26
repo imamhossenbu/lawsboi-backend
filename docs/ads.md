@@ -1,6 +1,7 @@
 # Ads
 
-Ads show on the reader site's news story pages, in three places: `news_inline` (after the story's second paragraph),
+Ads show on the reader site's news story and legal guide pages, in three places (named for news, shared by both; in a
+guide the first comes before the third heading): `news_inline` (after the story's second paragraph),
 `news_end` (after the source link) and `news_rail` (the side column on wide screens). Paid plans never see ads; the
 reader site decides that. Each place shows what `site_settings` key `ads` says:
 
