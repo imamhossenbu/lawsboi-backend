@@ -1,0 +1,14 @@
+{
+  "slug": "cheque-dishonour",
+  "order": 1,
+  "category": "money",
+  "checkedOn": "2026-12-26",
+  "title": {
+    "en": "Dishonoured cheque in Bangladesh: notice, deadlines and how to file a case",
+    "bn": "চেক ডিজঅনার হলে কী করবেন: নোটিশ, সময়সীমা ও মামলার নিয়ম"
+  },
+  "summary": {
+    "en": "A bank has returned a cheque unpaid. What to do, step by step, by when, and which court hears the case since the 2026 amendment.",
+    "bn": "ব্যাংক চেক ফেরত দিলে ধাপে ধাপে কী করবেন, কত দিনের মধ্যে, আর ২০২৬ সালের সংশোধনীর পর কোন আদালতে মামলা হবে।"
+  }
+}

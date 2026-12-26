@@ -1,0 +1,14 @@
+{
+  "slug": "check-before-buying-land",
+  "order": 6,
+  "category": "land",
+  "checkedOn": "2026-12-26",
+  "title": {
+    "en": "Before you buy land in Bangladesh: khatian, deeds, possession and other checks",
+    "bn": "জমি কেনার আগে কী কী যাচাই করবেন: খতিয়ান, দলিল, দখল ও শরিকের দাবি"
+  },
+  "summary": {
+    "en": "What to check before you pay: the seller's khatian, the chain of deeds, mortgages, court cases, possession, and co-sharers who may claim the land.",
+    "bn": "টাকা দেওয়ার আগে যা দেখবেন: বিক্রেতার খতিয়ান, আগের দলিল, বন্ধক, মামলা, দখল এবং শরিকের অগ্রক্রয়ের দাবি।"
+  }
+}

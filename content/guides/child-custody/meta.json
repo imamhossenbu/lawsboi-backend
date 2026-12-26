@@ -1,0 +1,14 @@
+{
+  "slug": "child-custody",
+  "order": 15,
+  "category": "family",
+  "checkedOn": "2026-12-26",
+  "title": {
+    "en": "Child custody after separation: who gets the child and how to apply",
+    "bn": "তালাক বা বিচ্ছেদের পর সন্তান কার কাছে থাকবে: হেফাজত ও অভিভাবকত্ব"
+  },
+  "summary": {
+    "en": "How courts decide custody, what the ages of seven and puberty mean, how to get visits or an urgent order, and what to do if a child may be taken abroad.",
+    "bn": "আদালত কীভাবে হেফাজত ঠিক করেন, সাত বছর ও বয়ঃসন্ধির নিয়মের মানে কী, দেখা করার অধিকার, জরুরি আদেশ ও বিদেশে নেওয়া ঠেকানোর উপায়।"
+  }
+}

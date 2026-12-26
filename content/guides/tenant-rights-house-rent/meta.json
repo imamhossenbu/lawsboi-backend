@@ -1,0 +1,14 @@
+{
+  "slug": "tenant-rights-house-rent",
+  "order": 11,
+  "category": "land",
+  "checkedOn": "2026-12-26",
+  "title": {
+    "en": "Tenant rights in Bangladesh: rent increases, advance, receipts and eviction",
+    "bn": "ভাড়াটিয়ার অধিকার: ভাড়া বাড়ানো, অগ্রিম, রসিদ ও উচ্ছেদের নিয়ম"
+  },
+  "summary": {
+    "en": "What the 1991 rent law says about advance, receipts, rent rises and eviction, what to do if rent is refused, and where practice falls short.",
+    "bn": "বাড়িওয়ালা কত অগ্রিম নিতে পারেন, ভাড়া না নিলে কোথায় জমা দেবেন, কখন উচ্ছেদ করা যায়, আর আইন ও বাস্তবের ফারাক কোথায়।"
+  }
+}
