@@ -427,6 +427,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"guides": {
+                  Row: {
+                    "author_id": string | null,"body": string,"body_bn": string,"category": string,"checked_on": string | null,"cover_url": string | null,"created_at": string,"id": string,"number": number,"public_id": string,"published_at": string | null,"reviewer_name": string,"reviewer_name_bn": string,"reviewer_title": string,"reviewer_title_bn": string,"slug": string,"sort_order": number,"status": Database["public"]['Enums']["content_status"],"summary": string,"summary_bn": string,"title": string,"title_bn": string,"updated_at": string,"views": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body"?: string,"body_bn"?: string,"category"?: string,"checked_on"?: string | null,"cover_url"?: string | null,"created_at"?: string,"id"?: string,"number"?: never,"public_id"?: never,"published_at"?: string | null,"reviewer_name"?: string,"reviewer_name_bn"?: string,"reviewer_title"?: string,"reviewer_title_bn"?: string,"slug": string,"sort_order"?: number,"status"?: Database["public"]['Enums']["content_status"],"summary"?: string,"summary_bn"?: string,"title": string,"title_bn"?: string,"updated_at"?: string,"views"?: number
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"body_bn"?: string,"category"?: string,"checked_on"?: string | null,"cover_url"?: string | null,"created_at"?: string,"id"?: string,"number"?: never,"public_id"?: never,"published_at"?: string | null,"reviewer_name"?: string,"reviewer_name_bn"?: string,"reviewer_title"?: string,"reviewer_title_bn"?: string,"slug"?: string,"sort_order"?: number,"status"?: Database["public"]['Enums']["content_status"],"summary"?: string,"summary_bn"?: string,"title"?: string,"title_bn"?: string,"updated_at"?: string,"views"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "guides_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "team_members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"help_articles": {
                   Row: {
                     "created_at": string,"helpful_no": number,"helpful_yes": number,"icon": string,"reads": number,"slug": string,"sort_order": number,"status": Database["public"]['Enums']["content_status"],"steps": NonNullable<Json>,"summary": string,"summary_bn": string,"title": string,"title_bn": string,"try_href": string,"updated_at": string
@@ -1351,6 +1371,9 @@ isOneToOne: false
                            },
 "ad_count":
 { Args: { "p_ad": string,"p_clicks": number,"p_views": number }; Returns: undefined
+                           },
+"guide_read":
+{ Args: { "p_slug": string }; Returns: undefined
                            },
 "section_hub_numbers":
 { Args: never; Returns: {

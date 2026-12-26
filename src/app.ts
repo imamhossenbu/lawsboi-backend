@@ -24,9 +24,11 @@ import { adminMessagesRouter } from "./modules/admin/messages/router.js";
 import { contactRouter } from "./modules/contact/router.js";
 import { hooksRouter } from "./modules/hooks/router.js";
 import { newsRouter } from "./modules/news/router.js";
+import { guidesRouter } from "./modules/guides/router.js";
 import { internationalRouter } from "./modules/international/router.js";
 import { adminInternationalRouter } from "./modules/admin/international/router.js";
 import { adminNewsRouter } from "./modules/admin/news/router.js";
+import { adminGuidesRouter } from "./modules/admin/guides/router.js";
 import { adminAdsRouter } from "./modules/admin/ads/router.js";
 import { adsRouter } from "./modules/ads/router.js";
 import { adminSmsRouter } from "./modules/admin/sms/router.js";
@@ -86,6 +88,7 @@ export function createApp() {
   app.use("/contact", contactRouter);
   app.use("/hooks", hooksRouter);
   app.use("/news", newsRouter);
+  app.use("/guides", guidesRouter);
   app.use("/international", internationalRouter);
 
   // The admin panel's team
@@ -95,6 +98,7 @@ export function createApp() {
   app.use("/admin/tickets", adminTicketsRouter);
   app.use("/admin/messages", adminMessagesRouter);
   app.use("/admin/news", adminNewsRouter);
+  app.use("/admin/guides", adminGuidesRouter);
   app.use("/admin/ads", adminAdsRouter);
   app.use("/admin/catalogue", adminCatalogueRouter);
   app.use("/admin/international", adminInternationalRouter);
