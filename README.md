@@ -1,7 +1,46 @@
+<div align="center">
+
+<img src="docs/images/cover.webp" width="100%" alt="Lawsboi reader site on desktop and mobile">
+
 # Lawsboi API
 
-The server behind the reader site (`../lawsboi`) and the admin panel (`../lawsboi-admin`). Express 5 and TypeScript
-on Node 22+. Supabase is only the database (Postgres); everything else is the API's own or a third party:
+**The laws and judgments of Bangladesh: searchable, bilingual and explained with citations**
+
+<img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white" alt="Express">
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+<img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+<img src="https://img.shields.io/badge/Google%20Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini">
+
+<a href="https://lawsboi.com"><b>lawsboi.com</b></a> &nbsp;·&nbsp; <a href="#every-route"><b>Routes</b></a> &nbsp;·&nbsp; <a href="#setting-up"><b>Setup</b></a>
+
+</div>
+
+---
+
+Lawsboi is a legal research platform for Bangladesh. This is the server behind its reader site and admin panel, built with Express 5 and TypeScript on Node 22+.
+
+## Highlights
+
+- **A real library.** 1,298 laws (36,588 sections, Orders and Rules) and 352 Supreme Court judgments, with Postgres full-text search.
+- **An assistant that cites its sources.** Answers in Bangla or English come only from the matching sections and judgments.
+- **Its own sign-in system.** bcrypt passwords, short-lived JWTs, and rotating refresh tokens stored only as hashes.
+- **Payments that can verify themselves.** bKash and Nagad transactions are matched against the merchant's SMS.
+
+## Screenshots
+
+<table>
+<tr>
+<td width="33%"><img src="docs/images/laws.webp" alt="Laws of Bangladesh"><br><sub>Laws of Bangladesh</sub></td>
+<td width="33%"><img src="docs/images/judgments.webp" alt="Supreme Court judgments"><br><sub>Supreme Court judgments</sub></td>
+<td width="33%"><img src="docs/images/act.webp" alt="Reading an Act"><br><sub>Reading an Act</sub></td>
+</tr>
+</table>
+
+## Under the hood
+
+Supabase is only the database (Postgres). Everything else is the API's own or a third party:
 
 | What | Where |
 | --- | --- |
