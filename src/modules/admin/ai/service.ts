@@ -202,7 +202,7 @@ const uniqueId = (id: string, taken: Set<string>) => {
   return out;
 };
 
-export async function draftPage(slug: "privacy" | "disclaimer" | "about", mode: DraftMode, brief: string, sections: PageSection[], caller: Caller): Promise<PageSection[]> {
+export async function draftPage(slug: "privacy" | "terms" | "disclaimer" | "about", mode: DraftMode, brief: string, sections: PageSection[], caller: Caller): Promise<PageSection[]> {
   const fixed = slug === "about";
   if (mode === "translate") return fillGaps(sections, caller);
   if (mode === "polish") return polishAll(sections, caller);

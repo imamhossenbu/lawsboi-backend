@@ -34,7 +34,7 @@ export const articleDraft = z.object({ title: textSchema, summary: textSchema, s
 export const articleBody = z.object({ mode: draftMode.default("write"), brief, current: articleDraft.optional() });
 
 export const pageBody = z.object({
-  slug: z.enum(["privacy", "disclaimer", "about"]),
+  slug: z.enum(["privacy", "terms", "disclaimer", "about"]),
   mode: draftMode.default("write"),
   brief,
   sections: z.array(sectionSchema).max(60).default([]),

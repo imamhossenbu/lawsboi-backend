@@ -46,9 +46,11 @@ export function pageInstruction(slug: string) {
   const what =
     slug === "privacy"
       ? "the site's privacy policy"
-      : slug === "disclaimer"
-        ? "the site's legal disclaimer (legal information, not legal advice; no lawyer-client relationship; check official gazettes)"
-        : "the site's About page";
+      : slug === "terms"
+        ? "the site's terms of service (accounts, plans and manual bKash/Nagad payments, fair use, closing an account)"
+        : slug === "disclaimer"
+          ? "the site's legal disclaimer (legal information, not legal advice; no lawyer-client relationship; check official gazettes)"
+          : "the site's About page";
   return [
     SITE,
     `Write ${what} as page sections, each with every text in both English and Bangla.`,
