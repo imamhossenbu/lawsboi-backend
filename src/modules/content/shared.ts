@@ -87,7 +87,7 @@ export const sectionSchema = z.object({
   quote: textSchema.optional(),
 });
 export type PageSection = z.infer<typeof sectionSchema>;
-export const pageSlugs = ["privacy", "disclaimer", "about"] as const;
+export const pageSlugs = ["privacy", "terms", "disclaimer", "about"] as const;
 export type PageRow = Tables<"site_pages">;
 
 export const sectionTexts = (s: PageSection): Text[] =>

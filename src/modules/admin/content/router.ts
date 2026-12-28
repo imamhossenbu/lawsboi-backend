@@ -27,13 +27,14 @@ import {
 } from "../../content/shared.js";
 
 // Team: the reader site's own words. Help articles, the FAQs on the help centre, pricing and contact pages, and
-// the privacy, disclaimer and about pages. Everything is written in both languages; publishing needs both.
+// the privacy, terms, disclaimer and about pages. Everything is written in both languages; publishing needs both.
 
 export const adminContentRouter = Router();
 adminContentRouter.use(requireTeam, requirePermission("content.view"));
 
 const pageNames: Record<string, { en: string; bn: string }> = {
   privacy: { en: "Privacy policy", bn: "গোপনীয়তা নীতি" },
+  terms: { en: "Terms of service", bn: "ব্যবহারের শর্তাবলি" },
   disclaimer: { en: "Disclaimer", bn: "দাবিত্যাগ" },
   about: { en: "About", bn: "আমাদের সম্পর্কে" },
 };

@@ -13,7 +13,7 @@ Help articles, FAQs, the legal and about pages, the contact details and the feat
 | POST | `/content/articles/:slug/read` | none | | 204 — counts an open (the article page calls it once) |
 | POST | `/content/articles/:slug/helpful` | reader | `{ helpful: boolean }` | `{ vote, helpful }` — the reader's vote (changeable) and the article's new % |
 | GET | `/content/faqs` | none | `?place=help\|pricing\|contact` | `{ faqs: Faq[] }` published, in order |
-| GET | `/content/pages/:slug` | none | slug: `privacy\|disclaimer\|about` | `{ page: Page }` |
+| GET | `/content/pages/:slug` | none | slug: `privacy\|terms\|disclaimer\|about` | `{ page: Page }` |
 | GET | `/content/contact` | none | | `{ contact: ContactInfo \| null }` (Settings → Contact) |
 | GET | `/content/flags` | none | | `{ flags: Flag[] }` |
 
