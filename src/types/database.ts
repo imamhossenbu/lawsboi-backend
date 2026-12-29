@@ -1442,6 +1442,9 @@ isOneToOne: false
 "refresh_law_translation":
 { Args: { "target": string }; Returns: undefined
                            },
+"browse_judgments":
+{ Args: { "contains"?: string[],"contains_in"?: string,"courts"?: string[],"drafts"?: boolean,"keyword"?: string,"law_slugs"?: string[],"max_rows"?: number,"phrase"?: string,"skip_rows"?: number,"sort"?: string,"tsq"?: string,"types"?: string[],"year_from"?: number,"year_to"?: number }; Returns: Json
+          },
 "search_judgments":
 { Args: { "max_rows"?: number,"tsq": unknown }; Returns: {
               "rank": number,"slug": string

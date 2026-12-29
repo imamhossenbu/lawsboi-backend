@@ -1,5 +1,6 @@
 import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
+import type { Database } from "../../types/database.js";
 import { fetchAll, fetchAllIn, normalize, statusOut, stringsOf, text, toTsQuery, type JudgmentDb, type Text } from "./shared.js";
 import { manualListsOf, type ManualLaw } from "./related.service.js";
 
@@ -67,8 +68,8 @@ type LawHead = { slug: string; title: string; title_bn: string | null; section_c
 async function citationsFor(slugs: string[]) {
   const refs = new Map<string, LawRef[]>();
   if (!slugs.length) return refs;
-  const links = await fetchAll<{ judgment_slug: string; law_slug: string; kind: string; n: string; rule: number | null; sort_order: number }>((a, b) =>
-    db.from("judgment_laws").select("judgment_slug,law_slug,kind,n,rule,sort_order").in("judgment_slug", slugs).order("sort_order").range(a, b),
+  const links = await fetchAllIn<{ judgment_slug: string; law_slug: string; kind: string; n: string; rule: number | null; sort_order: number }>(slugs, (batch, a, b) =>
+    db.from("judgment_laws").select("judgment_slug,law_slug,kind,n,rule,sort_order").in("judgment_slug", batch).order("sort_order").order("id").range(a, b),
   );
   const lawSlugs = [...new Set(links.map((l) => l.law_slug))];
   const laws = lawSlugs.length ? unwrap(await db.from("laws").select("slug,title,title_bn,section_count").in("slug", lawSlugs)) : [];
@@ -133,7 +134,9 @@ export interface CaseFilters {
   yearTo?: number;
   /** A law's slug, or words of its title: judgments citing it. */
   law?: string;
-  sort?: "latest" | "oldest" | "az" | "za";
+  /** Words of the headnote or key words. */
+  keyword?: string;
+  sort?: "relevance" | "latest" | "oldest" | "az" | "za";
   page: number;
   perPage: number;
   includeDrafts?: boolean;
@@ -141,7 +144,6 @@ export interface CaseFilters {
 
 const escapeLike = (s: string) => s.replace(/[%_,()]/g, " ").trim();
 
-/** Slugs of judgments citing a law named by slug or by words of its title; null when nothing matches. */
 /** The slugs of the laws a reader's "cites this law" filter means: that law, or those its words match. */
 async function lawsNamed(law: string): Promise<string[]> {
   const q = normalize(law);
@@ -155,53 +157,53 @@ async function lawsNamed(law: string): Promise<string[]> {
   return lawSlugs;
 }
 
-/** The published judgments citing any of these laws. */
-async function slugsCiting(law: string): Promise<string[]> {
-  const lawSlugs = await lawsNamed(law);
-  if (!lawSlugs.length) return [];
-  const links = await fetchAll<{ judgment_slug: string }>((a, b) =>
-    db.from("judgment_laws").select("judgment_slug,judgments!inner(published)").in("law_slug", lawSlugs).eq("judgments.published", true).order("id").range(a, b),
-  );
-  return [...new Set(links.map((l) => l.judgment_slug))];
+/** What browse_judgments answers (supabase/migrations/20261230_110_browse_judgments.sql). */
+interface Browsed {
+  slugs: string[];
+  total: number;
+  courts: Record<string, number>;
+  types: Record<string, number>;
+  years: Record<string, number>;
+  span: [number | null, number | null];
 }
 
+/** One page of the judgments that match, with the counts beside each filter (`facets`). */
 export async function listCases(f: CaseFilters) {
-  let q = db.from("judgments").select(SUMMARY, { count: "exact" });
-  if (!f.includeDrafts) q = q.eq("published", true);
-  if (f.courts?.length) q = q.in("court", f.courts);
-  if (f.types?.length) q = q.in("type", f.types);
-  if (f.yearFrom) q = q.gte("decided_on", `${f.yearFrom}-01-01`);
-  if (f.yearTo) q = q.lte("decided_on", `${f.yearTo}-12-31`);
-  if (f.law?.trim()) {
-    const slugs = await slugsCiting(f.law);
-    if (!slugs.length) return { cases: [] as CaseSummary[], total: 0, page: f.page, perPage: f.perPage };
-    q = q.in("slug", slugs);
-  }
   const query = f.query ? normalize(f.query) : "";
+  const words = query.split(" ").map(escapeLike).filter(Boolean);
+  const contains = words.map((w) => `%${w}%`);
+  const field = f.field ?? "all";
+  const args: Database["public"]["Functions"]["browse_judgments"]["Args"] = {
+    sort: f.sort ?? "latest",
+    max_rows: f.perPage,
+    skip_rows: (f.page - 1) * f.perPage,
+    ...(f.includeDrafts && { drafts: true }),
+    ...(f.courts?.length && { courts: f.courts }),
+    ...(f.types?.length && { types: f.types }),
+    ...(f.yearFrom && { year_from: f.yearFrom }),
+    ...(f.yearTo && { year_to: f.yearTo }),
+    ...(f.keyword?.trim() && { keyword: `%${escapeLike(f.keyword)}%` }),
+  };
+  if (f.law?.trim()) args.law_slugs = await lawsNamed(f.law);
   if (query) {
-    const like = `%${escapeLike(query)}%`;
-    const field = f.field ?? "all";
-    if (field === "title") q = q.or(`title.ilike.${like},title_tr.ilike.${like}`);
-    else if (field === "citation") q = q.or(`citation.ilike.${like},case_no.ilike.${like}`);
+    if (field === "title" || field === "citation") Object.assign(args, { contains, contains_in: field });
     else if (field === "law") {
-      const slugs = await slugsCiting(query);
-      q = q.in("slug", slugs.length ? slugs : ["-"]);
+      const named = await lawsNamed(query);
+      args.law_slugs = args.law_slugs ? args.law_slugs.filter((l) => named.includes(l)) : named;
     } else {
       // "all" and "judge" go through the index: words, judges and the opening paragraphs. "cpc" is how
       // readers write the Code of Civil Procedure.
-      const words = query.split(" ").flatMap((w) => (w === "cpc" ? ["civil", "procedure"] : [w]));
-      const tsq = toTsQuery(words);
-      q = tsq ? q.textSearch("search", tsq, { config: "simple" }) : q.or(`title.ilike.${like},citation.ilike.${like}`);
+      const tsq = toTsQuery(query.split(" ").flatMap((w) => (w === "cpc" ? ["civil", "procedure"] : [w])));
+      Object.assign(args, tsq ? { tsq, phrase: `%${words.join("%")}%` } : { contains, contains_in: "any" });
     }
   }
-  const sort = f.sort ?? "latest";
-  if (sort === "latest") q = q.order("decided_on", { ascending: false, nullsFirst: false }).order("slug");
-  else if (sort === "oldest") q = q.order("decided_on", { ascending: true }).order("slug");
-  else q = q.order("title", { ascending: sort === "az" });
-  const from = (f.page - 1) * f.perPage;
-  const { data, count, error } = await q.range(from, from + f.perPage - 1);
+  const { data, error } = await db.rpc("browse_judgments", args);
   if (error) throw new Error(`Database: ${error.message}`);
-  return { cases: await summariesOf(data ?? []), total: count ?? 0, page: f.page, perPage: f.perPage };
+  const found = data as unknown as Browsed;
+  const rows = await fetchAllIn<SummaryRow>(found.slugs, (batch, a, b) => db.from("judgments").select(SUMMARY).in("slug", batch).order("slug").range(a, b));
+  const place = new Map(found.slugs.map((slug, i) => [slug, i]));
+  rows.sort((a, b) => place.get(a.slug)! - place.get(b.slug)!);
+  return { cases: await summariesOf(rows), total: found.total, page: f.page, perPage: f.perPage, facets: { courts: found.courts, types: found.types, years: found.years, span: found.span } };
 }
 
 /** Judgments per court, for the court cards. Lower courts and tribunals aren't in the catalogue. */

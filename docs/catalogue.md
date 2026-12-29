@@ -38,7 +38,7 @@ visitor address.
 | `GET /catalogue/laws/:slug/sections/:n` | | `{ section: SectionView }` — body, explanation, translation `{ title, body[], footnotes[] }`, footnotes, amendments, related, `relatedCases: RelatedEntry[]` (written in by the team), `links: ProvisionLink[]`, prev/next |
 | `GET /catalogue/laws/:slug/orders/:n` | | `{ order: { n, roman, title: Text, rules: [{ n, title: Text, body, translation }], links: ProvisionLink[], prev, next } }` |
 | `GET /catalogue/laws/:slug/cases` | | `{ cases: RelatedCase[] }` — judgments citing the law, newest first, with `provision` and `refs` |
-| `GET /catalogue/cases` | `q`, `field=all\|title\|citation\|judge\|law`, `courts=AD,HCD`, `types=civil,…`, `yearFrom`, `yearTo`, `law` (slug or title words), `sort=latest\|oldest\|az\|za`, `page`, `perPage` (or `all`, up to 1,000) | `{ cases: CaseSummary[], total, page, perPage }` |
+| `GET /catalogue/cases` | `q`, `field=all\|title\|citation\|judge\|law`, `courts=AD,HCD`, `types=civil,…`, `yearFrom`, `yearTo`, `law` (slug or title words), `keyword`, `sort=relevance\|latest\|oldest\|az\|za`, `page`, `perPage` (or `all`, up to 1,000) | `{ cases: CaseSummary[], total, page, perPage, facets }` — `facets` counts the matches per court, type and year, each leaving its own filter out |
 | `GET /catalogue/cases/latest` | `limit` | `{ cases: CaseSummary[] }` — newest with a known date |
 | `GET /catalogue/cases/:slug` | | `{ case: CaseDetail }` — text (paragraphs), translation, parties, advocates, citations, `laws` with titles, related, `relatedManual: [{ title, citation, url }]`, `lawsManual: [{ title, url }]`, prev/next |
 | `GET /catalogue/sitemap` | | `{ laws: [{ slug, updatedAt, text, orders: string[] }], cases: [{ slug, updatedAt }], sections }` — published laws (whether they have a full text, and their Orders), published judgments, and how many sections there are; for the reader site's sitemap |
@@ -114,7 +114,8 @@ filters match; `dryRun` only counts) leaves flagged judgments as drafts and answ
 
 Search runs in Postgres: `law_sections`, `law_rules`, `laws` and `judgments` carry a `search` tsvector
 (`simple` configuration, Bangla digits folded to ASCII) with GIN indexes, queried through the `search_provisions`,
-`search_laws` and `search_judgments` functions.
+`search_laws` and `search_judgments` functions. The judgment lists page through `browse_judgments`,
+which also counts the filters; the reader site never loads the whole list.
 
 ## PDFs
 
