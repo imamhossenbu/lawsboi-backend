@@ -100,8 +100,15 @@ const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 /** Bangla numerals become ASCII so "ধারা ১৫১" and "section 151" meet. */
 export const latinDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
 
-/** Lower-case, ASCII digits, collapsed spaces. */
-export const normalize = (s: string) => latinDigits(s).toLowerCase().replace(/\s+/g, " ").trim();
+/** য়, ড় and ঢ় as one character each, so a word is one word however it was typed: many keyboards write the letter and its dot apart. */
+export const oneLetter = (s: string) => s.replace(/\u09AF\u09BC/g, "\u09DF").replace(/\u09A1\u09BC/g, "\u09DC").replace(/\u09A2\u09BC/g, "\u09DD");
+
+/** The same letters with their dot apart. The laws are stored the first way and the judgments mostly this one, so a
+ * search asks for both. */
+const twoLetters = (s: string) => s.replace(/\u09DF/g, "\u09AF\u09BC").replace(/\u09DC/g, "\u09A1\u09BC").replace(/\u09DD/g, "\u09A2\u09BC");
+
+/** Lower-case, ASCII digits, one spelling of each Bangla letter, collapsed spaces. */
+export const normalize = (s: string) => latinDigits(oneLetter(s)).toLowerCase().replace(/\s+/g, " ").trim();
 
 const SECTION = /(?:section|sec\.?|s\.|ধারা|article|art\.|অনুচ্ছেদ)\s*(\d+[a-z]?)/i;
 // "order 39 rule 1", "O.XXXIX r.1", "o 39 r 1", "o39r1", "আদেশ ৩৯ বিধি ১"
@@ -157,7 +164,12 @@ export function toTsQuery(words: string[]) {
   const terms = words
     .map((w) => w.replace(/[^\p{L}\p{M}\p{N}]/gu, ""))
     .filter((w) => w.length > 1)
-    .map((w) => (w.length >= 4 ? `${w}:*` : w));
+    .map((w) => {
+      const part = w.length >= 4 ? ":*" : "";
+      const one = oneLetter(w);
+      const apart = twoLetters(one);
+      return one === apart ? `${w}${part}` : `(${one}${part} | ${apart}${part})`;
+    });
   return terms.length ? terms.join(" & ") : null;
 }
 

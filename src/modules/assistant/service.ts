@@ -5,7 +5,7 @@ import { nextMonth, orgUsage } from "../orgs/service.js";
 import { summariesOf } from "../catalogue/cases.service.js";
 import { searchLaws } from "../catalogue/search.service.js";
 import { searchIntl } from "./intl.js";
-import { clip, courtLabel, latinDigits, normalize, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text } from "../catalogue/shared.js";
+import { clip, courtLabel, latinDigits, normalize, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text, oneLetter } from "../catalogue/shared.js";
 
 // The assistant's retrieval: the provisions and judgments that best match the question, found by Postgres full-text
 // search over everything the catalogue holds. answer.ts turns them into a written answer with the language model.
@@ -58,7 +58,7 @@ export interface Retrieved {
 }
 
 const STOP = new Set(
-  (
+  oneLetter(
     "a an the of in on to for and or is are was be by with what which who how when where why does do can under " +
     "about any as at from it its this that there their my me i please explain law laws bangladesh case cases get " +
     "must should may shall into than then them they he she his her has have had not no yes also been being such " +

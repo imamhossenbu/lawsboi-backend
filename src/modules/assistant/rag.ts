@@ -21,6 +21,15 @@ export type Turn = { question: string; answer: string | null };
 
 /* ------------------------------------------------------------------ plan */
 
+/** A provision as a model names it; `targetsOf` finds it in the catalogue. */
+export const provisionSchema = z.object({
+  act: z.string().max(120),
+  actBn: z.string().max(160).optional(),
+  kind: z.enum(["section", "article", "order", "rule"]),
+  number: z.string().max(12),
+  rule: z.string().max(12).optional(),
+});
+
 const planSchema = z.object({
   // Which law the question is about: Bangladeshi law, international law, or both (a treaty and its Bangladeshi use)
   jurisdiction: z.enum(["bangladesh", "international", "both"]).optional(),
@@ -548,6 +557,19 @@ async function namedProvisions(provisions: NonNullable<Plan["provisions"]>): Pro
         return (rules.data ?? []).map((r, j) => ({ kind: "rule" as const, ref: ruleRef(slug, o.n, r.n), score: score - j * 0.001, spans: [] }));
       }
       return [];
+    }),
+  );
+  return found.flat();
+}
+
+/** The provisions a model named, as the catalogue's own numbers ("302", "39.1", "o:21"): only those that exist. */
+export async function targetsOf(provisions: NonNullable<Plan["provisions"]>): Promise<{ slug: string; n: string }[]> {
+  const found = await Promise.all(
+    provisions.map(async (p) => {
+      const [first] = await namedProvisions([p]);
+      if (!first) return [];
+      const [slug, a, b] = first.ref.split("|") as [string, string, string | undefined];
+      return [{ slug, n: first.kind === "section" ? a : p.kind === "order" ? `o:${a}` : `${a}.${b}` }];
     }),
   );
   return found.flat();

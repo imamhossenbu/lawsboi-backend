@@ -213,7 +213,7 @@ export async function misspeltWords(query: string): Promise<Set<string>> {
 }
 
 /** The provisions a subject names ("murder" → Penal Code 302, 300, 299, 304), in the order given. */
-async function topicHits(targets: TopicTarget[]): Promise<LawHit[]> {
+export async function topicHits(targets: TopicTarget[]): Promise<LawHit[]> {
   const found = await Promise.all(targets.map((t) => provisionsNumbered([t.n.toLowerCase()], 5, [t.slug])));
   const rows = found.flatMap((r, i) => r.filter((x) => (targets[i]!.n.startsWith("o:") ? x.kind === "order" : true)).slice(0, 1));
   const heads = await lawHeads([...new Set(rows.map((r) => r.law_slug))]);
