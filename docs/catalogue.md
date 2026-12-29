@@ -145,3 +145,12 @@ with them and the curated pairs at its top. Run it again after importing texts.
 a number or a subject → `provisions`; a name → `laws`. When nothing matches, the spelling is fixed against the laws'
 titles, names and subjects and the search runs again (`correctedTo`); failing that, the provisions holding most of the
 words come back with `loose: true`.
+
+### A problem in the reader's own words (`GET /search/meaning?q=`)
+
+`{ q, understood: Text | null, provisions: SearchHit[], cases: SearchHit[], terms: { label, q, total }[] }`. "vara dey na ki
+korbo", "জমি দখল করে নিয়েছে", "my boss fired me": what it is called in law, the provisions on it, judgments, and searches of the
+judgments with their counts. `understood` is null when the query names a law, a provision or a case, isn't about law, or
+couldn't be read. Common problems come from the list in `src/modules/search/problems.ts` (free, at once); the rest go to
+the quick model (`search.understand` in `ai_usage`), at most 1,500 calls a day and 15 per visitor in ten minutes, and
+answers are kept in memory for a day. Site only, like `GET /search`.
