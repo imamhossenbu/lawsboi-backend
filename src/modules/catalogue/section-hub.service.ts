@@ -34,7 +34,7 @@ const clipText = (s: string, max = SNIPPET_CHARS) => {
 /** Judgments per law for section `n`: those the catalogue links, and those the team added by hand, each once. */
 async function casesPerLaw(n: string) {
   const [linked, curated] = await Promise.all([
-    fetchAll<{ law_slug: string; judgment_slug: string }>((from, to) => db.from("judgment_laws").select("law_slug,judgment_slug").eq("kind", "section").eq("n", n).order("law_slug").range(from, to)),
+    fetchAll<{ law_slug: string; judgment_slug: string }>((from, to) => db.from("judgment_laws").select("law_slug,judgment_slug,judgments!inner(published)").eq("kind", "section").eq("n", n).eq("judgments.published", true).order("law_slug").order("id").range(from, to)),
     fetchAll<{ law_slug: string; case_slug: string | null; citation: string; title: string }>((from, to) => db.from("law_section_related_cases").select("law_slug,case_slug,citation,title").eq("n", n).order("law_slug").range(from, to)),
   ]);
   const seen = new Map<string, Set<string>>();

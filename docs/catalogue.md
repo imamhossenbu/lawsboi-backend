@@ -100,6 +100,11 @@ Every write adds a row to `catalogue_revisions` (the History tab) and an audit e
 their Bangla translations, and 352 SCOB judgments with 734 citations. It upserts laws and judgments by slug and
 replaces their parts, sections, Orders, Rules and citations, so it can be run again.
 
+`npx tsx --env-file=.env scripts/import-sc-site.ts [--links] [--write]` adds the 317 Appellate Division judgments taken
+from the Supreme Court's own site, always as drafts; without `--write` it only says what it would do. It never touches a
+judgment that is already there. `--links` adds the provisions they cite, once the judgments are in. Every count of
+citations reads published judgments only, so a draft's links don't show.
+
 Search runs in Postgres: `law_sections`, `law_rules`, `laws` and `judgments` carry a `search` tsvector
 (`simple` configuration, Bangla digits folded to ASCII) with GIN indexes, queried through the `search_provisions`,
 `search_laws` and `search_judgments` functions.

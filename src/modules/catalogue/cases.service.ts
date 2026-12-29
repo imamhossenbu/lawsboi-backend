@@ -1,9 +1,9 @@
 import { notFound, unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
-import { fetchAll, normalize, statusOut, stringsOf, text, toTsQuery, type JudgmentDb, type Text } from "./shared.js";
+import { fetchAll, fetchAllIn, normalize, statusOut, stringsOf, text, toTsQuery, type JudgmentDb, type Text } from "./shared.js";
 import { manualListsOf, type ManualLaw } from "./related.service.js";
 
-// Judgments (SCOB), the provisions they cite, and the judgments citing a law, as the reader's case pages show them.
+// Supreme Court judgments, the provisions they cite, and the judgments citing a law, as the reader's case pages show them.
 
 export type Court = "AD" | "HCD";
 
@@ -142,7 +142,8 @@ export interface CaseFilters {
 const escapeLike = (s: string) => s.replace(/[%_,()]/g, " ").trim();
 
 /** Slugs of judgments citing a law named by slug or by words of its title; null when nothing matches. */
-async function slugsCiting(law: string): Promise<string[]> {
+/** The slugs of the laws a reader's "cites this law" filter means: that law, or those its words match. */
+async function lawsNamed(law: string): Promise<string[]> {
   const q = normalize(law);
   const exact = await db.from("laws").select("slug").eq("slug", q).maybeSingle();
   let lawSlugs = exact.data ? [exact.data.slug] : [];
@@ -151,8 +152,16 @@ async function slugsCiting(law: string): Promise<string[]> {
     const found = tsq ? unwrap(await db.from("laws").select("slug").textSearch("search", tsq, { config: "simple" }).limit(50)) : [];
     lawSlugs = found.map((l) => l.slug);
   }
+  return lawSlugs;
+}
+
+/** The published judgments citing any of these laws. */
+async function slugsCiting(law: string): Promise<string[]> {
+  const lawSlugs = await lawsNamed(law);
   if (!lawSlugs.length) return [];
-  const links = unwrap(await db.from("judgment_laws").select("judgment_slug").in("law_slug", lawSlugs).limit(1000));
+  const links = await fetchAll<{ judgment_slug: string }>((a, b) =>
+    db.from("judgment_laws").select("judgment_slug,judgments!inner(published)").in("law_slug", lawSlugs).eq("judgments.published", true).order("id").range(a, b),
+  );
   return [...new Set(links.map((l) => l.judgment_slug))];
 }
 
@@ -195,7 +204,7 @@ export async function listCases(f: CaseFilters) {
   return { cases: await summariesOf(data ?? []), total: count ?? 0, page: f.page, perPage: f.perPage };
 }
 
-/** Judgments per court, for the court cards. Lower courts and tribunals aren't reported in SCOB. */
+/** Judgments per court, for the court cards. Lower courts and tribunals aren't in the catalogue. */
 export async function courtTotals() {
   const count = (court?: Court) => {
     let q = db.from("judgments").select("slug", { count: "exact", head: true }).eq("published", true);
@@ -263,12 +272,15 @@ export interface RelatedCase {
   keywords: string[];
 }
 
-/** SCOB judgments citing a provision of the law, newest first. */
+/** Published judgments citing a provision of the law, newest first. */
 export async function casesCitingLaw(lawSlug: string): Promise<RelatedCase[]> {
-  const links = unwrap(await db.from("judgment_laws").select("judgment_slug,kind,n,rule,sort_order").eq("law_slug", lawSlug).neq("kind", "law").order("sort_order").limit(1000));
+  const links = await fetchAll<{ judgment_slug: string; kind: string; n: string; rule: number | null }>((a, b) =>
+    db.from("judgment_laws").select("judgment_slug,kind,n,rule,judgments!inner(published)").eq("law_slug", lawSlug).neq("kind", "law").eq("judgments.published", true).order("sort_order").order("id").range(a, b),
+  );
   const slugs = [...new Set(links.map((l) => l.judgment_slug))];
   if (!slugs.length) return [];
-  const rows = unwrap(await db.from("judgments").select(SUMMARY).in("slug", slugs).eq("published", true).order("decided_on", { ascending: false, nullsFirst: false }));
+  const rows = await fetchAllIn(slugs, (batch, a, b) => db.from("judgments").select(SUMMARY).in("slug", batch).eq("published", true).order("slug").range(a, b));
+  rows.sort((a, b) => (b.decided_on ?? "").localeCompare(a.decided_on ?? "") || a.slug.localeCompare(b.slug));
   return rows.map((j) => {
     const refs = links.filter((l) => l.judgment_slug === j.slug).map((l) => ({ kind: l.kind, n: l.n, rule: l.rule }));
     return {
@@ -286,9 +298,11 @@ export async function casesCitingLaw(lawSlug: string): Promise<RelatedCase[]> {
   });
 }
 
-/** The provisions cited most across every judgment, for the home page when nobody has read anything yet. */
+/** The provisions cited most across every published judgment, for the home page when nobody has read anything yet. */
 export async function mostCitedSections(limit = 5) {
-  const links = await fetchAll<{ law_slug: string; kind: string; n: string }>((a, b) => db.from("judgment_laws").select("law_slug,kind,n").eq("kind", "section").range(a, b));
+  const links = await fetchAll<{ law_slug: string; kind: string; n: string }>((a, b) => 
+    db.from("judgment_laws").select("law_slug,kind,n,judgments!inner(published)").eq("kind", "section").eq("judgments.published", true).order("id").range(a, b),
+  );
   const counts = new Map<string, number>();
   for (const l of links) counts.set(`${l.law_slug}\n${l.n}`, (counts.get(`${l.law_slug}\n${l.n}`) ?? 0) + 1);
   return [...counts.entries()]

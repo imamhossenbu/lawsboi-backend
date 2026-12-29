@@ -22,8 +22,8 @@ export async function sitemapIndex(): Promise<SitemapIndex> {
     fetchAll<{ slug: string; updated_at: string }>((from, to) => db.from("judgments").select("slug,updated_at").eq("published", true).order("slug").range(from, to)),
     countPublishedSections(),
     hubNumbers(),
-    // Laws with judgments linked to them have a "Related cases" page worth listing
-    fetchAll<{ law_slug: string }>((from, to) => db.from("judgment_laws").select("law_slug").order("law_slug").range(from, to)),
+    // Laws with published judgments linked to them have a "Related cases" page worth listing
+    fetchAll<{ law_slug: string }>((from, to) => db.from("judgment_laws").select("law_slug,judgments!inner(published)").eq("judgments.published", true).order("law_slug").order("id").range(from, to)),
   ]);
   const withCases = new Set(cited.map((c) => c.law_slug));
   const withText = new Set(parts.map((p) => p.law_slug));

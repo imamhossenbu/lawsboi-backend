@@ -19,6 +19,7 @@ const words = {
     laws: "Provisions cited",
     keywords: "Keywords",
     judgment: "Judgment",
+    footerCourt: "Lawsboi · Text from the Supreme Court of Bangladesh website. Check the court's own copy before citing.",
     footer: "Lawsboi · Reported in the Supreme Court Online Bulletin (SCOB). Check the official report before citing.",
   },
   bn: {
@@ -35,6 +36,7 @@ const words = {
     laws: "উদ্ধৃত বিধান",
     keywords: "মূলশব্দ",
     judgment: "রায়",
+    footerCourt: "Lawsboi · বাংলাদেশ সুপ্রিম কোর্টের ওয়েবসাইট থেকে নেওয়া। উদ্ধৃত করার আগে আদালতের মূল কপি দেখুন।",
     footer: "Lawsboi · সুপ্রিম কোর্ট অনলাইন বুলেটিনে (SCOB) প্রকাশিত। উদ্ধৃত করার আগে মূল প্রতিবেদন দেখুন।",
   },
 } as const;
@@ -83,5 +85,5 @@ export async function judgmentPdf(c: CaseDetail, lang: Lang): Promise<{ bytes: B
     else pdf.write(p, { size: 10.5, align: "justify", x: pdf.left + 28, after: 6 });
   });
 
-  return { bytes: await pdf.finish(w.footer), name: `${c.title} ${c.citation}` };
+  return { bytes: await pdf.finish(c.source && !c.source.volume.includes("SCOB") ? w.footerCourt : w.footer), name: `${c.title} ${c.citation}` };
 }
