@@ -51,7 +51,17 @@ def _convert(text, table):
 def _signs(text, table):
     keys = sorted(table, key=len, reverse=True)
     out = re.sub("|".join(map(re.escape, keys)), lambda m: table[m.group(0)], text)
-    out = out.translate({ord("0") + i: chr(0x09E6 + i) for i in range(10)})
+    return _order(out.translate({ord("0") + i: chr(0x09E6 + i) for i in range(10)}))
+
+
+def in_order(text):
+    """Unicode text whose ি ে ৈ and reph (as the marks above) are where they are drawn, put in reading order."""
+    text = re.sub(rf"\s+(?=[ািীুূৃ{REPH}])", "", unicodedata.normalize("NFC", text))  # no word starts with one
+    text = re.sub(r"্\s+্", "্", text)
+    return unicodedata.normalize("NFC", _order(text))
+
+
+def _order(out):
     out = re.sub("্+", "্", out)
     # signs typed before the last half of a conjunct belong after it: ব + ু + ্য → ব্যু
     out = re.sub(rf"([ািীুূৃ])((?:্[{CONS}])+)", r"\2\1", out)
@@ -101,3 +111,75 @@ def keyboard_of(text, font, known):
     if named and words < 6 and MARKS.search(text):
         return adarsha if re.search("adarsha|moina", font, re.I) else bijoy
     return None
+
+
+# One conjunct drawn from an old font inside a Unicode word ("প’াশ", "নিিûয়তা", "দ™াদেশ")
+STRAY = {"×": "ষ্", "ó": "ল্ক", "‚": "ক্ক", "™": "ন্ড", "ï": "ভ্র", "è": "প্প", "‡": "গ্ধ", "\u00ad": "্ল", "¸": "ণ্", "û": "ষ্ক্র", "˜": "ণ্ঠ", "•": "ঞ্চ", "’": "ঞ্চ", "Ä": "ঞ্জ", "Â": "ঞ্চ"}
+_STRAY = "".join(STRAY)
+_WORD = re.compile(rf"[\u0980-\u09e3]+(?:(?:\u00ad ?|[{_STRAY}])[\u0980-\u09e3]*)+")
+# What only an old keyboard types in the middle of a court's English
+ODD_SIGN = re.compile(r"[¡-¦¨-®¯²-´µ¶¸-»¿ÆØßæðøþàáâãäåçèéêëìíîïñòóôõöùúûüýœƒˆ†‡‰‹›−]")
+
+
+def _stray(m, known):
+    found, tail = m[0], ""
+    # a closing quote is no ঞ্চ, nor is May ("৩ মে’র")
+    if re.fullmatch(r"[^’]*’", found) and not re.fullmatch(r"ইি’|বেে’|ব্রা’|মে’", found) or re.match(r"মে’", found) and re.search(r"[\d০-৯‘“]\W*$", m.string[: m.start()]):
+        return found
+    for word in (found, found.split(" ")[0]):
+        tail = found[len(word):]
+        w = word.replace(" ", "")
+        for sign, letters in STRAY.items():
+            # ি ে typed before the consonants they follow
+            w = re.sub(rf"(?<=[\u0980-\u09e3])([িেৈ]){sign}((?:্?[{CONS}]়?(?:্[{CONS}])*)?)", lambda k: letters + (k[2] if letters.endswith("্") else "") + k[1] + ("" if letters.endswith("্") else k[2]), w)
+            w = w.replace(sign, letters)
+        w = unicodedata.normalize("NFC", w).replace("পুরষ্কার", "পুরস্কার")
+        core = re.sub(r"(?:কে|তে|ের|র|ে|য়|ই|ও|টি)$", "", w)
+        if w in known or len(core) > 3 and core in known:
+            return w + tail
+    return found
+
+
+def tidy(text, known, english=frozenset()):
+    """What the fonts left behind in a paragraph: conjuncts of an old font inside Unicode words, and Bangla typed on an
+    old keyboard in the middle of English. Changed only where the result reads as Bangla."""
+    text = _WORD.sub(lambda m: _stray(m, known), text) if re.search(rf"[\u0980-\u09ff][{_STRAY}]", text) else text
+    if not ODD_SIGN.search(text) or "\ufffd" in text:
+        return text
+    parts = re.split(r"(\s+)", text)
+    odd = [bool(ODD_SIGN.search(p)) and not re.match(r"\W*(?:[A-Za-z]+\.\d|No\.)", p) and not re.search(r"[\u0980-\u09ff]", p) for p in parts]
+    out, i = [], 0
+    while i < len(parts):
+        if not odd[i]:
+            out.append(parts[i])
+            i += 1
+            continue
+        end = i
+        while end + 2 < len(parts) and (odd[end + 2] or end + 4 < len(parts) and odd[end + 4] and not english_word(parts[end + 2], english)):
+            end += 2
+        run = "".join(parts[i : end + 1])
+        head, run, foot = re.fullmatch(r"([‘’“”]*)(.*?)([‘’“”]*)", run, re.S).groups()
+        read = max((bijoy(run), adarsha(run), adarsha(run, True)), key=lambda t: (-len(re.findall(r"[A-Za-z]|(?<![\u0980-\u09ff])[ািীুূৃেৈোৌ্]", t)) - len(ODD_SIGN.findall(t)), score(t, known)[0]))
+        share, n = score(read, known)
+        clean = len(re.sub(r"\W", "", run)) + len(ODD_SIGN.findall(run)) > 2 and not re.search(r"্[অ-ঔ]", read) and not ODD_SIGN.search(read) and not re.search(r"[A-Za-z]|(?<![\u0980-\u09ff])[ািীুূৃেৈোৌ্]|্(?![\u0980-\u09ff])", read)
+        if clean and (n and share >= 0.5):
+            # the word after it, typed without any odd sign ("BCe")
+            while end + 2 < len(parts) and not english_word(parts[end + 2], english):
+                nxt = max((bijoy(parts[end + 2]), adarsha(parts[end + 2])), key=lambda t: score(t, known)[0])
+                if score(nxt, known) < (1.0, 1):
+                    break
+                read, foot = read + foot + parts[end + 1] + nxt, ""
+                end += 2
+            out.append(head + read.replace("ওা", "ত্তা") + foot)
+        else:
+            out.append(head + run + foot)
+        i = end + 1
+    return "".join(out)
+
+
+SHORT = frozenset("a an and are as at be but by do for had has he her him his if in is it its me my nil no nor not of on or our she so the to up us was we who you act art sub sec dag ors etc".split())
+
+
+def english_word(token, english):
+    w = re.sub(r"\W", "", token).lower()
+    return not w or w.isdigit() or w in english or w in SHORT or bool(re.search(r"[\u0980-\u09ff]", w))

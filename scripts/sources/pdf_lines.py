@@ -3,7 +3,16 @@ on the page. The court's PDFs are justified with wide gaps, which plain text ext
 import re, statistics
 import pymupdf
 
-from bangla_fonts import keyboard_of
+from bangla_fonts import in_order, keyboard_of
+from glyph_names import base, broken_fonts, mend
+
+
+class Fonts(dict):
+    """{font: converter}, with the files of the fonts whose letters are read from their glyphs."""
+
+    def __init__(self, converters, files):
+        super().__init__(converters)
+        self.files = files
 
 
 def keyboards(doc, known):
@@ -15,10 +24,12 @@ def keyboards(doc, known):
                 for s in line["spans"]:
                     texts.setdefault(s["font"], []).append(s["text"])
     found = {font: keyboard_of(" ".join(t), font, known) for font, t in texts.items()}
-    return {font: k for font, k in found.items() if k}
+    found = {font: k for font, k in found.items() if k}
+    files = {name: fonts for name, fonts in broken_fonts(doc, known).items() if name not in found}
+    return Fonts(found | {name: in_order for name in files}, files)
 
 
-def once(page):
+def once(page, files={}):
     """The page's blocks; where bold is faked by printing the same letters again a hair apart, each letter once."""
     blocks = page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"]
     seen = {}
@@ -27,8 +38,9 @@ def once(page):
             for s in line["spans"]:
                 if len(s["text"].strip()) > 2:
                     seen.setdefault(s["text"].strip()[:3], []).append(s["origin"])
-    if not any(abs(a[0] - b[0]) < 0.8 and abs(a[1] - b[1]) < 0.8 for at in seen.values() for a, b in zip(sorted(at, key=lambda o: (round(o[1]), o[0])), sorted(at, key=lambda o: (round(o[1]), o[0]))[1:])):
-        return blocks
+    doubled = any(abs(a[0] - b[0]) < 0.8 and abs(a[1] - b[1]) < 0.8 for at in seen.values() for a, b in zip(sorted(at, key=lambda o: (round(o[1]), o[0])), sorted(at, key=lambda o: (round(o[1]), o[0]))[1:]))
+    if not doubled:
+        return mend(page, blocks, files) if files else blocks
     blocks, letters = page.get_text("rawdict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"], {}
     for block in blocks:
         for line in block.get("lines", []):
@@ -44,13 +56,13 @@ def once(page):
                 if s["text"].strip():
                     first = next(c for c in kept if not c["c"].isspace())
                     s["origin"], s["bbox"] = first["origin"], (first["bbox"][0], s["bbox"][1], kept[-1]["bbox"][2], s["bbox"][3])
-    return blocks
+    return mend(page, blocks, files) if files else blocks
 
 
 def page_lines(page, fonts={}):
     """The page's lines, top to bottom: {x0, x1, y, size, text, legacy, words: [(x0, text)]}."""
     spans = []
-    for block in once(page):
+    for block in once(page, getattr(fonts, "files", {})):
         for line in block.get("lines", []):
             if abs(line["dir"][0]) < 0.9:
                 continue
@@ -89,7 +101,7 @@ def page_lines(page, fonts={}):
                 runs[-1][1] += t
             else:
                 runs.append([legacy, t])
-            end = x1
+            end = max(x1, end or x1)
         text = "".join(keyboard(t) if keyboard else t for keyboard, t in runs)
         text = re.sub(r"\s+", " ", text.replace("\u00a0", " ")).strip()
         text = text.replace('""', "“")

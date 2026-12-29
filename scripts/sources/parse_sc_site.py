@@ -15,6 +15,7 @@ from multiprocessing import Pool
 
 import pymupdf
 
+from bangla_fonts import tidy
 from judgment_text import case_type, clean, extract_citations, extract_laws, to_iso
 from pdf_lines import keyboards, page_lines, to_paragraphs
 
@@ -227,7 +228,7 @@ def main():
     for _, pages, _ in docs:
         for l in (l for p in pages for l in p):
             vocab.update(w.lower() for w in re.findall(r"(?<![\w-])[A-Za-z]{4,}(?![\w-])", l["text"]))
-    words = {w for w, n in vocab.items() if n > 1}
+    words, real = {w for w, n in vocab.items() if n > 1}, frozenset(bangla_words())
 
     scob = {key_of(r["caseNo"]): r["slug"] for r in json.load(open(f"{OUT}/scob-index.json")) if r["court"] == COURT and key_of(r["caseNo"])} if os.path.exists(f"{OUT}/scob-index.json") else {}
     fixes = json.load(open(f"{OUT}/sc-site-fixes.json")) if os.path.exists(f"{OUT}/sc-site-fixes.json") else {}
@@ -285,6 +286,8 @@ def main():
         if len(re.findall("[\u0980-\u09ff]", full)) > 0.6 * len(re.findall(r"\w", full)):
             skip("judgment in Bangla: its heading has to be read by hand")
             continue
+        paras = [tidy(p, real, words) for p in paras]
+        full = " ".join(paras)
         junk = len(JUNK.findall(full)) / len(full)
         if junk > 0.04:
             skip("Bangla in a font without Unicode", share=round(junk, 3))

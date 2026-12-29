@@ -607,13 +607,7 @@
    "slug": "civil-appeal-21-2011-ad",
    "title": "Bangladesh v. Md. Abdul Alim and others",
    "notes": [
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    77,
-    78,
-    79
+    "convertedBangla"
    ]
   },
   {
@@ -703,12 +697,7 @@
    "slug": "criminal-appeal-22-2012-ad",
    "title": "Md. Humayun v. The State",
    "notes": [
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    69,
-    70
+    "convertedBangla"
    ]
   },
   {
@@ -749,7 +738,6 @@
     "brokenBangla"
    ],
    "paragraphs": [
-    43,
     55
    ]
   },
@@ -858,13 +846,7 @@
    "slug": "civil-appeal-101-2014-ad",
    "title": "Sadharan Bima Corporation and another v. Md. Rafiqul Islam and others",
    "notes": [
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    19,
-    20,
-    22
+    "convertedBangla"
    ]
   },
   {
@@ -925,16 +907,17 @@
    ]
   },
   {
+   "slug": "civil-appeal-18-2014-ad",
+   "title": "Islami Bank Bangladesh Ltd v. Bengal Techno Leather Ltd",
+   "notes": [
+    "convertedBangla"
+   ]
+  },
+  {
    "slug": "jail-appeal-4-2014-ad",
    "title": "Zamir and others v. The State",
    "notes": [
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    77,
-    79,
-    80
+    "convertedBangla"
    ]
   },
   {
@@ -988,16 +971,6 @@
    ]
   },
   {
-   "slug": "civil-appeal-86-2015-ad",
-   "title": "Prime Global Limited v. Sonali Bank Limited",
-   "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    9
-   ]
-  },
-  {
    "slug": "civil-appeal-83-2015-ad",
    "title": "Platinum Jubilee Jute Mills Limited and others v. Rahmatullah @ Md. Rahmatullah and others",
    "notes": [
@@ -1023,11 +996,7 @@
    "title": "Milon @ Md. Milon and another v. The State",
    "notes": [
     "sensitive",
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    34
+    "convertedBangla"
    ]
   },
   {
@@ -1138,17 +1107,7 @@
    "slug": "civil-appeal-81-2016-ad",
    "title": "Commissioner of Customs and others v. United Plastic Work Industries (Pvt.) Ltd",
    "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    12,
-    13,
-    14,
-    15,
-    16,
-    22,
-    23,
-    24
+    "convertedBangla"
    ]
   },
   {
@@ -1269,16 +1228,6 @@
    "title": "Bangladesh and others v. Advocate Asaduzzaman Siddiqui and others",
    "notes": [
     "convertedBangla"
-   ]
-  },
-  {
-   "slug": "civil-appeal-456-2017-ad",
-   "title": "Bangladesh Tailbahi Jahaj Malik Samity v. Chairman, Bangladesh Inland Water Transport Authority (BIWTA) and others",
-   "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    12
    ]
   },
   {
@@ -1626,39 +1575,17 @@
    ]
   },
   {
-   "slug": "civil-appeal-406-2019-ad",
-   "title": "Government of Bangladesh and others v. Kazi Mofizul Haque and others",
-   "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    1
-   ]
-  },
-  {
    "slug": "criminal-petition-793-2019-ad",
    "title": "Mirza Abbas Uddin Ahmed v. The State and another",
    "notes": [
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    18,
-    20
+    "convertedBangla"
    ]
   },
   {
    "slug": "criminal-appeal-67-2019-ad",
    "title": "Barrister Muhammad Jamiruddin Sircar v. The State and another",
    "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    49,
-    52,
-    53,
-    92,
-    93
+    "convertedBangla"
    ]
   },
   {
@@ -1737,18 +1664,7 @@
    "slug": "civil-petition-1529-2020-ad",
    "title": "National Board of Revenue and others v. BSRM Steels Limited",
    "notes": [
-    "convertedBangla",
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    28,
-    29,
-    30,
-    31,
-    32,
-    33,
-    34,
-    35
+    "convertedBangla"
    ]
   },
   {
@@ -1895,6 +1811,13 @@
    ]
   },
   {
+   "slug": "civil-appeal-142-2023-ad",
+   "title": "The Government of Bangladesh and others v. City Edible Oil Limited and others",
+   "notes": [
+    "convertedBangla"
+   ]
+  },
+  {
    "slug": "criminal-petition-2769-2023-ad",
    "title": "Debdulal Basu v. The State and another",
    "notes": [
@@ -1952,16 +1875,6 @@
    ]
   },
   {
-   "slug": "civil-petition-657-2023-ad",
-   "title": "Bangladesh Fire Service and Civil Defence, Fire Service and Civil Defence Directorate v. The Committee for Protection of Monthon Pond, Rangpur, Repr. by its Member Palash Kanti Nag and others",
-   "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    30
-   ]
-  },
-  {
    "slug": "criminal-appeal-64-2024-ad",
    "title": "Begum Khaleda Zia alias Khaleda Zia Sharfuddin Ahmed Qazi Saleemul Huq alias Qazi Kamal v. Durnity Daman Commission The State and another",
    "notes": [
@@ -1973,17 +1886,6 @@
    "title": "Afroza Khanam and others v. Bangladesh and others",
    "notes": [
     "convertedBangla"
-   ]
-  },
-  {
-   "slug": "civil-appeal-84-2024-ad",
-   "title": "Mohammad Sohel Rana and others v. The Public Service Commission",
-   "notes": [
-    "brokenBangla"
-   ],
-   "paragraphs": [
-    22,
-    23
    ]
   },
   {
@@ -2003,6 +1905,13 @@
   {
    "slug": "civil-appeal-47-2025-ad",
    "title": "M/S. AMS Faraji Construction v. The govt. of Bangladesh and others",
+   "notes": [
+    "convertedBangla"
+   ]
+  },
+  {
+   "slug": "civil-appeal-112-2025-ad",
+   "title": "Dr. Badiul Alam Mojumder and others v. Abdul Mannan Khan and others",
    "notes": [
     "convertedBangla"
    ]
