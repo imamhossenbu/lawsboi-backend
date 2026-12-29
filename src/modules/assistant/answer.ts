@@ -43,7 +43,7 @@ export interface Written {
 }
 
 // Bangla written in Latin letters ("amar nam e mamla hoyeche"): a few very common words give it away
-const BANGLISH = /\b(?:ami|amar|amake|apni|apnar|tumi|tomar|ki|kivabe|kemne|kno|keno|hobe|hoyeche|hoise|korbo|korte|korle|parbo|jabe|dise|dise|nam|mamla|mamlay|thana|jamin|daray|dhara|ain|bhai|vai|ekta|kono|naki|tahole|ekhon)\b/gi;
+const BANGLISH = /\b(?:ami|amar|amake|apni|apnar|tumi|tomar|ki|kivabe|kemne|kno|keno|hobe|hoyeche|hoise|korbo|korte|korle|parbo|jabe|dise|dise|nam|mamla|mamlay|thana|jamin|daray|dhara|ain|bhai|vai|ekta|kono|naki|tahole|ekhon|kon|hoy|hole|gele|ache|nai|nei|koto|kothay|jonno|theke|sathe|kore|korar|shasti|sasti|saja|niyom|jomi|talak|biye)\b/gi;
 
 // "in English", "ইংরেজিতে", "bangla te", "in bengali"…: the reader asking for a language outright
 const WANTS_EN = /\b(?:in|into|to)\s+english\b|\benglish\s*(?:e|te|version|please)\b|ইংরেজিতে|ইংরেজি(?:\s*ভাষায়)?/i;

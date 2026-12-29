@@ -5,7 +5,7 @@ import { tracked, type Caller } from "../../lib/ai/usage.js";
 import { logger } from "../../lib/logger.js";
 import { webSearch } from "../../lib/ai/web.js";
 import { db } from "../../lib/supabase.js";
-import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text, sourceLawName } from "../catalogue/shared.js";
+import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text, sourceLawName, oneLetter, presentLaws } from "../catalogue/shared.js";
 import { intlHitOf, type IntlRow } from "./intl.js";
 import { provisionText, ruleRef, sectionRef, type ChunkKind } from "./chunking.js";
 import { retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
@@ -396,12 +396,18 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
     plan?.jurisdiction === "bangladesh" ? !k.startsWith("intl_") : plan?.jurisdiction === "international" ? k.startsWith("intl_") || k === "section" : true;
   logger.debug({ queries: plan?.queries, provisions: plan?.provisions }, "rag plan");
   const queries = [...new Set([question, ...(plan?.queries ?? [])].map((q) => q.trim()).filter(Boolean))].slice(0, 5);
-  const [semantic, keyword, named] = await Promise.all([
+  const [semantic, keyword, understood] = await Promise.all([
     semanticCandidates(queries, scope),
     // The catalogue's own keyword search, on the question and on each of the plan's queries
     Promise.all([retrieve(question, scope), ...(plan?.queries ?? []).slice(0, 4).map((q) => retrieve(q, scope, { anyWords: true }))]).catch(() => [] as Retrieved[]),
     scope === "cases" ? Promise.resolve([] as Candidate[]) : plan ? namedProvisions(plan.provisions ?? []) : guessedProvisions(question),
   ]);
+  // A repealed act named from memory: the act in its place leads, the old one stays behind it. The sections read from
+  // the new act's contents also replace numbers the model gave for it, which may be the old act's
+  const acts = [...understood.map(actOf), ...(scope === "cases" ? [] : await (plan ? actsNamed(plan.provisions ?? []) : actsInQuestion(question)))];
+  const present = await presentProvisions(question, acts, caller);
+  const read = new Set(present.map(actOf));
+  const named = [...present, ...understood.filter((c) => !read.has(actOf(c)))];
   const cands = semantic;
   // The question's own keyword hits count more than the plan's (an any-word search is noisier); an international
   // item found by its name is a strong match either way
@@ -510,13 +516,25 @@ const ACT_ALIASES: Record<string, string> = {
 
 /** The catalogue's law for an act's name as the plan (or the reader) wrote it: an alias, else the title; the
  * principal act over its amendment acts, the most read first. */
+/** The words of an act's name that tell it from other acts. */
+export const tellingWords = (name: string) =>
+  oneLetter(name).split(/[^\p{L}\p{M}]+/u).filter((w) => w.length > 2 && !/^(?:the|and|for|act|ordinance|code|law|bangladesh|আইন|অধ্যাদেশ|এবং|বাংলাদেশ)$/i.test(w)).slice(0, 6);
+
 async function lawFor(act: string): Promise<string[]> {
   const raw = act.replace(/^the\s+/i, "").replace(/,?\s*[\d০-৯]{4}$/, "").replace(/\s+/g, " ").trim();
   const name = ACT_ALIASES[raw.toLowerCase().replace(/\.$/, "")] ?? raw;
   if (name.length < 2) return [];
-  const { data } = await db.from("laws").select("slug,title,views").eq("published", true).ilike("title", `%${name}%`).order("views", { ascending: false }).limit(6);
+  const search = () => db.from("laws").select("slug,title,views,status").eq("published", true).order("views", { ascending: false }).limit(6);
+  const bangla = /[ঀ-৿]/.test(name);
+  let { data } = await search().ilike(bangla ? "title_bn" : "title", `%${oneLetter(name)}%`);
+  // The model's name for an act is often not its title word for word ("Human Trafficking Prevention Act"): every
+  // word that tells acts apart, in any order
+  if (!data?.length) {
+    const words = tellingWords(name);
+    if (words.length >= 2) ({ data } = await words.reduce((q, w) => q.ilike(bangla ? "title_bn" : "title", `%${w}%`), search()));
+  }
   return (data ?? [])
-    .sort((a, b) => Number(/amendment|সংশোধন/i.test(a.title)) - Number(/amendment|সংশোধন/i.test(b.title)) || (b.views ?? 0) - (a.views ?? 0))
+    .sort((a, b) => Number(a.status === "repealed") - Number(b.status === "repealed") || Number(/amendment|সংশোধন/i.test(a.title)) - Number(/amendment|সংশোধন/i.test(b.title)) || (b.views ?? 0) - (a.views ?? 0))
     .map((l) => l.slug);
 }
 
@@ -560,6 +578,67 @@ async function namedProvisions(provisions: NonNullable<Plan["provisions"]>): Pro
     }),
   );
   return found.flat();
+}
+
+const actOf = (c: { ref: string }) => c.ref.split("|")[0]!;
+
+/** The acts the model named, found or not by the section number it gave. */
+async function actsNamed(provisions: NonNullable<Plan["provisions"]>): Promise<string[]> {
+  const names = [...new Set(provisions.filter((p) => p.kind === "section").map((p) => p.act))].slice(0, 4);
+  return (await Promise.all(names.map(lawFor))).flatMap((slugs) => slugs.slice(0, 1));
+}
+
+/** Two words that stand together in a question, without Bangla case endings ("মানব পাচারের" → মানব পাচার). */
+export const wordPairs = (question: string) => {
+  const words = oneLetter(question).split(/[^\p{L}\p{M}]+/u).filter(Boolean).map((w) => (/[ঀ-৿]{5,}/.test(w) ? w.replace(/(?:ের|ে|কে)$/, "") : w));
+  return words.slice(1).map((w, i) => [words[i]!, w] as const).filter((p) => p.every((w) => w.length > 2)).slice(0, 5);
+};
+
+/** Without a model plan: the acts whose names hold two neighbouring words of the question. */
+export async function actsInQuestion(question: string): Promise<string[]> {
+  return (await Promise.all(wordPairs(question).map((p) => lawFor(p.join(" "))))).flatMap((slugs) => slugs.slice(0, 1));
+}
+
+const presentSchema = z.object({ sections: z.array(z.object({ law: z.number().int(), n: z.string().max(12) })).max(8) });
+
+/** The sections of the law in force that answer a question the model took to a repealed one: what it learned may be
+ * older than the law ("family court" → the 1985 Ordinance, replaced in 2023), and the new act is often in Bangla
+ * where the old was in English, so its own table of contents is read for the right sections. */
+export async function presentProvisions(question: string, acts: string[], caller: Caller): Promise<Candidate[]> {
+  const slugs = presentLaws(acts);
+  if (!slugs.length || !aiConfigured()) return [];
+  try {
+    const [{ data: laws }, ...contents] = await Promise.all([
+      db.from("laws").select("slug,title,title_bn").in("slug", slugs).eq("published", true),
+      ...slugs.map((slug) => db.from("law_sections").select("n,title").eq("law_slug", slug).order("sort_order").limit(400)),
+    ]);
+    const list = slugs.map((slug, i) => {
+      const law = laws?.find((l) => l.slug === slug);
+      return `[${i + 1}] ${law?.title ?? slug}${law?.title_bn ? ` (${law.title_bn})` : ""}\n${(contents[i]!.data ?? []).map((s) => `${s.n}. ${s.title}`).join("\n")}`;
+    });
+    const out = await tracked("assistant.present", caller, () =>
+      generateJson(
+        {
+          purpose: "assistant.present",
+          fast: true,
+          system:
+            "You are given the tables of contents of Bangladeshi acts in force and a reader's question. In \"sections\", list up to six sections that most directly answer it, best first: \"law\" is the act's number in square brackets, \"n\" the section's number exactly as listed. Leave it empty when none does.",
+          input: `Question: ${question}\n\n${list.join("\n\n")}`,
+          maxOutputTokens: 400,
+          thinking: "minimal",
+          budgetMs: 7_000,
+        },
+        presentSchema,
+      ),
+    );
+    return out.value.sections.flatMap(({ law, n }, i) => {
+      const slug = slugs[law - 1];
+      return slug && contents[law - 1]!.data?.some((s) => s.n === n) ? [{ kind: "section" as const, ref: sectionRef(slug, n), score: 0.99 - i * 0.001, spans: [] }] : [];
+    });
+  } catch (err) {
+    logger.warn({ err: (err as Error).message }, "present law not read");
+    return [];
+  }
 }
 
 /** The provisions a model named, as the catalogue's own numbers ("302", "39.1", "o:21"): only those that exist. */

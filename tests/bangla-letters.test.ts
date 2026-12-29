@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { languageOf } from "../src/modules/assistant/answer.js";
+import { tellingWords, wordPairs } from "../src/modules/assistant/rag.js";
+import { REPEALED_BY } from "../src/modules/catalogue/repealed-by.js";
 import { findLawAlias } from "../src/modules/catalogue/aliases.js";
-import { normalize, parseQuery, sourceLawName, toTsQuery } from "../src/modules/catalogue/shared.js";
+import { normalize, parseQuery, sourceLawName, presentLaws, toTsQuery } from "../src/modules/catalogue/shared.js";
 
 // "য়" typed as য + dot (phones, some keyboards) looks the same as the single character the library holds
 describe("Bangla letters typed in two parts", () => {
@@ -31,5 +34,33 @@ describe("repealed laws", () => {
   it("leave everyday names to the law in force", () => {
     expect(findLawAlias("family court act")?.slug).toBe("family-courts-act-2023");
     expect(findLawAlias("family courts ordinance 5")?.slug).toBe("family-courts-ordinance-1985");
+  });
+});
+
+describe("the law in a repealed one's place", () => {
+  it("is the one in force now, never another repealed law", () => {
+    expect(presentLaws(["family-courts-ordinance-1985", "penal-code-1860"])).toEqual(["family-courts-act-2023"]);
+    expect(presentLaws(["digital-security-act-2018", "cyber-security-act-2023"])).toEqual(["cyber-protection-act-2026"]);
+    expect(presentLaws(["family-courts-act-2023", "penal-code-1860"])).toEqual(["family-courts-act-2023"]);
+    for (const next of Object.values(REPEALED_BY)) expect(REPEALED_BY[next]).toBeUndefined();
+  });
+});
+
+describe("the language of an answer", () => {
+  it("is Bangla for a Banglish question and English for an English one", () => {
+    expect(languageOf("juya khelar shasti ki?", "en")).toBe("bn");
+    expect(languageOf("What is the punishment for gambling?", "bn")).toBe("en");
+  });
+});
+
+describe("the words that tell an act apart", () => {
+  it("leaves out the ones every act has", () => {
+    expect(tellingWords("Human Trafficking Prevention and Suppression Act")).toEqual(["Human", "Trafficking", "Prevention", "Suppression"]);
+  });
+});
+
+describe("an act looked for by a question's own words", () => {
+  it("drops the Bangla case endings", () => {
+    expect(wordPairs("মানব পাচারের শাস্তি কী?")).toEqual([["মানব", "পাচার"], ["পাচার", "শাস্তি"]]);
   });
 });
