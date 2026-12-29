@@ -3,7 +3,7 @@ import { buildPrompt, languageOf } from "../src/modules/assistant/answer.js";
 import { tellingWords, wordPairs } from "../src/modules/assistant/rag.js";
 import { REPEALED_BY } from "../src/modules/catalogue/repealed-by.js";
 import { findLawAlias } from "../src/modules/catalogue/aliases.js";
-import { normalize, parseQuery, sourceLawName, presentLaws, toTsQuery } from "../src/modules/catalogue/shared.js";
+import { normalize, parseQuery, sourceLawName, presentLaws, schedulesNamed, sectionLabel, toTsQuery } from "../src/modules/catalogue/shared.js";
 
 // "য়" typed as য + dot (phones, some keyboards) looks the same as the single character the library holds
 describe("Bangla letters typed in two parts", () => {
@@ -70,5 +70,18 @@ describe("a long section in the prompt", () => {
     const hit = { kind: "law", label: { en: "Section 36" }, context: { en: "The Narcotics Control Act, 2018" } } as never;
     expect(buildPrompt("q", [{ hit, text: `${"a".repeat(15_000)}LAST ROW` }])).toContain("LAST ROW");
     expect(buildPrompt("q", [{ hit, text: "a".repeat(30_000) }])).toContain("not shown");
+  });
+});
+
+describe("an act's schedules", () => {
+  it("are named, not numbered like sections", () => {
+    expect(sectionLabel("s1")).toEqual({ en: "First Schedule", bn: "প্রথম তপশিল" });
+    expect(sectionLabel("36").en).toBe("Section 36");
+  });
+  it("come with the section that speaks of them", () => {
+    expect(schedulesNamed("প্রথম তপশিলের ‘ক’ শ্রেণির ৫ নং ক্রমিকভুক্ত", ["s1", "s2"])).toEqual(["s1"]);
+    expect(schedulesNamed("drugs listed in the Second Schedule", ["s1", "s2"])).toEqual(["s2"]);
+    expect(schedulesNamed("তপশিলে উল্লিখিত মাদকদ্রব্য", ["s1", "s2"])).toEqual(["s1", "s2"]);
+    expect(schedulesNamed("Whoever commits theft", ["s1"])).toEqual([]);
   });
 });

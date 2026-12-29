@@ -1,6 +1,6 @@
 import { db } from "../../lib/supabase.js";
 import { notFound } from "../../lib/errors.js";
-import { blocksOf, fetchAll, fetchAllIn, statusOut, text, translationOf, type Text } from "./shared.js";
+import { blocksOf, fetchAll, fetchAllIn, statusOut, text, translationOf, type Text, scheduleNumber } from "./shared.js";
 
 // The section hub: one section number across every published law ("section 73" is the Contract Act's compensation
 // rule, the CPC's rateable distribution, the CrPC's warrants…), for the reader site's /bd/sections/<n>. Laws are
@@ -89,5 +89,5 @@ export async function sectionHub(n: string): Promise<{ n: string; total: number;
 export async function hubNumbers(): Promise<string[]> {
   const { data, error } = await db.rpc("section_hub_numbers");
   if (error) throw new Error(`Database: ${error.message}`);
-  return (data as { n: string }[]).map((r) => r.n);
+  return (data as { n: string }[]).map((r) => r.n).filter((n) => !scheduleNumber(n));
 }

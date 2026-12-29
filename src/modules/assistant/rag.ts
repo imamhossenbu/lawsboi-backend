@@ -5,7 +5,7 @@ import { tracked, type Caller } from "../../lib/ai/usage.js";
 import { logger } from "../../lib/logger.js";
 import { webSearch } from "../../lib/ai/web.js";
 import { db } from "../../lib/supabase.js";
-import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text, sourceLawName, oneLetter, presentLaws } from "../catalogue/shared.js";
+import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text, sourceLawName, oneLetter, presentLaws, schedulesNamed } from "../catalogue/shared.js";
 import { intlHitOf, type IntlRow } from "./intl.js";
 import { provisionText, ruleRef, sectionRef, type ChunkKind } from "./chunking.js";
 import { retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
@@ -438,7 +438,8 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
   const pinnedItems = items.filter((x) => x.c.pinned);
   const rest = items.filter((x) => !x.c.pinned);
   const order = await rerank(question, earlier, rest.map((x) => x.l), caller);
-  const kept = [...pinnedItems, ...order.map((i) => rest[i]!)].slice(0, KEEP);
+  const chosen = [...pinnedItems, ...order.map((i) => rest[i]!)].slice(0, KEEP);
+  const kept = [...chosen, ...(await schedulesOf(chosen))];
   logger.debug({ kept: kept.map((x) => `${x.l.hit.label.en} · ${x.l.hit.context.en}`.slice(0, 60)) }, "rag kept");
   // The answer lists laws, then cases, then international items; the refs follow the same order. The rules of an
   // Order the reader named come first, by rule number
@@ -459,6 +460,24 @@ export async function retrieveWithRag(question: string, scope: Scope, lang: Lang
     answer: { query: question, scope, laws: laws.map((x) => x.l.hit), cases: cases.map((x) => x.l.hit), intl: intl.map((x) => x.l.hit), ...(web.length && { web: web.map((w) => w.hit) }) },
     refs: [...ordered.map((x) => x.l.ref), ...web.map((w) => w.ref)],
   };
+}
+
+/** The schedules the chosen sections speak of: a table that punishes "any drug in serial 5 of class A of the First
+ * Schedule" can't be read without it. Two at most. */
+async function schedulesOf(chosen: { c: Candidate; l: Loaded }[]) {
+  const sections = chosen.filter((x) => x.c.kind === "section");
+  const slugs = [...new Set(sections.map((x) => x.c.ref.split("|")[0]!))];
+  if (!slugs.length) return [];
+  const { data } = await db.from("law_sections").select("law_slug,n").in("law_slug", slugs).like("n", "s%").order("n");
+  if (!data?.length) return [];
+  const have = new Set(sections.map((x) => x.c.ref));
+  const refs = sections.flatMap((x) => {
+    const slug = x.c.ref.split("|")[0]!;
+    return schedulesNamed(x.l.excerpt, data.filter((d) => d.law_slug === slug).map((d) => d.n)).map((n) => sectionRef(slug, n));
+  });
+  const cands: Candidate[] = [...new Set(refs)].filter((r) => !have.has(r)).slice(0, 2).map((ref) => ({ kind: "section", ref, score: 0.5, spans: [] }));
+  const loaded = await loadSections(cands);
+  return cands.flatMap((c) => (loaded.get(key(c.kind, c.ref)) ? [{ c, l: loaded.get(key(c.kind, c.ref))! }] : []));
 }
 
 /** A question about something the library can't hold yet: the latest, this year's, a new amendment or law. */
@@ -676,10 +695,10 @@ export const MAX_LAW_CHARS = 24_000;
 export async function sourceText(ref: SourceRef, fallback: string): Promise<string> {
   if (ref.kind === "web") return ref.text;
   if (ref.kind === "section") {
-    const { data } = await db.from("law_sections").select("title,body,translation").eq("law_slug", ref.lawSlug).eq("n", ref.n).maybeSingle();
+    const { data } = await db.from("law_sections").select("title,body,translation,explanation").eq("law_slug", ref.lawSlug).eq("n", ref.n).maybeSingle();
     if (!data) return fallback;
     const tr = (data.translation as { b?: string[] } | null)?.b?.join("\n");
-    return [data.title, provisionText(data.body), tr ? `(Translation)\n${tr}` : ""].filter(Boolean).join("\n");
+    return [data.title, provisionText(data.body), tr ? `(Translation)\n${tr}` : "", data.explanation ? `(Explanation, not part of the act)\n${data.explanation}` : ""].filter(Boolean).join("\n");
   }
   if (ref.kind === "rule") {
     const { data: order } = await db.from("law_orders").select("id").eq("law_slug", ref.lawSlug).eq("n", ref.orderN).maybeSingle();
