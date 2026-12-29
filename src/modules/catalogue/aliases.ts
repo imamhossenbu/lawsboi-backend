@@ -4,6 +4,8 @@
 // provision. Names are matched as whole words after `prepareForAliases` (lower case, ASCII digits, the dots of
 // "Cr.P.C." taken out); a Bangla word may carry a possessive ending ("সংবিধানের", "দণ্ডবিধির").
 
+import { oneLetter } from "./shared.js";
+
 export interface LawAlias {
   slug: string;
   names: string[];
@@ -40,6 +42,16 @@ export const LAW_ALIASES: LawAlias[] = [
   { slug: "muslim-family-laws-ordinance-1961", names: ["mflo", "muslim family laws ordinance", "muslim family law ordinance", "muslim family law", "muslim family laws", "মুসলিম পারিবারিক আইন অধ্যাদেশ", "মুসলিম পারিবারিক আইন"] },
   { slug: "transfer-of-property-act-1882", names: ["tp act", "tpa", "transfer of property act", "transfer of property", "sompotti hostantor ain", "সম্পত্তি হস্তান্তর আইন"] },
   { slug: "digital-security-act-2018", names: ["dsa", "digital security act", "digital nirapotta ain", "ডিজিটাল নিরাপত্তা আইন"] },
+  { slug: "police-act-1861", names: ["police act", "police ain", "পুলিশ আইন"] },
+  { slug: "dhaka-metropolitan-police-ordinance-1976", names: ["dmp", "dmp ordinance", "dmpo", "dmp act", "dhaka metropolitan police ordinance", "dhaka metropolitan police", "ডিএমপি", "ডিএমপি অধ্যাদেশ", "ডিএমপি আইন", "ঢাকা মহানগরী পুলিশ অধ্যাদেশ", "ঢাকা মহানগর পুলিশ", "ঢাকা মেট্রোপলিটন পুলিশ", "ঢাকা মেট্রোপলিটন পুলিশ অধ্যাদেশ"] },
+  { slug: "chittagong-metropolitan-police-ordinance-1978", names: ["cmp", "cmp ordinance", "chittagong metropolitan police ordinance", "chattogram metropolitan police", "সিএমপি", "সিএমপি অধ্যাদেশ"] },
+  { slug: "khulna-metropolitan-police-ordinance-1985", names: ["kmp", "kmp ordinance", "khulna metropolitan police ordinance", "কেএমপি", "কেএমপি অধ্যাদেশ"] },
+  { slug: "village-courts-act-2006", names: ["village court act", "village courts act", "gram adalat", "gram adalat ain", "gramadalat", "গ্রাম আদালত", "গ্রাম আদালত আইন"] },
+  { slug: "local-government-union-parishad-act-2009", names: ["union parishad act", "union porishod", "union porishod ain", "up act", "ইউনিয়ন পরিষদ আইন"] },
+  { slug: "local-government-pourashava-act-2009", names: ["pourashava act", "paurashava act", "pouroshova ain", "municipality act", "পৌরসভা আইন"] },
+  { slug: "local-government-city-corporation-act-2009", names: ["city corporation act", "city corporation ain", "সিটি কর্পোরেশন আইন", "সিটি করপোরেশন আইন"] },
+  { slug: "upazila-parishad-act-1998", names: ["upazila parishad act", "upojela porishod ain", "উপজেলা পরিষদ আইন"] },
+  { slug: "zila-parishad-act-2000", names: ["zila parishad act", "jela porishod ain", "জেলা পরিষদ আইন"] },
   { slug: "limitation-act-1908", names: ["limitation act", "limitation", "tamadi ain", "tamadi", "তামাদি আইন", "তামাদি"] },
   { slug: "registration-act-1908", names: ["registration act", "registration ain", "রেজিস্ট্রেশন আইন", "নিবন্ধন আইন"] },
   { slug: "family-courts-ordinance-1985", names: ["family courts ordinance", "family court ordinance", "fco", "paribarik adalot", "পারিবারিক আদালত অধ্যাদেশ", "পারিবারিক আদালত আইন"] },
@@ -87,7 +99,7 @@ const BN_ENDINGS = ["", "র", "ের", "এর", "ে", "য়"];
 
 /** Lower case, ASCII digits, the dots of "Cr.P.C." / "c.p.c." taken out (but not of "s.302" or "o.39"). */
 export function prepareForAliases(query: string): string {
-  return query
+  return oneLetter(query)
     .toLowerCase()
     .replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)))
     .replace(/\b([a-z]{1,2})\.(?=[a-z]\b|[a-z]\.)/g, "$1")
@@ -319,7 +331,7 @@ const SUBJECT_NAMES: { subject: string; names: string[] }[] = [
   },
 ];
 // Words a subject is asked for with or without: "all land laws", "bangladesh er jomir ain", "ভূমি সংক্রান্ত সকল আইন"
-const SUBJECT_FILLER = new Set(["the", "all", "every", "of", "in", "bangladesh", "bd", "law", "laws", "act", "acts", "ain", "aine", "related", "list", "er", "সব", "সকল", "সমস্ত", "আইন", "আইনসমূহ", "আইনগুলো", "সমূহ", "বাংলাদেশের", "সংক্রান্ত", "বিষয়ক", "তালিকা"]);
+const SUBJECT_FILLER = new Set(["the", "all", "every", "of", "in", "bangladesh", "bd", "law", "laws", "act", "acts", "ain", "aine", "related", "list", "er", "সব", "সকল", "সমস্ত", "আইন", "আইনসমূহ", "আইনগুলো", "সমূহ", "বাংলাদেশের", "সংক্রান্ত", "বিষয়ক", "তালিকা"].map(oneLetter));
 const SUBJECT_WORDS = new Map(SUBJECT_NAMES.flatMap((s) => s.names.flatMap((n) => tokens(prepareForAliases(n)).filter((w) => !SUBJECT_FILLER.has(w)).map((w) => [w, s.subject] as const))));
 
 /** The subject a query names and nothing else ("land law", "ভূমি আইন", "all land laws" → "land"), or null. */

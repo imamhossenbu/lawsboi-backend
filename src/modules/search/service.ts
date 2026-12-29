@@ -4,7 +4,7 @@ import { listCases } from "../catalogue/cases.service.js";
 import { editDistance, findIntlAlias, findLawAlias, findSubject, LAW_ALIASES, TOPICS, typosAllowed } from "../catalogue/aliases.js";
 import { SUBJECTS } from "../catalogue/laws.service.js";
 import { misspeltWords, searchLaws, subjectActs } from "../catalogue/search.service.js";
-import { bnDigits, normalize, parseQuery, type Text } from "../catalogue/shared.js";
+import { bnDigits, normalize, parseQuery, type Text, oneLetter } from "../catalogue/shared.js";
 
 // The reader site's global search: one query, the best few of each kind — laws, provisions (sections, Orders,
 // Rules), judgments and help articles — for the dropdown under the top bar. Each kind is searched the way its own
@@ -48,7 +48,7 @@ async function words(): Promise<string[]> {
   const rows = unwrap(await db.from("laws").select("title,title_bn").eq("published", true).limit(5000));
   const all = new Set<string>();
   const add = (text: string | null) => {
-    for (const w of (text ?? "").toLowerCase().split(/[^\p{L}\p{M}]+/u)) if (w.length >= 4) all.add(w);
+    for (const w of oneLetter(text ?? "").toLowerCase().split(/[^\p{L}\p{M}]+/u)) if (w.length >= 4) all.add(w);
   };
   rows.forEach((r) => (add(r.title), add(r.title_bn)));
   LAW_ALIASES.forEach((a) => a.names.forEach(add));
