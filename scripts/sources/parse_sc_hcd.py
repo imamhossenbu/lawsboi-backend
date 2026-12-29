@@ -5,12 +5,13 @@ Same list and output shape as parse_sc_site.py (the Appellate Division), in <out
 <out>/sc-hcd-texts.json.gz ({slug: paragraphs}: thousands of texts, so one file) and <out>/sc-hcd-report.json. What differs: the kinds of case, counsel named before the side
 they appear for, the bench often after the dates, the author's name in place of a JUDGMENT heading, and judgments
 written wholly in Bangla (record language "bn"; their case number and parties come from the court's list)."""
-import collections, datetime, glob, gzip, json, os, re, sys
+import collections, datetime, difflib, glob, gzip, json, os, re, sys
 from multiprocessing import Pool
 
 import pymupdf
 
 import parse_sc_site as site
+from bangla_fonts import tidy
 from judgment_text import case_type, clean, extract_citations, extract_laws, to_iso
 from pdf_lines import keyboards, page_lines, to_paragraphs
 
@@ -58,10 +59,14 @@ PAGE = re.compile(r"\W*Page\s*[#|:]?\s*(?:No\.?\s*)?\d+(?:\s*of\s*\d+)?\W*", re.
 INTERIM = re.compile(r"records?\s+be\s+called\s+for|calls?\s+for\s+the\s+(?:lower\s+court\s+)?records?|will\s+be\s+heard|let\s+a\s+rule|rule\s+be\s+issued|usual\s+notices?|pending\s+(?:disposal|hearing)|detailed\s+judge?ment\s+(?:shall|will)\s+follow", re.I)
 DECIDED = re.compile(r"\b(?:rules?|appeals?|applications?|petitions?|revisions?|references?|suit|case)\b[^.]{0,120}\b(?:is|are|be|being|stands?)\b[^.]{0,80}\b(?:discharged|absolute|dismissed|allowed|disposed|rejected|accepted|answered|quashed|abated)|খারিজ|মঞ্জুর|নিষ্পত্তি|চূড়ান্ত", re.I)
 TODAY = datetime.date.today().isoformat()
-WORDS, KNOWN = set(), set()
+WORDS, KNOWN, JUDGES = set(), set(), []
+# A paragraph of the heading (court, counsel, sides), not of the judgment
+FORMAL = re.compile(r"^\W*IN\s+THE\s+SUPREME\s+COURT|^\s*(?:-{2,}|\.{2,}|…|=)|^\W*(?:বাংলাদেশ সুপ্রীম কোর্ট|উপস্থিত)|^\W*(?:Writ\s+Petition|Civil\s+Revision|Criminal\s+Appeal|First\s+Appeal)\s+No\.?\s*\d+\s+of\s+\d{4}\s+with\b|^.{0,60}\bFor\s+the\s+(?:petitioners?|respondents?|appellants?|opposite)\b.{0,60}\b(?:Mr|Ms|Mrs)\.|^.{0,60}\b(?:D\.?A\.?G|A\.?A\.?G)\b\.?,?\s+with\b", re.I)
 
 
-def start(known, words):
+def start(known, words, judges=()):
+    """`judges`: names seen on many benches, longest first."""
+    JUDGES.extend(judges)
     KNOWN.update(known)
     WORDS.update(words)
 
@@ -198,7 +203,7 @@ def parties_of(listed):
     return tidy(a), tidy(b)
 
 
-ODD = re.compile(rf"\.\.|\d{{4}}|:|_|Advocate|\b(?:Petitioner|Appellant|Respondent|Opposite|Versus|Appeal No|Petition No)", re.I)
+ODD = re.compile(rf"\.\.|\d{{4}}|(?<![মোছা]):|_|Advocate\s+with|\bMr\.?.*Advocate|\b(?:Petitioner|Appellant|Respondent|Opposite|Versus|Appeal No|Petition No)", re.I)
 
 
 def bn_date(text):
@@ -207,6 +212,66 @@ def bn_date(text):
     found += [(m.start(), f"{m[3]}-{BN_MONTHS[m[2]]:02d}-{int(m[1]):02d}") for m in re.finditer(rf"(\d{{1,2}})\s*(?:ই|লা|রা|ঠা|শে|এ)?\s*({'|'.join(BN_MONTHS)})\s*,?\s*((?:19|20)\d\d)", t) if 1 <= int(m[1]) <= 31]
     found += [(m.start(), f"{m[3]}-{BN_MONTHS[m[1]]:02d}-{int(m[2]):02d}") for m in re.finditer(rf"({'|'.join(BN_MONTHS)})\s*(\d{{1,2}})\s*,\s*((?:19|20)\d\d)", t) if 1 <= int(m[2]) <= 31]
     return max(found)[1] if found else None
+
+
+def last_date(text):
+    """As the Appellate Division's, and "the 10th of August, 2023", "22nd Day of July 2025"."""
+    return site.last_date(re.sub(r"(\d)\s*(st|nd|rd|th)?\s*(?:days?\s*)?of\s+(?=[A-Z][a-z]+)", lambda m: f"{m[1]}{m[2] or ''} day of ", text, flags=re.I))
+
+
+MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+DAY = re.compile(r"(?P<d>\d{1,2})\W{0,2}(?:st|nd|rd|th|h)?\W*(?:days?\b)?\W*(?:[o0]f)?\W*(?P<m>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\W*(?P<y>\d{2,5})|(?P<d2>\d{1,2})\s*[.,/\-]+\s*(?P<m2>\d{1,2})\s*[.,/\- ]*(?P<y2>\d{2,5})", re.I)
+
+
+def typed_date(text, after, before):
+    """The date of the judgment as typed, slips included ("The17th ofJune, 2026", "02.072026", "20.02.250"). A year that can't be is
+    read as the one that puts the day after the last hearing and before the upload, when there is only one."""
+    for m in DAY.finditer(text):
+        month = MONTHS[m["m"].lower()] if m["m"] else int(m["m2"])
+        d, y = int(m["d"] or m["d2"]), m["y"] or m["y2"]
+        if not (1 <= month <= 12 and 1 <= d <= 31):
+            continue
+        fits = lambda iso: (after or "1972") <= iso <= before
+        given = f"{y if len(y) == 4 else '20' + y if len(y) == 2 else 0}-{month:02d}-{d:02d}"
+        if fits(given):
+            return given
+        if after:
+            years = [iso for iso in (f"{k}-{month:02d}-{d:02d}" for k in range(int(after[:4]), int(before[:4]) + 1)) if fits(iso)]
+            if len(years) == 1:
+                return years[0]
+    return None
+
+
+def uploaded(e):
+    m = re.fullmatch(r"(\d\d)-([A-Z]{3})-(\d\d)", e.get("up") or "")
+    # a judgment given over two days was put up on the first of them
+    return str(datetime.date(2000 + int(m[3]), MONTHS[m[2].lower()], int(m[1])) + datetime.timedelta(days=3)) if m else TODAY
+
+
+def same_name(a, b):
+    """One person or company, spelled or shortened differently."""
+    a, b = (re.sub(r"\b(?:mr|mrs|ms|md|mohammad|mohammed|most|mst|the|and|others?|another|advocate|justice|j)\b|[^a-z\u0980-\u09ff ]", " ", x.lower()).split() for x in (a, b))
+    if not a or not b:
+        return False
+    return difflib.SequenceMatcher(None, "".join(a), "".join(b)).ratio() > 0.8 or difflib.SequenceMatcher(None, "".join(a[:3]), "".join(b[:3])).ratio() > 0.85
+
+
+def author_by_agreement(lines, judges):
+    """Two judges, and one of them only agrees at the end: the other wrote it."""
+    if len(judges) != 2:
+        return None
+    tail = [clean(l["text"]) for l in lines[-14:]]
+    for i, t in enumerate(tail):
+        if not re.search(r"\bI\s+agree\b", t, re.I):
+            continue
+        own = re.sub(r"\bI\s+agree\b.*", "", t, flags=re.I)
+        # "X, J: / I agree." or "I agree / ...... / (X, J.)"
+        near = [own] if re.search(r"[A-Za-z]{3}", own) else ([tail[i - 1]] if i and re.search(r"\bJ\W*[:;]\W*$", tail[i - 1]) else [x for x in tail[i + 1 :] if re.search(r"[A-Za-z]{3}", x)][:1])
+        for x in near:
+            who = [k for k, j in enumerate(judges) if same_name(re.sub(r"\W*\bJ\b\W*$", "", x), j[8:] if j.startswith("Justice ") else j)]
+            if len(who) == 1:
+                return judges[1 - who[0]]
+    return None
 
 
 def valid(iso, year):
@@ -228,7 +293,11 @@ def undouble(lines):
 
 def author_of(t):
     """The match for "Md. Toufiq Inam, J:" — but not for a judge of the bench or counsel ("Mr. J.R. Khan Robin, DAG")."""
-    return None if re.match(r"^\W*(?:Mr|Mrs|Ms|Dr|Miss|Justice|Madam)\b", t, re.I) else site.AUTHOR.match(t) or AUTHOR.match(t)
+    if re.match(r"^\W*(?:Mr|Mrs|Ms|Dr|Miss|Justice|Madam|And|Mou[zj]a|District|Dist|Village|Vill)\b", t, re.I):
+        return None
+    m = site.AUTHOR.match(t) or AUTHOR.match(t)
+    # "Kumarimara, J. L. No. 33" is a parcel of land, "Mr. Justice J.N. Deb" a name cut at its initials
+    return None if m and (re.match(r"\s*L\b", t[m.end():]) or re.search(r"\bJustice$", m[1].strip())) else m
 
 
 def one_name(records):
@@ -252,6 +321,27 @@ def one_name(records):
         a = r.get("author", "")
         if a.endswith(", J"):
             r["author"] = f"{best.get(key(a[:-3]), a[:-3])}, J"
+
+
+def corrected(record, notes, fixes):
+    """What was read by hand from the judgment's own heading (sc-hcd-fixes.json)."""
+    fix = fixes.get(record["slug"])
+    if not fix:
+        return notes
+    settled = {"parties": "partiesUnsure", "date": "noDate", "judges": "noBench", "caseNo": "caseNoDiffers"}
+    for k in ("parties", "date", "judges", "author", "caseNo"):
+        if k in fix:
+            record[k] = fix[k]
+            notes = [n for n in notes if n != settled.get(k) and not (k == "date" and n in ("hearingDateOnly", "datesDiffer")) and not (n == "noAuthor" and (k == "author" or k == "judges" and len(fix[k]) > 1))]
+    notes = notes + [n for n in fix.get("still", []) if n not in notes]  # what no reading could mend
+    if "date" in fix:
+        record["dateKnown"] = True
+    if "caseNo" in fix:
+        kind, n, year = re.match(r"(.+?) No\. (\d+) of (\d{4})", fix["caseNo"]).groups()
+        record["citation"], record["type"] = site.cite(fix["caseNo"], kind, n, int(year)), case_type(fix["caseNo"], "")
+    a, b = record["parties"]["appellant"], record["parties"]["respondent"]
+    record["title"] = f"{a} {'বনাম' if BANGLA.search(a) and BANGLA.search(b) else 'v.'} {b}" if a and b else record["title"]
+    return notes
 
 
 def read(e):
@@ -289,7 +379,9 @@ def parse(e):
         by = None
     if at is not None and not after(at):
         at = None
-    marks = [i for i, t in enumerate(texts[:75]) if re.search(r"Date\s+of\s+(?:hearing|judge?ment|order)|Judge?ment\s+(?:delivered\s+)?on|^\W*Heard\b.{0,40}\d|^\W*Heard\s+(?:on|and\s+judge?ment)\b|^\W*The\s+\d+\w*\s+(?:day\s+of\s+)?\w+,?\s*(?:19|20)\d\d\W*$|(?:শুনানি|শুনানী|রায়|আদেশ).{0,30}(?:তারিখ|তাং)|^\W*তারিখ", t, re.I)]
+    if in_bangla and at is not None and sum(size[:at]) > 0.15 * sum(size):  # "আদেশ" over the lower court's order, quoted
+        at = None
+    marks = [i for i, t in enumerate(texts[:75]) if not (in_bangla and re.search(r"কর্তৃক|বিরুদ্ধ|মোতাবেক|আদেশে|তারিখে(?!র)|থানা", t)) and re.search(r"Date\s+of\s+(?:hearing|judge?ment|order)|Judge?ment\s+(?:delivered\s+)?on|^\W*Heard\b.{0,40}\d|^\W*Heard\s+(?:on|and\s+judge?ment)\b|^\W*The\s+\d+\w*\s+(?:day\s+of\s+)?\w+,?\s*(?:19|20)\d\d\W*$|(?:শুনানি|শুনানী|রায়|আদেশ).{0,30}(?:তারিখ|তাং)|^\W*তারিখ", t, re.I)]
     choices = [x for x in (at + 1 if at is not None else None, by) if x is not None]
     if choices:
         end = min(choices)
@@ -315,6 +407,9 @@ def parse(e):
         count = max(0, count - len(p))
     paras = to_paragraphs(body, WORDS)
     author = None
+    if by is not None and not in_bangla:  # its line may have run on into the first paragraph
+        name = re.sub(r"^(?:(?:Mr|Ms|Mrs|Madam)\.?\s+)?Justice\s+", "", clean(author_of(clean(texts[by])).group(1))).strip(" .,")
+        author = f"{name.title() if name.isupper() else name}, J"
     for i, p in enumerate(paras[:3]):
         m = author_of(p) or in_bangla and re.match(r"^\W*(বিচারপতি\s.{4,60}?)\s*(?<!মো)(?<!মু)(?<!ডা)[:ঃ](?=\W|$)\W*", p)
         if m:
@@ -327,7 +422,7 @@ def parse(e):
     while len(paras) > 1 and (re.fullmatch(tail, paras[-1], re.I) or SIGNED.match(paras[-1]) or re.fullmatch(r"\W*(?:Next\s+)?Page\b[\s\d\W]*(?:of[\s\d]*)?", paras[-1], re.I) or len(paras[-1]) < 90 and re.search(r"words?[-\s]*\d+|B\.?\s?O\.?\b|Bench\s+Officer|^\W*(?:Mr\.|Md\.)?[\w. ]{3,30}[/,-]\s*(?:B\.?O|A\.?B\.?O)?\W*$|^\(?\W*(?:Mr\.?\s*)?Justice\b", paras[-1], re.I)):
         paras.pop()
     paras = [re.sub(r"\s*\b[A-Z]:\\[^\n]{3,160}?\.(?:docx?|rtf)\b|\s*[^.]{0,80}\.docx? Directory:.*$", "", p) for p in paras if re.search(r"\w", p)]
-    if in_bangla and len(paras) > 1 and re.fullmatch(r"(?:বিচারপতি\s+)?[\u0980-\u09ff.() ]{5,45}[:ঃ]", paras[0]):
+    if in_bangla and len(paras) > 1 and re.fullmatch(r"(?!উপস্থিত)(?:বিচারপতি\s+)?[\u0980-\u09ff.() ]{5,45}[:ঃ]", paras[0]):
         author = re.sub(r"^(?:বিচারপতি\s+)?", "বিচারপতি ", paras.pop(0).strip(" :ঃ"))
     full = " ".join(paras)
     if not paras or len(full) < 400:
@@ -342,9 +437,9 @@ def parse(e):
     if in_bangla:
         judges = []
         for t in texts[: max(end, 40)]:
-            m = re.match(r"^\W*(?:মাননীয়\s+)?(?:বিচারপতি|বিচারক)\s*[:ঃ]?\s*((?:জনাব|মিসেস|মিস|বেগম|মোঃ|মো:|এস|কে|সৈয়দ|শেখ|[\u0980-\u09ff]).{3,50}?)\W*(?:এবং|ও)?\W*$", clean(t))
-            if m and not re.search(r"[:ঃ]\W*$", t) and f"বিচারপতি {m[1]}" not in judges:
-                judges.append(f"বিচারপতি {m[1]}")
+            m = re.match(r"^\W*(?:মাননীয়\s+)?(?:বিচারপতি|বিচারক)\s*[:ঃ]?\s*((?:জনাব|মিসেস|মিস|বেগম|মোঃ|মো:|এস|কে|সৈয়দ|শেখ|[\u0980-\u09ff]).{3,50}?[\u0980-\u09e3]?)[^\w\u0980-\u09ff]*(?:এবং|ও)?[^\w\u0980-\u09ff]*$", clean(t))
+            if m and not re.search(r"[:ঃ]\W*$", t) and m[1].replace("জনাব ", "") not in (j[9:].replace("জনাব ", "") for j in judges):
+                judges.append(f"বিচারপতি {m[1]}".replace("মCনুল", "মঈনুল"))
         judges = judges[:4]
         # the heading alone: the judgment opens with the date of the lower court's
         dated = [i for i, t in enumerate(texts[: end or 40]) if len(t) < 70 and re.search(r"(?:রায়|আদেশ|শুনানি|শুনানী).{0,25}(?:তারিখ|তাং|[:ঃ])|^\W*তারিখ|প্রদান\s*[:ঃ]", t) and not re.search(r"কর্তৃক|বিরুদ্ধ|নিম্ন|মোকদ্দমা|মামলা", t)]
@@ -352,28 +447,74 @@ def parse(e):
         heard, signed, advocates = "", None, []
     else:
         judges = bench_of(searched)
+        exact = r"Judge?ment\s*(?:and\s+order\s*)?(?:is\s+|was\s+)?(?:delivered\s*|passed\s*|pronounced\s*)?(?:on\b|dated|:)|Dates?\s+of\s+(?:pronouncement|delivery|judge?ment)"
         label = r"Dates?\s+of\s+(?:hearing\s*(?:and|&)\s*)?(?:pronouncement|delivery\s+of\s+)?\s*(?:judge?ment|order|delivery)|Judge?ment\s*(?:and\s+order\s*)?(?:is\s+|was\s+)?(?:delivered\s*|passed\s*|pronounced\s*)?(?:on\b|dated|:)|^\W*(?:Heard\s+(?:and|&)\s+)?(?:Judge?ment|Order)\b"
-        judged = site.last_date(site.field([t for t in searched if not re.search(r"passed\s+by|against", t, re.I)], label))
+        own = [t for t in searched if not re.search(r"passed\s+by|against", t, re.I)]
+        judged = next((d for d in (last_date(site.field(own, x)) for x in (exact, label)) if valid(d, year)), None)
         if not valid(judged, year):
-            alone = [site.last_date(t) for t in searched if re.fullmatch(r"\W*(?:Dated?\W*)?(?:The\s+)?\d{1,2}\W?(?:st|nd|rd|th)?\W+(?:day\s+of\s+)?(?:[A-Z][a-z]+|\d{1,2})\W+(?:19|20)\d\d\W*", clean(t), re.I)]
+            alone = [last_date(t) for t in searched if re.fullmatch(r"\W*(?:Dated?\W*)?(?:The\s+)?\d{1,2}\W?(?:st|nd|rd|th)?\W+(?:(?:day\s+)?of\s+)?(?:[A-Z][a-z]+|\d{1,2})\W+(?:19|20)\d\d\W*", clean(t), re.I)]
             judged = next((d for d in reversed(alone) if valid(d, year)), None)
         heard = re.sub(r"^\W*(?:(?:and|&)?\s*judge?ment|and|on)?\W*", "", site.field(searched, r"Dates?\s+of\s+hearing|^\W*Heard\b(?:\s+on)?"), flags=re.I)
-        signed = site.last_date(re.sub(r"\b(?:dated|on)\s+(?:the\s+)?\d.{0,22}?\d{4}", " ", " ".join(l["text"] for l in lines[-6:]), flags=re.I))
+        signed = next((last_date(t) for t in (clean(l["text"]) for l in reversed(lines[-8:])) if re.fullmatch(r"\W*(?:Dated?|Dhaka)?\W*(?:the\s+)?\d{1,2}\W?(?:st|nd|rd|th)?\W+(?:(?:day\s+)?of\s+)?(?:[A-Z][a-z]+|\d{1,2})\W+(?:19|20)\d\d\W*", t, re.I)), None)
         advocates = counsel_of(head)
     if not judges and author:
         judges = [author] if BANGLA.search(author) else [f"Justice {author[:-3]}"]
-    date = next((d for d in (judged, signed, site.last_date(heard)) if valid(d, year)), None)
+    if not judges and not in_bangla:  # beside the counsel's names, or only under the judgment
+        judges = [f"Justice {j}" for j in JUDGES if re.search(rf"Justice\s+{re.escape(j)}\b", flat)][:3]
+        if not judges:
+            for t in (clean(l["text"]) for l in lines[-8:]):
+                m = re.fullmatch(r"\W*(?:(?:Mr|Ms|Mrs)\.?\s*)?(?:Justice\s+)?([A-Z][A-Za-z.\s'\-]{5,45}?)\s*,?\s*J?\W*", t)
+                j = m and next((j for j in JUDGES if same_name(m[1], j)), None)
+                if j and f"Justice {j}" not in judges:
+                    judges.append(f"Justice {j}")
+    if not author and not in_bangla:  # "Syed Mahmud Hossain J," at the head of the text
+        for t in map(clean, texts[:75]):
+            m = re.match(r"^\W*(?:Mr\.?\s+|Ms\.?\s+)?((?:Md\.|[A-Z])[A-Za-z.\s'’\-]{4,45}?)\s*,?\s*J\W*$", t)
+            j = m and next((j for j in judges if same_name(m[1], j[8:])), None)
+            if j and not re.match(r"^\W*\(", t):
+                author = f"{j[8:]}, J"
+                break
+    if not author:
+        other = author_by_agreement(lines, judges)
+        author = other and (f"{other[8:]}, J" if other.startswith("Justice ") else other)
+    until = uploaded(e)
+    if texts:
+        run = clean(" ".join(searched))
+        said = re.search(r"\bHeard\b(.*)", run, re.I)
+        headed, said = bool(said), said.group(1)[:420] if said else run
+        # "Heard on 16.01.2024 and Judgment / on: 17.01.2024": the label and its date on two lines
+        at_label = re.search(r"\bJudge?ment\W*(?:and\s+order\W*)?(?:is\W*|was\W*)?(?:delivered|passed|pronounced)?\W*(?:on\b|dated)?\W*(?:the\s*)?(?=\d)", said, re.I)
+        if at_label and not headed and not re.match(r"J\w+\W*(?:on\b|delivered|$)", at_label.group(0)) or at_label and re.search(r"\b(?:the|impugned|said|above|by|against|(?<!Date )of)\W*$", said[: at_label.start()], re.I):  # the lower court's
+            at_label = None
+        last_heard = last_date(said[: at_label.start()]) if at_label else None
+        if at_label:
+            own = typed_date(said[at_label.end() : at_label.end() + 32], last_heard, until)
+            judged = own if own and (not valid(judged, year) or judged > until or last_heard and judged <= last_heard) else judged
+        if not valid(judged, year):  # an order sheet: the day stands in the margin, before the counsel or the bench
+            margin = [m[1] for t in map(clean, texts[:25]) if (m := re.match(r"^\W*(?:Order\s+)?(?:Dated?\W*(?:on\W*)?)?(?:The\s+)?(\d{1,2}\.\d{1,2}\.\d{4}|\d{1,2}(?:st|nd|rd|th)\s+[A-Z][a-z]+,?\s*\d{4})(?=\W*$|\s+(?:Mr|Ms|Mrs|Dr|Present|Heard|None|No\s+one)\b)", t))]
+            days = {d for d in (typed_date(x, None, until) for x in margin) if d and (datetime.date.fromisoformat(until) - datetime.date.fromisoformat(d)).days < 400}
+            judged = days.pop() if len(days) == 1 else judged
+    date = next((d for d in (judged, signed, last_date(heard)) if valid(d, year)), None)
 
     appellant, respondent = parties_of(e["parties"])
     from_heading = not respondent or not appellant or differs or bool(re.search(r"instructed\s+by", e["parties"], re.I))
     if from_heading and not in_bangla:
         own = header_parties(top[: max(end, 45)])
+        listed = (appellant, respondent)
+        # the same people as in the court's list: only its number is wrong, and the judgment's own stands
+        if own and differs and any(same_name(x, y) for x, y in zip(parties_of(f"{own[0]} Versus {own[1]}"), listed)):
+            differs = False
+        elif own and differs:
+            differs = False if all(len(re.findall(r"[A-Za-z]", x)) > 3 for x in own) and not ODD.search(" ".join(parties_of(f"{own[0]} Versus {own[1]}"))) else differs
         if own:
             appellant, respondent = parties_of(f"{own[0]} Versus {own[1]}")
     if re.search(r"^\W*[A-Za-z. ()]+\d+\s*/\s*\d{4}\W*$", appellant):  # the list repeats the case number
         appellant = ""
     appellant, respondent = (x if len(re.findall(r"\w", x)) > 2 else "" for x in (appellant, respondent))
     desc = re.sub(r"^(?:[o•·*-]\s+)+(?=\S)", "", clean(re.sub(r"[\uf000-\uf8ff]", " ", e["desc"])))
+    paras = [tidy(p, KNOWN, WORDS) for p in paras]
+    while len(paras) > 1 and re.fullmatch(r"\W*And\W*", paras[-1], re.I):  # between the two signatures
+        paras.pop()
     broken = [i for i, p in enumerate(paras) if len(site.JUNK.findall(p)) > max(2, 0.02 * len(p))]
     junk = bool(broken) and sum(len(paras[i]) for i in broken) > 0.25 * len(full)
     if junk:
@@ -388,14 +529,15 @@ def parse(e):
         "judges": judges, **({"author": author} if author else {"author": f"{judges[0][8:]}, J"} if len(judges) == 1 and not in_bangla else {"author": judges[0]} if len(judges) == 1 else {}),
         "type": case_type(case_no, ""), "keywords": [], "parties": {"appellant": appellant, "respondent": respondent},
         "petition": bool(re.search("Petition|Revision|Case|Rule", kind)), "advocates": advocates, "laws": extract_laws(full), "citationsReferred": extract_citations(full, case_no),
-        "excerpt": site.clip(desc) if len(desc) > 60 and not site.JUNK.search(desc) and not order.match(desc) else site.clip(next((p for p in paras if len(p) > 120), paras[0]), 420),
+        "excerpt": site.clip(desc) if len(desc) > 60 and not site.JUNK.search(desc) and not order.match(desc) else site.clip(next((p for p in paras if len(p) > 120 and not FORMAL.search(p)), next((p for p in paras if len(p) > 120), paras[0])), 420),
         "paragraphs": len(paras), "related": [], "language": "bn" if bangla else "en",
         "source": {"volume": "supremecourt.gov.bd", "page": 1, "url": e["url"].replace(" ", "%20")},
     }
     notes = [n for n, bad in {
         "sensitive": site.SENSITIVE.search(full + desc) or re.search(r"নারী\s*ও\s*শিশু\s*নির্যাতন|যৌন", full), "brokenBangla": broken, "bangla": bangla, "convertedBangla": bool(fonts),
-        "hearingDateOnly": date and date not in (judged, signed), "datesDiffer": valid(judged, year) and valid(signed, year) and judged != signed, "noDate": not date, "noBench": not judges,
-        "noAuthor": "author" not in record, "partiesUnsure": not (appellant and respondent) or ODD.search(f"{appellant} {respondent}") or min(len(appellant), len(respondent)) < 4 or max(len(appellant), len(respondent)) > 130, "caseNoDiffers": differs, "noHeading": not choices, "muchCut": kept < 0.6,
+        "hearingDateOnly": date and date not in (judged, signed), "datesDiffer": bool(date and heard and (last_date(heard) or "") > date and last_date(heard) <= uploaded(e)) or bool(date and date > uploaded(e)) or valid(judged, year) and valid(signed, year) and judged != signed, "noDate": not date, "noBench": not judges,
+        # an order of two judges together names no author; only a name we failed to match is worth a look
+        "noAuthor": "author" not in record and (len(judges) < 2 or any(re.match(r"^\W*(?:Md\.|[A-Z])[A-Za-z.\s'’\-]{4,45}?\s*,\s*J\s*\.?\s*:", clean(l["text"])) for l in lines[:-12])), "partiesUnsure": not (appellant and respondent) or ODD.search(f"{appellant} {respondent}") or min(len(appellant), len(respondent)) < 3 or max(len(appellant), len(respondent)) > 130, "caseNoDiffers": differs, "noHeading": not choices, "muchCut": kept < 0.6,
     }.items() if bad]
     return e, record, paras, notes, {(kind, n, year) for n in numbers_of(numbers)}
 
@@ -412,8 +554,12 @@ def main():
             for kind, numbers, year in heading_cases(r["caseNo"]):
                 for n in numbers_of(numbers):
                     scob[(kind, n, year)] = r["slug"]
+    fixes = json.load(open(f"{OUT}/sc-hcd-fixes.json")) if os.path.exists(f"{OUT}/sc-hcd-fixes.json") else {}
     records, texts, bodies, left_out, look, keys = {}, {}, {}, [], [], {}
-    with Pool(initializer=start, initargs=(known, {w for w, n in words.items() if n > 1})) as pool:
+    # names seen on many benches in the last run find a bench printed beside the counsel or only under the judgment
+    seen = collections.Counter(j[8:] for r in (json.load(open(f"{OUT}/sc-hcd-index.json")) if os.path.exists(f"{OUT}/sc-hcd-index.json") else []) for j in r["judges"] if j.startswith("Justice "))
+    benches = sorted((n for n, c in seen.items() if c >= 5), key=len, reverse=True)
+    with Pool(initializer=start, initargs=(known, {w for w, n in words.items() if n > 1}, benches)) as pool:
         for e, r, paras, notes, own in pool.imap(read, entries, chunksize=4):
             skip = lambda why, **more: left_out.append({"url": e["url"], "case": e["case"], "parties": e["parties"], "why": why, **more})
             if r is None:
@@ -435,6 +581,7 @@ def main():
             while slug in records:
                 slug, n = f"{r['slug']}-{n}", n + 1
             r["slug"] = slug
+            notes = corrected(r, notes, fixes)
             records[slug], texts[slug] = r, full
             for k in own:
                 keys.setdefault(k, slug)

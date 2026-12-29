@@ -20,3 +20,8 @@ Paths inside the scripts still point at the reader site's old `src/lib/...` fold
   which git ignores for its size (the database holds them; `--links` needs only the index). It leaves out interim orders,
   orders of a few lines, second uploads and one text filed under several case numbers, and reads judgments in Bangla.
   `scripts/import-sc-site.ts --hcd` adds them as drafts.
+  `cases/sc-hcd-fixes.json` holds what was read by hand from a judgment's own heading (parties, date, judges, author, case
+  number; `still` lists what no reading could mend). `bangla-glyphs.json` maps the shapes of letters in fonts whose names say
+  nothing (`glyph_names.py`), and `tidy` in `bangla_fonts.py` cleans what a conversion leaves behind.
+  On 29 December 2026 the flagged judgments were reread and corrected on the live database; the index, reports and texts
+  here were brought in line with it afterwards.
