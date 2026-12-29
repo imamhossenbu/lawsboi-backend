@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageOf } from "../src/modules/assistant/answer.js";
+import { buildPrompt, languageOf } from "../src/modules/assistant/answer.js";
 import { tellingWords, wordPairs } from "../src/modules/assistant/rag.js";
 import { REPEALED_BY } from "../src/modules/catalogue/repealed-by.js";
 import { findLawAlias } from "../src/modules/catalogue/aliases.js";
@@ -62,5 +62,13 @@ describe("the words that tell an act apart", () => {
 describe("an act looked for by a question's own words", () => {
   it("drops the Bangla case endings", () => {
     expect(wordPairs("মানব পাচারের শাস্তি কী?")).toEqual([["মানব", "পাচার"], ["পাচার", "শাস্তি"]]);
+  });
+});
+
+describe("a long section in the prompt", () => {
+  it("keeps the rows at the end of its table, and says when something is left out", () => {
+    const hit = { kind: "law", label: { en: "Section 36" }, context: { en: "The Narcotics Control Act, 2018" } } as never;
+    expect(buildPrompt("q", [{ hit, text: `${"a".repeat(15_000)}LAST ROW` }])).toContain("LAST ROW");
+    expect(buildPrompt("q", [{ hit, text: "a".repeat(30_000) }])).toContain("not shown");
   });
 });

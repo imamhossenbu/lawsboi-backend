@@ -668,6 +668,8 @@ async function guessedProvisions(question: string): Promise<Candidate[]> {
 
 /** How much of one source the answer's model sees. */
 export const MAX_SOURCE_CHARS = 6_000;
+/** A provision is given nearly always whole: the row of a punishment table that answers may be its last. */
+export const MAX_LAW_CHARS = 24_000;
 
 /** A source's text for the answer: the whole provision; a judgment's found passages (its first paragraph for
  * context) or opening; an international item's found passages under its metadata line. */
