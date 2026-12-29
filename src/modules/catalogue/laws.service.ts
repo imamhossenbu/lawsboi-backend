@@ -103,6 +103,8 @@ export async function listLaws(f: LawFilters) {
     }
   }
   const sort = f.sort ?? "popular";
+  // What a search finds in force comes before what is repealed ("in_force" sorts first)
+  if (query && sort === "popular") q = q.order("status");
   if (sort === "popular") q = q.order("views", { ascending: false }).order("sort_title");
   else if (sort === "newest") q = q.order("year", { ascending: false }).order("sort_title");
   else if (sort === "oldest") q = q.order("year", { ascending: true }).order("sort_title");

@@ -5,7 +5,7 @@ import { tracked, type Caller } from "../../lib/ai/usage.js";
 import { logger } from "../../lib/logger.js";
 import { webSearch } from "../../lib/ai/web.js";
 import { db } from "../../lib/supabase.js";
-import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text } from "../catalogue/shared.js";
+import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text, sourceLawName } from "../catalogue/shared.js";
 import { intlHitOf, type IntlRow } from "./intl.js";
 import { provisionText, ruleRef, sectionRef, type ChunkKind } from "./chunking.js";
 import { retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
@@ -215,7 +215,7 @@ async function loadSections(cands: Candidate[]): Promise<Map<string, Loaded>> {
     const [slug, n] = c.ref.split("|") as [string, string];
     bySlug.set(slug, [...(bySlug.get(slug) ?? []), n]);
   }
-  const { data: laws } = await db.from("laws").select("slug,title,title_bn,unit").in("slug", [...bySlug.keys()]).eq("published", true);
+  const { data: laws } = await db.from("laws").select("slug,title,title_bn,unit,status").in("slug", [...bySlug.keys()]).eq("published", true);
   const heads = new Map((laws ?? []).map((l) => [l.slug, l]));
   await Promise.all(
     [...bySlug].map(async ([slug, ns]) => {
@@ -231,7 +231,7 @@ async function loadSections(cands: Candidate[]): Promise<Map<string, Loaded>> {
             id: `${slug}-s-${s.n}`,
             title: text(s.title, s.title_tr),
             label: sectionLabel(s.n, unit),
-            context: text(law.title, law.title_bn),
+            context: sourceLawName(law),
             snippet: { en: clip(body, 240), bn: clip(body, 240) },
             href: `/bd/laws/${slug}/section-${s.n}`,
           },
@@ -249,7 +249,7 @@ async function loadRules(cands: Candidate[]): Promise<Map<string, Loaded>> {
   if (!cands.length) return out;
   const slugs = [...new Set(cands.map((c) => c.ref.split("|")[0]!))];
   const [{ data: laws }, { data: orders }] = await Promise.all([
-    db.from("laws").select("slug,title,title_bn").in("slug", slugs).eq("published", true),
+    db.from("laws").select("slug,title,title_bn,status").in("slug", slugs).eq("published", true),
     db.from("law_orders").select("id,law_slug,n,roman").in("law_slug", slugs),
   ]);
   const heads = new Map((laws ?? []).map((l) => [l.slug, l]));
@@ -269,7 +269,7 @@ async function loadRules(cands: Candidate[]): Promise<Map<string, Loaded>> {
           id: `${slug}-o-${orderN}-${n}`,
           title: text(r.title, (r.translation as { t?: string } | null)?.t ?? null),
           label: { en: `${orderLabel(order.roman, order.n).en}, ${ruleLabel(n).en}`, bn: `${orderLabel(order.roman, order.n).bn}, ${ruleLabel(n).bn}` },
-          context: text(law.title, law.title_bn),
+          context: sourceLawName(law),
           snippet: { en: clip(body, 240), bn: clip(body, 240) },
           href: `/bd/laws/${slug}/order-${orderN}#rule-${n}`,
         },

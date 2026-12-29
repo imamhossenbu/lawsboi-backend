@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findLawAlias } from "../src/modules/catalogue/aliases.js";
-import { normalize, parseQuery, toTsQuery } from "../src/modules/catalogue/shared.js";
+import { normalize, parseQuery, sourceLawName, toTsQuery } from "../src/modules/catalogue/shared.js";
 
 // "য়" typed as য + dot (phones, some keyboards) looks the same as the single character the library holds
 describe("Bangla letters typed in two parts", () => {
@@ -20,5 +20,16 @@ describe("names held in the code", () => {
     expect(findLawAlias("dmp ordinance 86")?.slug).toBe("dhaka-metropolitan-police-ordinance-1976");
     expect(findLawAlias("ডিএমপি অধ্যাদেশ")?.slug).toBe("dhaka-metropolitan-police-ordinance-1976");
     expect(findLawAlias("gram adalat")?.slug).toBe("village-courts-act-2006");
+  });
+});
+
+describe("repealed laws", () => {
+  it("say so where they are given as a source", () => {
+    expect(sourceLawName({ title: "The Income-tax Ordinance, 1984", title_bn: null, status: "repealed" }).en).toBe("The Income-tax Ordinance, 1984 (repealed)");
+    expect(sourceLawName({ title: "The Penal Code, 1860", title_bn: "দণ্ডবিধি, ১৮৬০", status: "in_force" })).toEqual({ en: "The Penal Code, 1860", bn: "দণ্ডবিধি, ১৮৬০" });
+  });
+  it("leave everyday names to the law in force", () => {
+    expect(findLawAlias("family court act")?.slug).toBe("family-courts-act-2023");
+    expect(findLawAlias("family courts ordinance 5")?.slug).toBe("family-courts-ordinance-1985");
   });
 });
