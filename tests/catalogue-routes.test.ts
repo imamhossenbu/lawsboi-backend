@@ -75,6 +75,38 @@ describeLive("public catalogue", () => {
     expect(citing.body.cases[0].refs[0].kind).toBeTruthy();
   }, 20_000);
 
+  it("pages through every judgment, counted per filter", async () => {
+    const get = async (query: string) => (await request(app).get(`/catalogue/cases?${query}`).expect(200)).body;
+    const totals = (await request(app).get("/catalogue/totals").expect(200)).body.courts;
+    const all = await get("perPage=all");
+    expect(all.total).toBe(totals.supreme);
+    expect(all.cases).toHaveLength(Math.min(1000, totals.supreme));
+    expect(all.facets.courts).toEqual({ AD: totals.AD, HCD: totals.HCD });
+    // The last page holds what is left, and no judgment is on two pages
+    const last = Math.ceil(totals.supreme / 200);
+    const pages = await Promise.all([1, 2, last].map((page) => get(`perPage=200&page=${page}`)));
+    expect(pages[2].cases).toHaveLength(totals.supreme - (last - 1) * 200);
+    const slugs = pages.flatMap((p: { cases: { slug: string }[] }) => p.cases.map((c) => c.slug));
+    if (last > 2) expect(new Set(slugs).size).toBe(slugs.length);
+    // A filter's own counts don't change with it; the others' do
+    const writs = await get("types=writ&perPage=5");
+    expect(writs.facets.types).toEqual(all.facets.types);
+    expect(writs.total).toBe(all.facets.types.writ);
+    expect(writs.facets.courts.AD + writs.facets.courts.HCD).toBe(writs.total);
+    expect(writs.cases.every((c: { type: string }) => c.type === "writ")).toBe(true);
+    const citing = await get("law=crpc-1898&perPage=20");
+    expect(citing.cases.every((c: { laws: { law: string }[] }) => c.laws.some((l) => l.law === "crpc-1898"))).toBe(true);
+    const years = await get("yearFrom=2020&yearTo=2021&perPage=50");
+    expect(years.total).toBe((all.facets.years[2020] ?? 0) + (all.facets.years[2021] ?? 0));
+    expect((await get("law=no-such-law-anywhere")).total).toBe(0);
+    const oldest = await get("sort=oldest&perPage=50");
+    const dates = oldest.cases.map((c: { date: string }) => c.date);
+    expect(dates).toEqual([...dates].sort());
+    const [first] = all.cases;
+    const named = await get(`q=${encodeURIComponent(first.citation)}&field=citation`);
+    expect(named.cases.map((c: { slug: string }) => c.slug)).toContain(first.slug);
+  }, 60_000);
+
   it("answers 404 for an unknown law and 400 for a bad slug", async () => {
     await request(app).get("/catalogue/laws/no-such-law-1").expect(404);
     await request(app).get("/catalogue/laws/bad%20slug!").expect(400);

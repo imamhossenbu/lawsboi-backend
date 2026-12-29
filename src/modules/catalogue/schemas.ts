@@ -46,7 +46,8 @@ export const casesQuery = z.object({
   yearFrom: year,
   yearTo: year,
   law: z.string().trim().max(200).optional(),
-  sort: z.enum(["latest", "oldest", "az", "za"]).default("latest"),
+  keyword: z.string().trim().max(200).optional(),
+  sort: z.enum(["relevance", "latest", "oldest", "az", "za"]).default("latest"),
   page: z.coerce.number().int().min(1).default(1),
   // "all" (up to 1,000) for pages that filter the whole list in the browser, as laws allow
   perPage: z.union([z.literal("all"), z.coerce.number().int().min(1).max(200)]).default(24),

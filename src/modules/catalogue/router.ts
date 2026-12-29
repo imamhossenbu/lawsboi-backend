@@ -107,7 +107,7 @@ catalogueRouter.get("/laws/:slug/orders/:n", siteOnly, validate("params", provis
 
 catalogueRouter.get("/cases", validate("query", casesQuery), async (req, res) => {
   const q = parsed<z.infer<typeof casesQuery>>(req, "query");
-  res.json(await listCases({ query: q.q, field: q.field, courts: q.courts, types: q.types, yearFrom: q.yearFrom, yearTo: q.yearTo, law: q.law, sort: q.sort, page: q.perPage === "all" ? 1 : q.page, perPage: q.perPage === "all" ? 1000 : q.perPage }));
+  res.json(await listCases({ query: q.q, field: q.field, courts: q.courts, types: q.types, yearFrom: q.yearFrom, yearTo: q.yearTo, law: q.law, keyword: q.keyword, sort: q.sort, page: q.perPage === "all" ? 1 : q.page, perPage: q.perPage === "all" ? 1000 : q.perPage }));
 });
 
 catalogueRouter.get("/cases/latest", validate("query", latestQuery), async (req, res) => {
