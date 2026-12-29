@@ -3,9 +3,10 @@ import { aiConfigured, AiError, generate, generateJson, type AiPart, type AiUsag
 import { tracked, type Caller } from "../../lib/ai/usage.js";
 import { logger } from "../../lib/logger.js";
 import { db } from "../../lib/supabase.js";
+import { REPEALED_BY } from "../catalogue/repealed-by.js";
 import { latinDigits, type Text } from "../catalogue/shared.js";
 import { pinnedSource, retrieve, type Answer, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
-import { MAX_SOURCE_CHARS, retrieveWithRag, sourceText } from "./rag.js";
+import { MAX_LAW_CHARS, MAX_SOURCE_CHARS, retrieveWithRag, sourceText } from "./rag.js";
 import { documentNote, FILES_ABILITY, type FileFormat } from "./files.js";
 
 // Writes the assistant's answer, library first: each source the search found (laws, judgments, the international
@@ -274,6 +275,7 @@ export function systemInstruction(lang: Lang, short: boolean, persona: Persona =
     "Answer from the Lawsboi library first: the numbered sources you are given (Bangladeshi acts and sections, the Code of Civil Procedure's Orders and Rules, Supreme Court judgments, and the texts of Lawsboi's international law collection). Read them closely and rely on them; they carry the exact wording, numbers and exceptions.",
     "Cite the source behind every statement you take from it with its number in square brackets using Latin digits, like [1] or [2][3], right after the statement (in a table, at the end of the cell).",
     "A source whose act is marked (repealed) is no longer the law: state the present law from the acts in force, and use a repealed one only for what the law was (an older case, a question about that act itself), saying in the answer that it is repealed.",
+    "When a source's table or list ties a punishment, amount or rule to a class or serial number of a schedule (\"any drug in serial 5 of class A\"), apply a row to a named thing only if a source says which class or serial it falls in. If none does, never pick a row: say that it depends on the schedule, give the range the table covers, and tell the reader to check the schedule or ask a lawyer.",
     "A source marked as a web page is not part of the Lawsboi library: use it only for what the library lacks (a recent amendment, a new law, current figures), cite it like the others, and prefer the library wherever both say the same.",
     "Where the sources don't cover something the answer needs, fill it from your own legal knowledge of Bangladeshi and international law, without a [n] marker, and say so lightly only when it matters (\"the library doesn't hold the judgment, but…\"); never answer with only a disclaimer, and never let a gap in the sources stop you from giving the full picture.",
     "Leading cases from your own knowledge are welcome when they are well known and you are sure of them: write each one as {{case: Name v. Name, citation}} (the citation as courts write it, e.g. 46 DLR (AD) 241, AIR 1977 SC 45), so the reader sees it is not from the library and should verify it. Never invent a case, citation, section number, date or penalty: if you aren't sure of one, explain the rule without it.",
@@ -446,11 +448,28 @@ const whereOf = (hit: SourceHit) =>
 /** The model's input: the chat so far (when there is one), the question, then each source numbered with where
  * it's from and its text, or a line saying the library has none. */
 export function buildPrompt(question: string, sources: Grounding[], earlier: Turn[] = []) {
-  const blocks = sources.map((s, i) => `[${i + 1}] ${whereOf(s.hit)}\n${s.text.slice(0, MAX_SOURCE_CHARS)}`);
+  const blocks = sources.map((s, i) => {
+    const max = s.hit.kind === "law" ? MAX_LAW_CHARS : MAX_SOURCE_CHARS;
+    return `[${i + 1}] ${whereOf(s.hit)}\n${s.text.slice(0, max)}${s.text.length > max ? "\n[the rest of this source is not shown]" : ""}`;
+  });
   const turns = recentTurns(earlier);
   const chat = turns.length ? `Earlier in this conversation (for context only; cite only the numbered sources below):\n${historyText(turns)}\n\n` : "";
   const list = blocks.length ? blocks.join("\n\n") : "(none: the Lawsboi library has nothing matching this question, so answer from general legal knowledge as instructed, with no [n] markers)";
   return `${chat}Question: ${question}\n\nSources:\n\n${list}`;
+}
+
+/** Which act in force stands in the place of each repealed one among the sources, for the model: what it remembers may
+ * itself be repealed by now (the Digital Security Act → the Cyber Security Act → the Cyber Protection Act). */
+async function replacedNote(refs: SourceRef[]) {
+  const old = [...new Set(refs.flatMap((r) => (r.kind === "section" && REPEALED_BY[r.lawSlug] ? [r.lawSlug] : [])))];
+  if (!old.length) return "";
+  const { data } = await db.from("laws").select("slug,title,title_bn").in("slug", [...old, ...old.map((s) => REPEALED_BY[s]!)]);
+  const name = (slug: string) => {
+    const law = data?.find((l) => l.slug === slug);
+    return law && (law.title_bn ? `${law.title} (${law.title_bn})` : law.title);
+  };
+  const lines = old.flatMap((s) => (name(s) && name(REPEALED_BY[s]!) ? [`- ${name(s)}: repealed; the act in force in its place today is ${name(REPEALED_BY[s]!)}.`] : []));
+  return lines.length ? `\n\nFrom Lawsboi's records (surer than your memory; name the act in force):\n${lines.join("\n")}` : "";
 }
 
 /** The [n] markers in the text that point at real sources, in order of first use. Bangla digits count too. */
@@ -497,14 +516,16 @@ export async function writeAnswer(
   // A legal question the library has nothing for is still answered, from general knowledge (never a dead end)
   const sources = retrieved.refs.length ? await groundingOf(retrieved).catch(() => [] as Grounding[]) : [];
   if (!aiConfigured()) return { text: null, citations: [], lang, model: null, basis: null, reason: "not_configured" };
+  const replaced = sources.length ? await replacedNote(retrieved.refs).catch(() => "") : "";
+  const prompt = `${buildPrompt(question, sources, options.earlier)}${replaced}`;
   try {
     const out = await tracked(options.short ? "assistant.preview" : "assistant.answer", options.caller, () =>
       generate({
         purpose: options.short ? "assistant.preview" : "assistant.answer",
         system: options.document ? `${systemInstruction(lang, false, persona)}\n${documentNote(options.document)}` : systemInstruction(lang, !!options.short, persona),
         input: options.images?.length
-          ? [{ type: "text", text: `${buildPrompt(question, sources, options.earlier)}\n\n${IMAGE_NOTE}${pinnedNote(options.pinned)}` }, ...options.images]
-          : `${buildPrompt(question, sources, options.earlier)}${pinnedNote(options.pinned)}`,
+          ? [{ type: "text", text: `${prompt}\n\n${IMAGE_NOTE}${pinnedNote(options.pinned)}` }, ...options.images]
+          : `${prompt}${pinnedNote(options.pinned)}`,
         // Thinking tokens count against the cap, so it is set well above the answer's own length
         maxOutputTokens: options.short ? 2_000 : 9_000,
         thinking: options.short ? "minimal" : "low",
