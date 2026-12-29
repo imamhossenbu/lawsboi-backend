@@ -282,7 +282,7 @@ export const PROBLEMS: Problem[] = [
     label: { en: "Wrong treatment and medical negligence", bn: "ভুল চিকিৎসা ও চিকিৎসায় অবহেলা" },
     all: [["ডাক্তার", "চিকিৎস", "হাসপাতাল", "ক্লিনিক", "daktar", "doctor", "chikits", "cikits", "hospital", "haspatal", "clinic", "medical"], ["ভুল", "অবহেলা", "vul", "bhul", "obohela", "wrong", "negligen", "malpractice", "mistake"]],
     provisions: [...at(PC, "304A", "338"), ...at(CONSUMER, "53", "76")],
-    terms: [term("negligence compensation", "Compensation for negligence", "অবহেলার ক্ষতিপূরণ"), term("negligence hospital", "Negligence in a hospital", "হাসপাতালে অবহেলা")],
+    terms: [term("negligence compensation", "Compensation for negligence", "অবহেলার ক্ষতিপূরণ")],
   },
   {
     id: "defamed",
