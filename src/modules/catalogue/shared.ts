@@ -179,8 +179,27 @@ export function toTsQuery(words: string[]) {
 export const bnDigits = (s: string) => s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]!);
 
 /** "Section 151" / "ধারা ১৫১", as the reader's dictionary words them. */
+/** A schedule at the end of an act is kept beside its sections, numbered "s1", "s2"…: 1 for "s1", null for a section. */
+export const scheduleNumber = (n: string) => (/^s\d{1,2}$/.test(n) ? Number(n.slice(1)) : null);
+const ORDINALS: [string, string][] = [["First", "প্রথম"], ["Second", "দ্বিতীয়"], ["Third", "তৃতীয়"], ["Fourth", "চতুর্থ"], ["Fifth", "পঞ্চম"], ["Sixth", "ষষ্ঠ"], ["Seventh", "সপ্তম"], ["Eighth", "অষ্টম"], ["Ninth", "নবম"], ["Tenth", "দশম"]];
+const scheduleLabel = (i: number): Text => {
+  const [en, bn] = ORDINALS[i - 1] ?? [];
+  return en ? { en: `${en} Schedule`, bn: `${bn} তপশিল` } : { en: `Schedule ${i}`, bn: `তপশিল ${bnDigits(String(i))}` };
+};
+
+/** Which of an act's schedules a provision speaks of ("প্রথম তপশিলের…" → s1); every one when it doesn't say which. */
+export function schedulesNamed(body: string, held: string[]) {
+  const t = oneLetter(body);
+  if (!/ত[পফ][শস][িী]ল|\bschedule/i.test(t)) return [];
+  const named = held.filter((n) => {
+    const [en, bn] = ORDINALS[scheduleNumber(n)! - 1] ?? [];
+    return en && new RegExp(`${en}\\s+Schedule|${oneLetter(bn!)}\\s+ত[পফ][শস][িী]ল`, "i").test(t);
+  });
+  return named.length ? named : held;
+}
+
 export const sectionLabel = (n: string, unit: "sections" | "articles" = "sections"): Text =>
-  unit === "articles" ? { en: `Article ${n}`, bn: `অনুচ্ছেদ ${bnDigits(n)}` } : { en: `Section ${n}`, bn: `ধারা ${bnDigits(n)}` };
+  scheduleNumber(n) ? scheduleLabel(scheduleNumber(n)!) : unit === "articles" ? { en: `Article ${n}`, bn: `অনুচ্ছেদ ${bnDigits(n)}` } : { en: `Section ${n}`, bn: `ধারা ${bnDigits(n)}` };
 export const orderLabel = (roman: string, n: string): Text => ({ en: `Order ${roman}`, bn: `আদেশ ${bnDigits(n)}` });
 export const ruleLabel = (n: string): Text => ({ en: `Rule ${n}`, bn: `বিধি ${bnDigits(n)}` });
 export const courtLabel = (court: string): Text =>

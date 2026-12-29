@@ -19,7 +19,7 @@ const year = z.coerce.number().int().min(1700).max(2100).optional();
 
 export const slugParam = z.object({ slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,120}$/i, "Not a slug.") });
 // "302", "205C", "3AA", "205CC", "48-51A": some laws insert sections with two letters, and a few number a range
-export const provisionParam = slugParam.extend({ n: z.string().regex(/^[0-9]+[a-z]{0,3}(?:-[0-9]+[a-z]{0,3})?$/i, "Not a provision number.") });
+export const provisionParam = slugParam.extend({ n: z.string().regex(/^(?:s[0-9]{1,2}|[0-9]+[a-z]{0,3}(?:-[0-9]+[a-z]{0,3})?)$/i, "Not a provision number.") });
 
 export const lawsQuery = z.object({
   q: z.string().trim().max(200).optional(),
