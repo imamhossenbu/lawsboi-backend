@@ -18,10 +18,39 @@ def keyboards(doc, known):
     return {font: k for font, k in found.items() if k}
 
 
+def once(page):
+    """The page's blocks; where bold is faked by printing the same letters again a hair apart, each letter once."""
+    blocks = page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"]
+    seen = {}
+    for block in blocks:
+        for line in block.get("lines", []):
+            for s in line["spans"]:
+                if len(s["text"].strip()) > 2:
+                    seen.setdefault(s["text"].strip()[:3], []).append(s["origin"])
+    if not any(abs(a[0] - b[0]) < 0.8 and abs(a[1] - b[1]) < 0.8 for at in seen.values() for a, b in zip(sorted(at, key=lambda o: (round(o[1]), o[0])), sorted(at, key=lambda o: (round(o[1]), o[0]))[1:])):
+        return blocks
+    blocks, letters = page.get_text("rawdict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"], {}
+    for block in blocks:
+        for line in block.get("lines", []):
+            for s in line["spans"]:
+                kept = []
+                for c in s["chars"]:
+                    x, y = c["origin"]
+                    if not c["c"].isspace() and any(abs(x - a) < 0.8 and abs(y - b) < 0.8 for a, b in letters.get(c["c"], ())):
+                        continue
+                    letters.setdefault(c["c"], []).append((x, y))
+                    kept.append(c)
+                s["text"] = "".join(c["c"] for c in kept)
+                if s["text"].strip():
+                    first = next(c for c in kept if not c["c"].isspace())
+                    s["origin"], s["bbox"] = first["origin"], (first["bbox"][0], s["bbox"][1], kept[-1]["bbox"][2], s["bbox"][3])
+    return blocks
+
+
 def page_lines(page, fonts={}):
     """The page's lines, top to bottom: {x0, x1, y, size, text, legacy, words: [(x0, text)]}."""
     spans = []
-    for block in page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"]:
+    for block in once(page):
         for line in block.get("lines", []):
             if abs(line["dir"][0]) < 0.9:
                 continue

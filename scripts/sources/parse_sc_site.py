@@ -98,6 +98,7 @@ def field(lines, label):
 def last_date(text):
     """The last full date in '25th & 27th February, 2024' or '07.11.2018 & 20.11.2018'."""
     t = re.sub(r"(\d)\s+(st|nd|rd|th)\b", r"\1\2", text)
+    t = re.sub(r"(\d(?:st|nd|rd|th))\.\s*(?=[A-Z])", r"\1 ", t)
     t = re.sub(r"\b(\d{1,2})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{4})", r"\1.\2.\3", t)
     found = re.findall(r"\d{1,2}(?:st|nd|rd|th)?\s*,?\s*(?:day\s+of\s+)?[A-Za-z]+\s*,?\s*\d{4}|\d{1,2}\.\d{1,2}\.\d{4}", t)
     for f in reversed(found):

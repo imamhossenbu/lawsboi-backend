@@ -6,3 +6,6 @@ dist/
 *.log
 .DS_Store
 supabase/.temp/
+
+# The High Court texts (33 MB): built by scripts/sources/parse_sc_hcd.py, kept in the database
+data/catalogue/cases/sc-hcd-texts.json.gz

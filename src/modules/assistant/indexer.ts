@@ -50,8 +50,8 @@ const kindOf: Record<Phase, ChunkKind> = {
   "intl-cases": "intl_case",
 };
 
-/** Where a walk stopped: the phase and the batch in it (a law's slug for sections, an offset for international
- * texts; the other phases are one batch). */
+/** Where a walk stopped: the phase and the batch in it (a law's slug for sections, an offset for judgments
+ * and international texts; rules are one batch). */
 export interface Cursor {
   phase: Phase;
   key: string;
@@ -89,8 +89,16 @@ export async function* sourcesOf(phase: Phase, onlyLaws?: Set<string>, from?: st
       }),
     };
   } else if (kind === "judgment") {
-    const rows = await all<{ slug: string; title: string; citation: string; paragraphs: unknown }>((a, z) => db.from("judgments").select("slug,title,citation,paragraphs").eq("published", true).order("slug").range(a, z));
-    yield { key: "all", sources: rows.map((j) => ({ kind, ref: j.slug, title: `${j.title} (${j.citation})`, chunks: chunkParagraphs(Array.isArray(j.paragraphs) ? (j.paragraphs as string[]) : []) })) };
+    const slugs = (await all<{ slug: string }>((a, z) => db.from("judgments").select("slug").eq("published", true).order("slug").range(a, z))).map((j) => j.slug);
+    // Thousands of whole judgments: read a few at a time, resumed by offset
+    for (let i = Math.min(Number(from) || 0, slugs.length); i < slugs.length; i += 25) {
+      const { data, error } = await db.from("judgments").select("slug,title,citation,paragraphs").in("slug", slugs.slice(i, i + 25)).order("slug");
+      if (error) throw new Error(error.message);
+      yield {
+        key: String(i),
+        sources: (data ?? []).map((j) => ({ kind, ref: j.slug, title: `${j.title} (${j.citation})`, chunks: chunkParagraphs(Array.isArray(j.paragraphs) ? (j.paragraphs as string[]) : []) })),
+      };
+    }
   } else {
     const table = kind === "intl_instrument" ? "intl_instruments" : "intl_cases";
     const ids = await all<{ public_id: string }>((a, z) => db.from(table).select("public_id").eq("published", true).eq("has_text", true).order("sort").order("number").range(a, z));
@@ -115,9 +123,8 @@ export async function* sourcesOf(phase: Phase, onlyLaws?: Set<string>, from?: st
 async function hashesOf(kind: ChunkKind, refs: string[]) {
   const out = new Map<string, string>();
   for (let i = 0; i < refs.length; i += 100) {
-    const { data, error } = await db.from("ai_chunks").select("ref,part,hash").eq("kind", kind).in("ref", refs.slice(i, i + 100)).limit(5000);
-    if (error) throw new Error(error.message);
-    for (const r of data ?? []) out.set(`${r.ref}#${r.part}`, r.hash);
+    const rows = await all<{ ref: string; part: number; hash: string }>((a, z) => db.from("ai_chunks").select("ref,part,hash").eq("kind", kind).in("ref", refs.slice(i, i + 100)).order("ref").order("part").range(a, z));
+    for (const r of rows) out.set(`${r.ref}#${r.part}`, r.hash);
   }
   return out;
 }
