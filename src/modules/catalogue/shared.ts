@@ -185,6 +185,12 @@ export const ruleLabel = (n: string): Text => ({ en: `Rule ${n}`, bn: `বিধ
 export const courtLabel = (court: string): Text =>
   court === "AD" ? { en: "Appellate Division", bn: "আপিল বিভাগ" } : { en: "High Court Division", bn: "হাইকোর্ট বিভাগ" };
 
+/** A law's name as a source is shown to Lexi and under its answers: one that is no longer in force says so. */
+export const sourceLawName = (law: { title: string; title_bn: string | null; status: string }): Text => {
+  const name = text(law.title, law.title_bn);
+  return law.status === "repealed" ? { en: `${name.en} (repealed)`, bn: `${name.bn} (রহিত)` } : name;
+};
+
 /** The first SNIPPET characters on a word boundary. */
 export function clip(value: string, max = 220) {
   const flat = value.replace(/\s+/g, " ").trim();

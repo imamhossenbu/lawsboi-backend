@@ -5,7 +5,7 @@ import { nextMonth, orgUsage } from "../orgs/service.js";
 import { summariesOf } from "../catalogue/cases.service.js";
 import { searchLaws } from "../catalogue/search.service.js";
 import { searchIntl } from "./intl.js";
-import { clip, courtLabel, latinDigits, normalize, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text, oneLetter } from "../catalogue/shared.js";
+import { clip, courtLabel, latinDigits, normalize, orderLabel, parseQuery, ruleLabel, sectionLabel, text, toTsQuery, type Text, oneLetter, sourceLawName } from "../catalogue/shared.js";
 
 // The assistant's retrieval: the provisions and judgments that best match the question, found by Postgres full-text
 // search over everything the catalogue holds. answer.ts turns them into a written answer with the language model.
@@ -131,7 +131,7 @@ export async function retrieve(question: string, scope: Scope, options: { anyWor
           id: h.kind === "rule" ? `${h.slug}-o-${h.orderN}-${h.n}` : `${h.slug}-s-${h.n}`,
           title: h.title,
           label,
-          context: h.lawTitle,
+          context: sourceLawName({ title: h.lawTitle.en, title_bn: h.lawTitle.bn, status: h.status }),
           snippet: { en: bestSentence(h.snippet.en, words), bn: bestSentence(h.snippet.bn, words) },
           href: h.kind === "rule" ? `/bd/laws/${h.slug}/order-${h.orderN}#rule-${h.n}` : `/bd/laws/${h.slug}/section-${h.n}`,
         };
@@ -259,7 +259,7 @@ export async function pinnedSource(ctx: AskContext): Promise<{ hit: SourceHit; r
       ref: { kind: "case", slug: j.slug },
     };
   }
-  const { data: law } = await db.from("laws").select("slug,title,title_bn,unit,published").eq("slug", ctx.slug).maybeSingle();
+  const { data: law } = await db.from("laws").select("slug,title,title_bn,unit,status,published").eq("slug", ctx.slug).maybeSingle();
   if (!law?.published) return null;
   const first = ctx.n
     ? await db.from("law_sections").select("n,title,title_tr").eq("law_slug", law.slug).eq("n", ctx.n).maybeSingle()
@@ -273,7 +273,7 @@ export async function pinnedSource(ctx: AskContext): Promise<{ hit: SourceHit; r
       id: `${law.slug}-s-${s.n}`,
       title: text(s.title, s.title_tr),
       label: sectionLabel(s.n, unit),
-      context: text(law.title, law.title_bn),
+      context: sourceLawName(law),
       snippet: { en: s.title, bn: s.title_tr ?? s.title },
       href: `/bd/laws/${law.slug}/section-${s.n}`,
     },

@@ -156,7 +156,7 @@ export async function globalSearch(query: string, limit = 5): Promise<GlobalSear
     if (again.laws.length || again.provisions.length || again.international.length || again.cases.length) return { ...rest, q: result.q, correctedTo: fixed };
   }
   // Still nothing: what holds most of the words, marked as such, rather than an empty list
-  const loose = (await searchLaws(result.q, limit, { anyWords: true, candidates: 40 })).filter((h) => h.kind !== "act").slice(0, limit);
+  const loose = (await searchLaws(result.q, limit, { anyWords: true, candidates: 120 })).filter((h) => h.kind !== "act").slice(0, limit);
   return loose.length ? { ...result, provisions: loose.map(toHit), order: ["provisions", ...result.order.filter((g) => g !== "provisions")], loose: true } : result;
 }
 
@@ -172,7 +172,7 @@ async function searchOnce(q: string, limit: number): Promise<GlobalSearch> {
   if (q.length < 2) return { q, laws: [], provisions: [], international: [], cases: [], articles: [], order };
   const subject = findSubject(q);
   const [lawHits, caseHits, articleHits, intl, ofSubject] = await Promise.all([
-    searchLaws(q, limit * 4, { candidates: 40 }),
+    searchLaws(q, limit * 4, { candidates: 120 }),
     cases(q, limit),
     articles(q, limit),
     international(q, limit).catch(() => ({ hits: [] as SearchHit[], byAlias: false })),

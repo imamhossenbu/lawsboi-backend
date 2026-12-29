@@ -175,7 +175,7 @@ async function actHits(tsq: string, limit: number, words: string[]): Promise<Law
     return words.every((w) => title.includes(w.toLowerCase()));
   };
   return [...heads.values()]
-    .map((l) => ({ l, score: (inTitle(l) ? 1_000_000_000 : 0) + Number(l.views) * 10 + (rank.get(l.slug) ?? 0) }))
+    .map((l) => ({ l, score: (inTitle(l) ? 1_000_000_000 : 0) - (l.status === "repealed" ? 500_000_000 : 0) + Number(l.views) * 10 + (rank.get(l.slug) ?? 0) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map(({ l }) => actHitOf(l));
@@ -232,6 +232,8 @@ const ASKS_ARTICLE = /(?<![\p{L}])(?:article|art\.?|অনুচ্ছেদ)\s*
 // The text search fetches at least this many rows before the final sort, so a short `limit` can't drop the best
 // match before the number boost and popularity have been applied
 const MIN_CANDIDATES = 200;
+/** More than any score a provision can reach. */
+const REPEALED_LAST = 1_000;
 
 /** The best-matching laws and provisions for one query, best first. A query naming a law by a common name ("302
  * pc", "ফৌজদারি কার্যবিধি ৪৯৮", see aliases.ts) or by words of its title ("299 penal code") puts that law's provision
@@ -294,6 +296,8 @@ export async function searchLaws(query: string, limit = 300, options: { anyWords
       if (namedLaws.has(hit.slug)) score += 200;
       if (wantsArticle && heads.get(hit.slug)?.unit === "articles") score += 50;
     } else if (alias && hit.slug === alias.slug) score += 20;
+    // A repealed law is kept for reference: unless it was asked for by name, its sections follow those in force
+    if (hit.status === "repealed" && alias?.slug !== hit.slug && !(titleTsq && namedLaws.has(hit.slug) && named(hit))) score -= REPEALED_LAST;
     return { hit, score };
   });
   scored.sort((a, b) => b.score - a.score || b.hit.views - a.hit.views);
