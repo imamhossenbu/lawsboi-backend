@@ -36,10 +36,20 @@ type Section = ActText["parts"][number]["sections"][number];
 
 function blocks(pdf: Pdf, body: Block[], tr: string[] | null, o: { size: number; color: string }) {
   body.forEach((b, i) => {
+    if (b.kind === "row" && b.cells) {
+      // Consecutive rows of one shape are drawn together, so their columns line up
+      const prev = body[i - 1];
+      if (prev?.kind === "row" && prev.cells?.length === b.cells.length) return;
+      const rows: { cells: string[]; head?: boolean }[] = [];
+      for (let k = i; body[k]?.kind === "row" && body[k]!.cells?.length === b.cells.length; k++) rows.push({ cells: body[k]!.cells!, head: body[k]!.head });
+      pdf.table(rows, { size: Math.min(o.size, b.cells.length > 5 ? 7 : 9), color: o.color });
+      return;
+    }
     const text = tr?.[i] ?? b.text;
     if (!text.trim()) return;
-    pdf.ensure(20);
-    if (b.mark && b.kind === "clause") pdf.marked(b.mark, text, { ...o, x: pdf.left + 14, after: 3 });
+    pdf.ensure(b.kind === "head" ? 48 : 20);
+    if (b.kind === "head") pdf.write(text, { ...o, bold: true, align: "center", after: 4 });
+    else if (b.mark && b.kind === "clause") pdf.marked(b.mark, text, { ...o, x: pdf.left + 14, after: 3 });
     else pdf.write(b.mark ? `${b.mark} ${text}` : text, { ...o, align: "justify", after: 4 });
   });
 }

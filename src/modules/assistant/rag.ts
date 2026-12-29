@@ -8,6 +8,7 @@ import { db } from "../../lib/supabase.js";
 import { clip, courtLabel, latinDigits, orderLabel, ruleLabel, sectionLabel, text, sourceLawName, oneLetter, presentLaws, schedulesNamed } from "../catalogue/shared.js";
 import { intlHitOf, type IntlRow } from "./intl.js";
 import { provisionText, ruleRef, sectionRef, type ChunkKind } from "./chunking.js";
+import { scheduleExtract } from "./schedule-text.js";
 import { retrieve, type Lang, type Retrieved, type Scope, type SourceHit, type SourceRef } from "./service.js";
 
 // Lexi's retrieval: what the library holds that answers the question. The model first turns the question into a
@@ -692,12 +693,14 @@ export const MAX_LAW_CHARS = 24_000;
 
 /** A source's text for the answer: the whole provision; a judgment's found passages (its first paragraph for
  * context) or opening; an international item's found passages under its metadata line. */
-export async function sourceText(ref: SourceRef, fallback: string): Promise<string> {
+export async function sourceText(ref: SourceRef, fallback: string, question = ""): Promise<string> {
   if (ref.kind === "web") return ref.text;
   if (ref.kind === "section") {
     const { data } = await db.from("law_sections").select("title,body,translation,explanation").eq("law_slug", ref.lawSlug).eq("n", ref.n).maybeSingle();
     if (!data) return fallback;
     const tr = (data.translation as { b?: string[] } | null)?.b?.join("\n");
+    const extract = scheduleExtract(data.body, question, MAX_LAW_CHARS);
+    if (extract) return `${data.title}\n(only the rows closest to the question are shown)\n${extract}`;
     return [data.title, provisionText(data.body), tr ? `(Translation)\n${tr}` : "", data.explanation ? `(Explanation, not part of the act)\n${data.explanation}` : ""].filter(Boolean).join("\n");
   }
   if (ref.kind === "rule") {

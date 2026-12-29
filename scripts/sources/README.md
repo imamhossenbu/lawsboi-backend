@@ -25,3 +25,7 @@ Paths inside the scripts still point at the reader site's old `src/lib/...` fold
   nothing (`glyph_names.py`), and `tidy` in `bangla_fonts.py` cleans what a conversion leaves behind.
   On 29 December 2026 the flagged judgments were reread and corrected on the live database; the index, reports and texts
   here were brought in line with it afterwards.
+- `schedules/` holds the schedules of 12 acts, read from the PDFs on bdlaws.minlaw.gov.bd and added to the live database on
+  29 December 2026. The `sql-<slug>.sql` files have ALREADY been run: running one again would add its rows twice. The
+  Python files are how they were made (`build.py`, `eng.py` read the PDFs; `m1.py` to `m4.py` hold each act; `ins.py` writes
+  the SQL). They expect the PDFs and the page data next to them, which are not kept here.

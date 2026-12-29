@@ -495,7 +495,7 @@ export const normaliseMarkers = (text: string) =>
 /** Each source's text for the model: the whole provision, a judgment's or international item's found passages. */
 export async function groundingOf(retrieved: Retrieved): Promise<Grounding[]> {
   const hits = [...retrieved.answer.laws, ...retrieved.answer.cases, ...(retrieved.answer.intl ?? []), ...(retrieved.answer.web ?? [])];
-  const texts = await Promise.all(retrieved.refs.map((ref, i) => sourceText(ref, hits[i]!.snippet.en).catch(() => hits[i]!.snippet.en)));
+  const texts = await Promise.all(retrieved.refs.map((ref, i) => sourceText(ref, hits[i]!.snippet.en, retrieved.answer.query).catch(() => hits[i]!.snippet.en)));
   return hits.map((hit, i) => ({ hit, text: texts[i] ?? hit.snippet.en }));
 }
 
