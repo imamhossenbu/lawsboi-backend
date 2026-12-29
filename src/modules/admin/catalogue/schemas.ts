@@ -7,9 +7,12 @@ export const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,120}$/, "Lower-case l
 export const lang = z.enum(["en", "bn"]);
 
 export const block = z.object({
-  kind: z.enum(["para", "clause", "tail"]),
+  kind: z.enum(["para", "clause", "tail", "head", "row"]),
   mark: z.string().max(40).optional(),
   text: z.string().max(20_000),
+  // A schedule's table row
+  cells: z.array(z.string().max(20_000)).min(1).max(20).optional(),
+  head: z.boolean().optional(),
   notes: z.array(z.number().int().min(1)).optional(),
 });
 

@@ -6,7 +6,9 @@ import { REPEALED_BY } from "./repealed-by.js";
 
 export type Text = { en: string; bn: string };
 export type Lang = "en" | "bn";
-export type Block = { kind: "para" | "clause" | "tail"; mark?: string; text: string; notes?: number[] };
+/** `head`: a heading inside a schedule. `row`: one row of a schedule's table, with its cells (`head: true` on the row of
+ * column names); `text` is the row as plain text, for search and Lexi. */
+export type Block = { kind: "para" | "clause" | "tail" | "head" | "row"; mark?: string; text: string; cells?: string[]; head?: boolean; notes?: number[] };
 
 export type LawRowDb = Tables<"laws">;
 export type LawPartDb = Tables<"law_parts">;

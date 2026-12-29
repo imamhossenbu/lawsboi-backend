@@ -177,6 +177,54 @@ export class Pdf {
     return this.write(text, { ...o, x: x + indent, y, width: (o.width ?? this.width - (x - this.left)) - indent });
   }
 
+  /** A ruled table: columns as wide as their text asks for, rows kept whole on a page. */
+  table(rows: { cells: string[]; head?: boolean }[], o: { size?: number; color?: string } = {}) {
+    const size = o.size ?? 9;
+    const pad = 4;
+    const count = rows[0]?.cells.length ?? 0;
+    if (!count) return this;
+    const lines = (cell: string) => cell.split("\n").filter((l) => l.trim());
+    // The square root evens out one very long column; no column is narrower than a short word
+    const weights = Array.from({ length: count }, (_, c) => Math.sqrt(Math.max(16, rows.reduce((n, r) => n + (r.cells[c]?.length ?? 0), 0) / rows.length)));
+    const total = weights.reduce((a, b) => a + b, 0);
+    // Every column first gets room for its longest word, so none is broken in the middle; the rest is shared out
+    const longest = Array.from({ length: count }, (_, c) =>
+      rows.reduce((max, r) => {
+        const word = (r.cells[c] ?? "").split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "");
+        return Math.max(max, this.doc.font(this.fontOf(BANGLA.test(word), r.head)).fontSize(size).widthOfString(word));
+      }, 0) + pad * 2 + 2,
+    );
+    const asked = longest.reduce((a, b) => a + b, 0);
+    const spare = this.width - asked;
+    const widths = weights.map((w, c) => (spare > 0 ? longest[c]! + (w / total) * spare : (longest[c]! / asked) * this.width));
+    const heightOf = (cell: string, width: number, bold?: boolean) =>
+      lines(cell).reduce((h, l) => h + this.doc.font(this.fontOf(BANGLA.test(l), bold)).fontSize(size).heightOfString(l, { width: width - pad * 2, lineGap: 1.5 }), 0);
+    const room = this.bottom - this.doc.page.margins.top;
+    this.space(2);
+    for (const row of rows) {
+      const height = Math.max(size, ...row.cells.map((c, i) => heightOf(c, widths[i]!, row.head))) * 1.03 + pad * 2;
+      if (height > room) {
+        // Taller than a page: its cells follow one another instead
+        for (const cell of row.cells) for (const l of lines(cell)) this.write(l, { size, color: o.color, after: 3 });
+        this.rule(colors.line, 6);
+        continue;
+      }
+      this.ensure(height);
+      const y = this.doc.y;
+      if (row.head) this.doc.rect(this.left, y, this.width, height).fill("#f1f5f2");
+      let x = this.left;
+      row.cells.forEach((cell, i) => {
+        this.doc.y = y + pad;
+        for (const l of lines(cell)) this.write(l, { x: x + pad, y: this.doc.y, width: widths[i]! - pad * 2, size, bold: row.head, color: row.head ? colors.primary : o.color, lineGap: 1.5 });
+        this.doc.rect(x, y, widths[i]!, height).lineWidth(0.5).strokeColor(colors.line).stroke();
+        x += widths[i]!;
+      });
+      this.doc.y = y + height;
+      this.doc.x = this.left;
+    }
+    return this.space(8);
+  }
+
   /** Starts a new page unless `points` still fit on this one. */
   ensure(points: number) {
     if (this.doc.y + points > this.bottom) this.doc.addPage();
