@@ -1,4 +1,5 @@
 import type { Tables } from "../../types/database.js";
+import { REPEALED_BY } from "./repealed-by.js";
 
 // Pieces every catalogue route shares: the bilingual shapes the reader site renders, the mapping from database
 // rows to those shapes, query helpers the Postgres-side search needs, and labels for provisions.
@@ -184,6 +185,13 @@ export const orderLabel = (roman: string, n: string): Text => ({ en: `Order ${ro
 export const ruleLabel = (n: string): Text => ({ en: `Rule ${n}`, bn: `বিধি ${bnDigits(n)}` });
 export const courtLabel = (court: string): Text =>
   court === "AD" ? { en: "Appellate Division", bn: "আপিল বিভাগ" } : { en: "High Court Division", bn: "হাইকোর্ট বিভাগ" };
+
+// Acts so new that a model may still know only the one before
+const NEW_ACTS = new Set(Object.values(REPEALED_BY).filter((slug) => Number(slug.slice(-4)) >= 2023));
+
+/** The acts to read for today's law when these are named (two at most): the one in a repealed act's place, and an
+ * act that itself replaced another lately. */
+export const presentLaws = (slugs: string[]) => [...new Set(slugs.flatMap((s) => REPEALED_BY[s] ?? (NEW_ACTS.has(s) ? s : [])))].slice(0, 2);
 
 /** A law's name as a source is shown to Lexi and under its answers: one that is no longer in force says so. */
 export const sourceLawName = (law: { title: string; title_bn: string | null; status: string }): Text => {
