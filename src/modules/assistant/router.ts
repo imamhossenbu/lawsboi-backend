@@ -12,7 +12,7 @@ import type { Lang } from "./service.js";
 import { entitlementsOf } from "../../lib/entitlements.js";
 import { assertAllowance, onPool, pinnedSource, usage, withPinned, type AskContext } from "./service.js";
 import { viewerIp } from "../../lib/viewer-ip.js";
-import { answerDocx, answerPdf, documentFromAnswer, fileOfWhat, fileReady, fileRequest, type FileFormat } from "./files.js";
+import { answerDocx, answerPdf, documentFromAnswer, fileOfWhat, fileReady, fileRequest, type FileFormat, sendFile } from "./files.js";
 
 // Readers: ask the assistant (counted against the plan's monthly allowance), see the month's usage and their history.
 // Visitors get a few rate-limited, unlogged previews (the assistant page and the floating panel).
@@ -218,8 +218,6 @@ assistantRouter.get("/ask/:id", requireReader, validate("params", z.object({ id:
   });
 });
 
-const MIME: Record<FileFormat, string> = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf: "application/pdf" };
-
 /** One of the reader's answers as a Word file or a PDF: the document made for it when they asked for a file, else
  * the answer's own text. */
 assistantRouter.get(
@@ -235,13 +233,7 @@ assistantRouter.get(
     const markdown = stored.document ?? stored.text;
     if (!data || !markdown) throw notFound("That answer");
     const made = await (format === "pdf" ? answerPdf : answerDocx)({ question: data.question, markdown, lang: data.lang as Lang, at: data.created_at });
-    const base = made.name.replace(/[\\/:*?"<>|\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Lawsboi";
-    const ascii = base.normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/\s+/g, "-").replace(/^-+|-+$/g, "") || "Lawsboi-Lexi";
-    res.setHeader("Content-Type", MIME[format]);
-    res.setHeader("Content-Length", String(made.bytes.length));
-    res.setHeader("Content-Disposition", `attachment; filename="${ascii}.${format}"; filename*=UTF-8''${encodeURIComponent(`${base}.${format}`)}`);
-    res.setHeader("Cache-Control", "private, no-store");
-    res.end(made.bytes);
+    sendFile(res, made, format);
   },
 );
 

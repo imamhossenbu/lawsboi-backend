@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { takeModelCall } from "../../lib/ai/allowance.js";
 import { aiConfigured, generateJson } from "../../lib/ai/gemini.js";
 import { tracked } from "../../lib/ai/usage.js";
 import { unwrap } from "../../lib/errors.js";
@@ -9,6 +10,7 @@ import { findLawAlias, type TopicTarget } from "../catalogue/aliases.js";
 import { listCases, type CaseSummary } from "../catalogue/cases.service.js";
 import { topicHits } from "../catalogue/search.service.js";
 import { normalize, parseQuery, type Text } from "../catalogue/shared.js";
+import { draftOf } from "../drafts/templates.js";
 import { findProblem, plain } from "./problems.js";
 import type { SearchHit } from "./service.js";
 
@@ -30,12 +32,15 @@ export interface Meaning {
   provisions: SearchHit[];
   cases: SearchHit[];
   terms: MeaningTerm[];
+  /** A document we have for it (GET /drafts/:id). */
+  draft?: { id: string; title: Text };
 }
 
 interface Reading {
   label: Text;
   provisions: TopicTarget[];
   terms: { label: Text; q: string }[];
+  draft?: string;
 }
 
 const nothing = (q: string): Meaning => ({ q, understood: null, provisions: [], cases: [], terms: [] });
@@ -87,30 +92,6 @@ async function readByModel(q: string): Promise<Reading | null> {
   };
 }
 
-/* ----------------------------------------------------------------- limits */
-
-const DAY = 24 * 3_600_000;
-/** Model calls a day for everyone together, and for one visitor in ten minutes; past them our own list still answers. */
-const PER_DAY = 1_500;
-const PER_VISITOR = 15;
-const VISITOR_WINDOW = 10 * 60_000;
-
-let day = { from: 0, used: 0 };
-const visitors = new Map<string, { from: number; used: number }>();
-
-/** Takes one model call from today's and the visitor's allowance; false when either is spent. */
-export function takeModelCall(visitor: string, now = Date.now()): boolean {
-  if (now - day.from > DAY) day = { from: now, used: 0 };
-  const mine = visitors.get(visitor);
-  const current = mine && now - mine.from <= VISITOR_WINDOW ? mine : { from: now, used: 0 };
-  if (day.used >= PER_DAY || current.used >= PER_VISITOR) return false;
-  day.used += 1;
-  current.used += 1;
-  if (visitors.size > 10_000) visitors.clear();
-  visitors.set(visitor, current);
-  return true;
-}
-
 /* ---------------------------------------------------------------- results */
 
 type CaseName = Pick<CaseSummary, "slug" | "title" | "titleTr" | "citation" | "year">;
@@ -151,9 +132,11 @@ async function resultsFor(q: string, r: Reading): Promise<Meaning> {
     const rows = unwrap(await db.from("judgments").select("slug,title,title_tr,citation,decided_on").in("slug", [...cited].slice(0, 200)).eq("published", true).order("decided_on", { ascending: false, nullsFirst: false }).limit(CASES));
     for (const j of rows) if (!scores.has(j.slug)) scores.set(j.slug, { c: { slug: j.slug, title: j.title, titleTr: j.title_tr, citation: j.citation, year: j.decided_on ? Number(j.decided_on.slice(0, 4)) : null }, score: 0.1 });
   }
+  const draft = r.draft ? draftOf(r.draft) : null;
   return {
     q,
     understood: r.label,
+    ...(draft && { draft: { id: draft.id, title: draft.title } }),
     provisions: provisions.map((h) => ({ id: h.id, href: h.href, title: h.heading, meta: h.lawTitle })),
     cases: [...scores.values()].sort((a, b) => b.score - a.score).slice(0, CASES).map((s) => caseHit(s.c)),
     terms: r.terms.map((t, i) => ({ label: t.label, q: t.q, total: found[i]!.total })).filter((t) => t.total > 0),
@@ -162,6 +145,7 @@ async function resultsFor(q: string, r: Reading): Promise<Meaning> {
 
 /* ------------------------------------------------------------------ entry */
 
+const DAY = 24 * 3_600_000;
 const KEEP = 2_000;
 const cache = new Map<string, { at: number; value: Promise<Meaning> }>();
 

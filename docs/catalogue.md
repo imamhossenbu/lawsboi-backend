@@ -154,3 +154,15 @@ judgments with their counts. `understood` is null when the query names a law, a 
 couldn't be read. Common problems come from the list in `src/modules/search/problems.ts` (free, at once); the rest go to
 the quick model (`search.understand` in `ai_usage`), at most 1,500 calls a day and 15 per visitor in ten minutes, and
 answers are kept in memory for a day. Site only, like `GET /search`.
+
+## Drafts (`/drafts`)
+
+Documents to fill in: notices, agreements, GDs, applications (`src/modules/drafts/templates.ts`; the wording is fixed and
+ours, a model never writes any of it). Site only, no sign-in, nothing typed is stored.
+
+| Route | Answers |
+| --- | --- |
+| `GET /drafts` | `{ drafts: { id, category, title, summary }[] }` |
+| `GET /drafts/:id` | `{ draft }`: field groups, the body (`{{id}}` = a value; a paragraph opening `{{?id}}` goes when that field is empty), notes, and the provisions it rests on as links |
+| `POST /drafts/:id/file` | `{ format: "docx" \| "pdf", values }` → the file; what is missing is left as `[label]`. 40 an hour per visitor |
+| `POST /drafts/:id/fill` | `{ story }` → `{ values }`: the fields a story told in plain words answers, by the quick model; only what it says. Shares the visitors' model allowance with `/search/meaning` (`src/lib/ai/allowance.ts`) |

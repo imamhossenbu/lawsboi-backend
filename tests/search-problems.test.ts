@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { findProblem, PROBLEMS } from "../src/modules/search/problems.js";
-import { isProblemLike, takeModelCall } from "../src/modules/search/understand.js";
+import { takeModelCall } from "../src/lib/ai/allowance.js";
+import { draftOf } from "../src/modules/drafts/templates.js";
+import { isProblemLike } from "../src/modules/search/understand.js";
 
 const id = (q: string) => findProblem(q)?.id ?? null;
 
@@ -41,6 +43,7 @@ describe("findProblem", () => {
   it("has unique ids and something to show for each", () => {
     expect(new Set(PROBLEMS.map((p) => p.id)).size).toBe(PROBLEMS.length);
     for (const p of PROBLEMS) expect(p.provisions.length && p.terms.length && p.label.bn, p.id).toBeTruthy();
+    for (const p of PROBLEMS) if (p.draft) expect(draftOf(p.draft), p.id).not.toBeNull();
   });
 });
 

@@ -17,6 +17,8 @@ export interface Problem {
   provisions: TopicTarget[];
   /** Words to search the judgments for, in the judgments' own English. */
   terms: { label: Text; q: string }[];
+  /** The document to start from (drafts/templates.ts). */
+  draft?: string;
 }
 
 const MFLO = "muslim-family-laws-ordinance-1961";
@@ -49,6 +51,7 @@ const POLICE = ["পুলিশ", "police", "polish", "pulish"];
 export const PROBLEMS: Problem[] = [
   {
     id: "eviction",
+    draft: "tenant-quit-notice",
     label: { en: "Evicting a tenant and the notice to quit", bn: "ভাড়াটিয়া উচ্ছেদ ও বাড়ি ছাড়ার নোটিশ" },
     all: [RENTING, ["উঠি", "উচ্ছেদ", "নামি", "বের", "ছাড়", "নোটিশ", "তাড়ি", "uthi", "uthay", "ucched", "uched", "nami", "ber", "char", "notice", "notis", "evict", "throw", "kick", "leave", "vacate"]],
     provisions: [...at(TPA, "106", "111"), ...at(RENT, "18")],
@@ -56,6 +59,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "rent-unpaid",
+    draft: "tenant-quit-notice",
     label: { en: "Unpaid rent", bn: "ভাড়া বকেয়া" },
     all: [RENTING, ["দেয়", "দিচ্ছে", "দিতেছে", "দিচ্ছেন", "বকেয়া", "বাকি", "dey", "dei", "dicche", "diche", "ditese", "bokeya", "baki", "pay", "paying", "paid", "unpaid", "arrear", "default"]],
     not: ["নেয়", "নিচ্ছে", "ney", "nicche", "refus"],
@@ -64,6 +68,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "rent-raised",
+    draft: "rent-agreement",
     label: { en: "Rent increase, advance and receipts", bn: "ভাড়া বাড়ানো, অগ্রিম ও রসিদ" },
     all: [RENTING, ["বাড়া", "বাড়াচ্ছে", "বেশি", "অগ্রিম", "রশিদ", "রসিদ", "barai", "baray", "bariye", "barie", "barat", "besi", "beshi", "advance", "increas", "raise", "receipt", "rosid", "deposit", "নেয়", "নিচ্ছে", "ney", "refus"]],
     provisions: at(RENT, "10", "13", "16", "19"),
@@ -165,6 +170,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "cheque",
+    draft: "cheque-dishonour-notice",
     label: { en: "Dishonoured cheque", bn: "চেক ডিজঅনার" },
     all: [["চেক", "cheque", "chek", "check", "cek"], ["বাউন্স", "ডিজঅনার", "ডিসঅনার", "ফেরত", "প্রত্যাখ্যা", "টাকা নেই", "bounce", "bouns", "dishon", "dison", "dizon", "ferot", "taka nai", "taka nei", "mamla", "মামলা"]],
     provisions: at("negotiable-instruments-act-1881", "138", "138A", "140", "141"),
@@ -172,6 +178,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "wages",
+    draft: "unpaid-wages",
     label: { en: "Unpaid wages", bn: "বেতন বা মজুরি না দেওয়া" },
     all: [["বেতন", "মজুরি", "মজুরী", "ওভারটাইম", "beton", "bethon", "mojuri", "salary", "wage", "wages", "overtime"], ["দেয়", "দিচ্ছে", "বাকি", "বকেয়া", "পাই", "আটকে", "dey", "dei", "dicche", "diche", "baki", "bokeya", "pai", "atke", "unpaid", "pay", "paid", "paying", "late", "due"]],
     provisions: at(LABOUR, "123", "132", "108", "213"),
@@ -179,6 +186,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "fired",
+    draft: "labour-grievance",
     label: { en: "Losing a job: termination and dismissal", bn: "চাকরি থেকে বাদ দেওয়া ও বরখাস্ত" },
     all: [JOB, ["বের", "বাদ", "ছাঁটাই", "ছাটাই", "বরখাস্ত", "চাকরিচ্যুত", "অপসারণ", "ber", "bad", "chatai", "satai", "borkhasto", "fired", "fire", "sack", "terminat", "dismiss", "laid", "layoff"]],
     provisions: at(LABOUR, "26", "20", "23", "24", "33"),
@@ -249,6 +257,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "money-owed",
+    draft: "money-demand-notice",
     label: { en: "Money lent and not returned", bn: "পাওনা টাকা ফেরত না পাওয়া" },
     all: [["টাকা", "পাওনা", "ধার", "taka", "tk", "paona", "pawna", "dhar", "money", "loan"], ["ফেরত", "ধার", "পাওনা", "দেয় না", "দিচ্ছে না", "আত্মসাৎ", "মেরে", "ferot", "dhar", "paona", "pawna", "dey na", "dei na", "dicche na", "attosat", "mere", "back", "return", "lent", "owe"]],
     not: ["ব্যাংক", "bank", "ভাড়া", "vara", "বেতন", "beton"],
@@ -264,6 +273,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "consumer",
+    draft: "consumer-complaint",
     label: { en: "Cheated as a buyer", bn: "ক্রেতা হিসেবে ঠকা" },
     all: [["পণ্য", "দোকান", "খাবার", "ওষুধ", "ঔষধ", "ভোক্তা", "মেয়াদ", "অর্ডার", "ponno", "dokan", "khabar", "oshudh", "osudh", "vokta", "meyad", "order", "product", "shop", "seller", "consumer", "expired"], ["ভেজাল", "বেশি", "মেয়াদ", "নকল", "ঠক", "অভিযোগ", "দেয়নি", "অধিকার", "vejal", "bhejal", "besi", "beshi", "meyad", "nokol", "ovijog", "deyni", "odhikar", "fake", "expired", "overcharg", "complain", "cheat", "refund", "rights"]],
     provisions: at(CONSUMER, "76", "60", "40", "45", "51"),
@@ -293,6 +303,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "threat",
+    draft: "gd-threat",
     label: { en: "Threats", bn: "হুমকি" },
     all: [["হুমকি", "humki", "humky", "threat", "threaten"]],
     provisions: [...at(PC, "503", "506"), ...at(CRPC, "107", "154")],

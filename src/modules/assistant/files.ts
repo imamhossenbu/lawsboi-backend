@@ -1,4 +1,5 @@
 import { AlignmentType, BorderStyle, Document, Footer, Header, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
+import type { Response } from "express";
 import { aiConfigured, generate } from "../../lib/ai/gemini.js";
 import { tracked, type Caller } from "../../lib/ai/usage.js";
 import { colors, Pdf, type Lang } from "../../lib/pdf/document.js";
@@ -214,6 +215,8 @@ export interface AnswerFile {
   lang: Lang;
   /** When it was answered. */
   at: string;
+  /** A document to sign and send, not one of Lexi's answers: no logo, no "prepared with" line, black headings. */
+  plain?: boolean;
 }
 
 const words = {
@@ -258,12 +261,12 @@ const runsOf = (spans: Span[], o: { size?: number; color?: string; bold?: boolea
 
 const thin = { style: BorderStyle.SINGLE, size: 4, color: hex(colors.line) };
 
-function docxBlocks(blocks: Block[]): (Paragraph | Table)[] {
+function docxBlocks(blocks: Block[], ink: string = colors.primary): (Paragraph | Table)[] {
   const out: (Paragraph | Table)[] = [];
   for (const b of blocks) {
     if (b.kind === "heading") {
       const size = b.level === 1 ? 34 : b.level === 2 ? 28 : 25;
-      out.push(new Paragraph({ children: runsOf(b.spans, { size, color: colors.primary, bold: true }), spacing: { before: b.level === 1 ? 120 : 280, after: 120 }, keepNext: true, ...(b.level === 1 && { alignment: AlignmentType.CENTER }) }));
+      out.push(new Paragraph({ children: runsOf(b.spans, { size, color: ink, bold: true }), spacing: { before: b.level === 1 ? 120 : 280, after: 120 }, keepNext: true, ...(b.level === 1 && { alignment: AlignmentType.CENTER }) }));
     } else if (b.kind === "paragraph") {
       out.push(new Paragraph({ children: runsOf(b.spans), spacing: { after: 140, line: 300 }, alignment: AlignmentType.JUSTIFIED }));
     } else if (b.kind === "quote") {
@@ -288,7 +291,7 @@ function docxBlocks(blocks: Block[]): (Paragraph | Table)[] {
           tableHeader: head,
           children: Array.from({ length: width }, (_, i) =>
             new TableCell({
-              children: [new Paragraph({ children: runsOf(cellsOf[i] ?? [], { size: 21, bold: head, ...(head && { color: colors.primary }) }), spacing: { before: 40, after: 40 } })],
+              children: [new Paragraph({ children: runsOf(cellsOf[i] ?? [], { size: 21, bold: head, ...(head && { color: ink }) }), spacing: { before: 40, after: 40 } })],
               ...(head && { shading: { type: ShadingType.CLEAR, color: "auto", fill: hex(colors.primarySoft) } }),
               margins: { top: 60, bottom: 60, left: 100, right: 100 },
             }),
@@ -316,12 +319,12 @@ export async function answerDocx(f: AnswerFile): Promise<{ bytes: Buffer; name: 
   const doc = new Document({
     creator: "Lawsboi",
     title,
-    description: w.by,
+    description: f.plain ? title : w.by,
     styles: { default: { document: { run: { font: FONT, size: 23, sizeComplexScript: 23, color: hex(colors.ink) } } } },
     sections: [
       {
         properties: { page: { margin: { top: 1300, bottom: 1200, left: 1250, right: 1250 } } },
-        headers: {
+        ...(!f.plain && { headers: {
           default: new Header({
             children: [
               new Paragraph({
@@ -334,14 +337,14 @@ export async function answerDocx(f: AnswerFile): Promise<{ bytes: Buffer; name: 
               }),
             ],
           }),
-        },
+        } }),
         footers: {
           default: new Footer({
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 children: [
-                  new TextRun({ text: `${w.footer}  ·  `, color: hex(colors.subtle), size: 15, sizeComplexScript: 15, font: FONT }),
+                  ...(f.plain ? [] : [new TextRun({ text: `${w.footer}  ·  `, color: hex(colors.subtle), size: 15, sizeComplexScript: 15, font: FONT })]),
                   new TextRun({ children: [PageNumber.CURRENT], color: hex(colors.subtle), size: 15, font: FONT }),
                 ],
               }),
@@ -349,7 +352,7 @@ export async function answerDocx(f: AnswerFile): Promise<{ bytes: Buffer; name: 
           }),
         },
         // The title (its own, or the question), the "prepared with Lexi" line, then the rest
-        children: [
+        children: f.plain ? docxBlocks(blocks, colors.ink) : [
           ...(lead.length ? lead : docxBlocks(blocks.slice(0, 1))),
           new Paragraph({ children: runsOf([{ text: `${w.by} · ${dateOf(f.at, f.lang)}` }], { size: 17, color: colors.muted }), spacing: { after: 240 }, ...(!lead.length && blocks[0]?.kind === "heading" && blocks[0].level === 1 && { alignment: AlignmentType.CENTER }) }),
           ...docxBlocks(lead.length ? blocks : blocks.slice(1)),
@@ -366,18 +369,20 @@ export async function answerPdf(f: AnswerFile): Promise<{ bytes: Buffer; name: s
   const w = words[f.lang];
   const blocks = blocksOf(f.markdown);
   const title = titleOf(blocks, f.question);
-  const pdf = new Pdf({ lang: f.lang, title, head: `Lawsboi · ${title}` });
-  pdf.brand(w.tagline);
+  const pdf = new Pdf({ lang: f.lang, title, head: f.plain ? title : `Lawsboi · ${title}` });
+  const strong = f.plain ? colors.ink : colors.primary;
+  if (!f.plain) pdf.brand(w.tagline);
   const own = blocks[0]?.kind === "heading" ? blocks[0] : null;
-  if (own) pdf.rich(own.spans, { size: own.level === 1 ? 16 : 14, bold: true, color: colors.primary, align: own.level === 1 ? "center" : "left", after: 3 });
-  else pdf.write(title, { size: 17, bold: true, color: colors.primary, after: 4 });
-  pdf.write(`${w.by} · ${dateOf(f.at, f.lang)}`, { size: 8.5, color: colors.muted, align: own?.level === 1 ? "center" : "left", after: 14 });
+  if (own) pdf.rich(own.spans, { size: own.level === 1 ? 16 : 14, bold: true, color: strong, align: own.level === 1 ? "center" : "left", after: 3 });
+  else pdf.write(title, { size: 17, bold: true, color: strong, after: 4 });
+  if (f.plain) pdf.space(10);
+  else pdf.write(`${w.by} · ${dateOf(f.at, f.lang)}`, { size: 8.5, color: colors.muted, align: own?.level === 1 ? "center" : "left", after: 14 });
 
   for (const b of own ? blocks.slice(1) : blocks) {
     if (b.kind === "heading") {
       pdf.ensure(48);
-      if (b.level === 1) pdf.rich(b.spans, { size: 16, bold: true, color: colors.primary, align: "center", after: 8 });
-      else pdf.space(6).rich(b.spans, { size: b.level === 2 ? 13.5 : 12, bold: true, color: colors.primary, after: 5 });
+      if (b.level === 1) pdf.rich(b.spans, { size: 16, bold: true, color: strong, align: "center", after: 8 });
+      else pdf.space(6).rich(b.spans, { size: b.level === 2 ? 13.5 : 12, bold: true, color: strong, after: 5 });
     } else if (b.kind === "paragraph") {
       // A paragraph opening with a Latin "(" or "1." would leave that alone at the foot of a page
       pdf.ensure(30).rich(b.spans, { size: 10.5, align: "justify", after: 7 });
@@ -400,7 +405,7 @@ export async function answerPdf(f: AnswerFile): Promise<{ bytes: Buffer; name: s
       tablePdf(pdf, b);
     }
   }
-  return { bytes: await pdf.finish(w.footer), name: title };
+  return { bytes: await pdf.finish(f.plain ? "" : w.footer), name: title };
 }
 
 /** A table as ruled rows, the columns sharing the width, the header shaded. */
@@ -436,4 +441,19 @@ function tablePdf(pdf: Pdf, t: Extract<Block, { kind: "table" }>) {
   drawRow(t.header, true);
   for (const r of t.rows) drawRow(r, false);
   pdf.space(10);
+}
+
+/* -------------------------------------------------------------- sending */
+
+export const MIME: Record<FileFormat, string> = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf: "application/pdf" };
+
+/** Sends a made file as a download, its name in ASCII for old browsers and in full for the rest. */
+export function sendFile(res: Response, made: { bytes: Buffer; name: string }, format: FileFormat) {
+  const base = made.name.replace(/[\\/:*?"<>|\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Lawsboi";
+  const ascii = base.normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/\s+/g, "-").replace(/^-+|-+$/g, "") || "Lawsboi-Lexi";
+  res.setHeader("Content-Type", MIME[format]);
+  res.setHeader("Content-Length", String(made.bytes.length));
+  res.setHeader("Content-Disposition", `attachment; filename="${ascii}.${format}"; filename*=UTF-8''${encodeURIComponent(`${base}.${format}`)}`);
+  res.setHeader("Cache-Control", "private, no-store");
+  res.end(made.bytes);
 }
