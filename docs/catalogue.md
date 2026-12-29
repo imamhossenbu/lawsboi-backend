@@ -105,6 +105,11 @@ from the Supreme Court's own site, always as drafts; without `--write` it only s
 judgment that is already there. `--links` adds the provisions they cite, once the judgments are in. Every count of
 citations reads published judgments only, so a draft's links don't show.
 
+`judgments.review_notes` holds what the team must check first (a sensitive case, broken Bangla, unsure dates…). The admin
+list filters on it (`review=needed|clear`), `POST /admin/catalogue/cases/:slug/checked` empties it, and
+`POST /admin/catalogue/cases/publish` (`{ published, slugs }`, or `{ published: true, filter }` for every draft the list's
+filters match; `dryRun` only counts) leaves flagged judgments as drafts and answers how many in `skipped`.
+
 Search runs in Postgres: `law_sections`, `law_rules`, `laws` and `judgments` carry a `search` tsvector
 (`simple` configuration, Bangla digits folded to ASCII) with GIN indexes, queried through the `search_provisions`,
 `search_laws` and `search_judgments` functions.

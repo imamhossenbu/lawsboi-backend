@@ -1,0 +1,80 @@
+-- What the team has to check on a judgment before it goes on the site: set by the import, emptied by "Mark as checked"
+-- in the admin panel. A judgment with anything here is left out of a bulk publish.
+
+alter table public.judgments add column review_notes text[] not null default '{}'
+  check (review_notes <@ array['sensitive', 'broken_text', 'dates_differ', 'date_from_hearing', 'no_author', 'case_no_differs']);
+create index judgments_review_idx on public.judgments (slug) where review_notes <> '{}';
+
+-- The judgments from the Supreme Court's own site (data/catalogue/cases/sc-site-report.json), while still drafts
+update public.judgments j set review_notes = v.notes
+from (values
+  ('civil-appeal-593-2001-ad', array['sensitive', 'broken_text']),
+  ('civil-appeal-53-2004-ad', array['sensitive']),
+  ('civil-appeal-111-2007-ad', array['case_no_differs']),
+  ('civil-appeal-234-2007-ad', array['dates_differ']),
+  ('criminal-appeal-55-2007-ad', array['sensitive']),
+  ('civil-appeal-256-2009-ad', array['date_from_hearing']),
+  ('criminal-petition-514-2010-ad', array['date_from_hearing']),
+  ('civil-appeal-21-2011-ad', array['broken_text']),
+  ('criminal-appeal-29-2012-ad', array['sensitive', 'case_no_differs']),
+  ('criminal-appeal-22-2012-ad', array['broken_text']),
+  ('civil-appeal-4-2013-ad', array['case_no_differs']),
+  ('criminal-appeal-117-2013-ad', array['broken_text']),
+  ('criminal-appeal-4-2013-ad', array['sensitive']),
+  ('criminal-appeal-9-2013-ad', array['sensitive']),
+  ('criminal-appeal-39-2013-ad', array['sensitive', 'broken_text']),
+  ('criminal-appeal-122-2013-ad', array['sensitive']),
+  ('criminal-appeal-103-2013-ad', array['sensitive']),
+  ('criminal-appeal-62-2013-ad', array['sensitive']),
+  ('criminal-appeal-24-2013-ad', array['sensitive', 'broken_text']),
+  ('civil-appeal-202-2014-ad', array['dates_differ']),
+  ('civil-appeal-101-2014-ad', array['broken_text']),
+  ('criminal-appeal-112-2014-ad', array['dates_differ', 'case_no_differs']),
+  ('jail-appeal-4-2014-ad', array['broken_text']),
+  ('jail-appeal-9-2014-ad', array['sensitive']),
+  ('criminal-appeal-144-2014-ad', array['sensitive']),
+  ('criminal-appeal-143-2014-ad', array['sensitive', 'broken_text']),
+  ('civil-petition-2532-2014-ad', array['sensitive']),
+  ('civil-appeal-86-2015-ad', array['broken_text']),
+  ('criminal-appeal-65-2015-ad', array['sensitive', 'broken_text']),
+  ('criminal-appeal-47-2015-ad', array['sensitive']),
+  ('criminal-appeal-151-2015-ad', array['sensitive']),
+  ('contempt-petition-19-2015-ad', array['no_author']),
+  ('criminal-review-petition-8-2015-ad', array['sensitive']),
+  ('civil-appeal-81-2016-ad', array['broken_text']),
+  ('criminal-review-petition-3-2016-ad', array['sensitive', 'case_no_differs']),
+  ('contempt-petition-9-2016-ad', array['broken_text']),
+  ('criminal-review-petition-42-2016-ad', array['sensitive']),
+  ('civil-appeal-456-2017-ad', array['broken_text']),
+  ('civil-appeal-518-2017-ad', array['dates_differ']),
+  ('civil-appeal-362-2017-ad', array['case_no_differs']),
+  ('civil-petition-3923-2017-ad', array['case_no_differs']),
+  ('civil-petition-3922-2017-ad', array['date_from_hearing']),
+  ('criminal-petition-527-2017-ad', array['sensitive']),
+  ('civil-appeal-6-2017-ad', array['sensitive']),
+  ('criminal-review-petition-14-2017-ad', array['no_author']),
+  ('civil-review-petition-183-2018-ad', array['case_no_differs']),
+  ('civil-petition-3970-2018-ad', array['no_author']),
+  ('criminal-appeal-72-2019-ad', array['sensitive']),
+  ('civil-appeal-406-2019-ad', array['broken_text']),
+  ('criminal-petition-793-2019-ad', array['broken_text']),
+  ('criminal-appeal-67-2019-ad', array['broken_text']),
+  ('civil-review-petition-371-2019-ad', array['date_from_hearing']),
+  ('criminal-petition-1088-2019-ad', array['sensitive', 'date_from_hearing']),
+  ('criminal-petition-107-2019-ad', array['sensitive']),
+  ('civil-petition-1529-2020-ad', array['broken_text']),
+  ('civil-petition-2103-2020-ad', array['date_from_hearing', 'no_author']),
+  ('criminal-petition-957-2021-ad', array['sensitive']),
+  ('civil-appeal-15-2022-ad', array['case_no_differs']),
+  ('criminal-miscellaneous-petition-1432-2022-ad', array['sensitive']),
+  ('civil-petition-1738-2022-ad', array['date_from_hearing']),
+  ('criminal-petition-2769-2023-ad', array['sensitive']),
+  ('criminal-appeal-92-2023-ad', array['dates_differ']),
+  ('criminal-petition-2835-2023-ad', array['no_author']),
+  ('civil-petition-657-2023-ad', array['broken_text']),
+  ('civil-appeal-84-2024-ad', array['broken_text']),
+  ('criminal-appeal-65-2025-ad', array['no_author'])
+) as v (slug, notes)
+where j.slug = v.slug and not j.published;
+
+notify pgrst, 'reload schema';

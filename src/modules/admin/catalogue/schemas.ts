@@ -165,11 +165,23 @@ export const adminLawsQuery = z.object({
   perPage: z.coerce.number().int().min(1).max(200).default(25),
 });
 
-export const adminCasesQuery = z.object({
+/** Which judgments the admin list shows. `review`: those with something to check first, or those without. */
+const adminCasesFilter = z.object({
   q: z.string().trim().max(200).optional(),
   status: z.enum(["all", "published", "draft"]).default("all"),
   court: z.enum(COURTS).optional(),
   type: z.enum(CASE_TYPES).optional(),
+  review: z.enum(["needed", "clear"]).optional(),
+});
+export type AdminCasesFilter = z.infer<typeof adminCasesFilter>;
+
+/** Publishing many at once: the picked ones, or every draft the list's filters match. Taking many off the site is by
+ * picking only. `dryRun` answers how many it would be. */
+export const bulkPublish = z
+  .object({ published: z.boolean(), slugs: z.array(z.string().min(1).max(200)).min(1).max(200).optional(), filter: adminCasesFilter.optional(), dryRun: z.boolean().default(false) })
+  .refine((b) => (b.slugs ? !b.filter : b.filter && b.published), { message: "Send slugs, or a filter when publishing." });
+
+export const adminCasesQuery = adminCasesFilter.extend({
   sort: z.enum(["updated", "latest", "oldest", "az"]).default("updated"),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(200).default(25),

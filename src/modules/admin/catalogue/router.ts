@@ -12,7 +12,7 @@ import { findLaw, getActText, getLaw } from "../../catalogue/laws.service.js";
 import { lawRelatedCases, replaceSectionRelated } from "../../catalogue/related.service.js";
 import { slugParam } from "../../catalogue/schemas.js";
 import { fetchAll, lawRecordOf, statusIn, text, type Text } from "../../catalogue/shared.js";
-import { adminCasesQuery, adminLawsQuery, createCase, createLaw, linksPut, patchCase, patchLaw, relatedPut, sectionCreate, sectionPatch, slugify, translationPut } from "./schemas.js";
+import { adminCasesQuery, adminLawsQuery, bulkPublish, type AdminCasesFilter, createCase, createLaw, linksPut, patchCase, patchLaw, relatedPut, sectionCreate, sectionPatch, slugify, translationPut } from "./schemas.js";
 
 // Team: the Laws & case laws pages. Every change is written to catalogue_revisions (the item's History tab) and
 // to the audit log.
@@ -252,32 +252,85 @@ adminCatalogueRouter.delete("/laws/:slug/sections/:n/translation", requirePermis
 
 /* ------------------------------------------------------------------ cases */
 
+/** The admin list's filters on a judgments query. */
+function matchingCases<Q extends { eq(column: string, value: unknown): Q; neq(column: string, value: unknown): Q; or(filters: string): Q }>(query: Q, f: AdminCasesFilter): Q {
+  let q = query;
+  if (f.status === "published") q = q.eq("published", true);
+  if (f.status === "draft") q = q.eq("published", false);
+  if (f.court) q = q.eq("court", f.court);
+  if (f.type) q = q.eq("type", f.type);
+  if (f.review === "needed") q = q.neq("review_notes", "{}");
+  if (f.review === "clear") q = q.eq("review_notes", "{}");
+  if (f.q) {
+    const like = `%${f.q.replace(/[%_,()]/g, " ").trim()}%`;
+    q = q.or(`title.ilike.${like},title_tr.ilike.${like},citation.ilike.${like},case_no.ilike.${like},slug.ilike.${like}`);
+  }
+  return q;
+}
+
 adminCatalogueRouter.get("/cases", validate("query", adminCasesQuery), async (req, res) => {
   const q = parsed<z.infer<typeof adminCasesQuery>>(req, "query");
-  if (q.sort !== "updated") {
+  if (q.sort !== "updated" && !q.review) {
     const result = await listCases({ query: q.q, courts: q.court ? [q.court] : [], types: q.type ? [q.type] : [], sort: q.sort === "latest" ? "latest" : q.sort === "oldest" ? "oldest" : "az", page: q.page, perPage: q.perPage, includeDrafts: true });
     res.json(result);
     return;
   }
-  let query = db.from("judgments").select("slug,title,title_tr,citation,case_no,court,decided_on,date_known,judges,author,type,keywords,excerpt,language,published,paragraph_count,updated_at", { count: "exact" });
-  if (q.status === "published") query = query.eq("published", true);
-  if (q.status === "draft") query = query.eq("published", false);
-  if (q.court) query = query.eq("court", q.court);
-  if (q.type) query = query.eq("type", q.type);
-  if (q.q) {
-    const like = `%${q.q.replace(/[%_,()]/g, " ").trim()}%`;
-    query = query.or(`title.ilike.${like},title_tr.ilike.${like},citation.ilike.${like},case_no.ilike.${like},slug.ilike.${like}`);
-  }
+  let query = db.from("judgments").select("slug,title,title_tr,citation,case_no,court,decided_on,date_known,judges,author,type,keywords,excerpt,language,published,paragraph_count,updated_at,review_notes", { count: "exact" });
+  query = matchingCases(query, q);
   const from = (q.page - 1) * q.perPage;
-  const { data, count, error } = await query.order("updated_at", { ascending: false }).range(from, from + q.perPage - 1);
+  const { data, count, error } = await query.order("updated_at", { ascending: false }).order("slug").range(from, from + q.perPage - 1);
   if (error) throw new Error(`Database: ${error.message}`);
-  res.json({ cases: await summariesOf(data ?? []), total: count ?? 0, page: q.page, perPage: q.perPage });
+  const rows = data ?? [];
+  res.json({ cases: (await summariesOf(rows)).map((c, i) => ({ ...c, review: rows[i]!.review_notes })), total: count ?? 0, page: q.page, perPage: q.perPage });
+});
+
+/** Publishes many judgments (or takes picked ones off the site). Those with something still to check are left out and
+ * counted in `skipped`. */
+adminCatalogueRouter.post("/cases/publish", requirePermission("laws.publish"), validate("body", bulkPublish), async (req, res) => {
+  const { published, slugs, filter, dryRun } = req.body as z.infer<typeof bulkPublish>;
+  const found = await fetchAll<{ slug: string; review_notes: string[] }>((from, to) => {
+    const base = db.from("judgments").select("slug,review_notes").eq("published", !published);
+    return (slugs ? base.in("slug", slugs) : matchingCases(base, filter!)).order("slug").range(from, to);
+  });
+  const ready = found.filter((j) => !published || !j.review_notes.length).map((j) => j.slug);
+  const skipped = found.length - ready.length;
+  if (dryRun) {
+    res.json({ count: ready.length, skipped });
+    return;
+  }
+  const done: string[] = [];
+  for (let i = 0; i < ready.length; i += 100) {
+    // Asked again in the update itself: one flagged or published since the list was read stays as it is
+    let update = db.from("judgments").update({ published }).in("slug", ready.slice(i, i + 100)).eq("published", !published);
+    if (published) update = update.eq("review_notes", "{}" as never); // the empty array, as PostgREST writes it
+    const rows = unwrap(await update.select("slug"));
+    if (!rows.length) continue;
+    done.push(...rows.map((r) => r.slug));
+    const { error } = await db.from("catalogue_revisions").insert(rows.map((r) => ({ target_type: "judgment", target_slug: r.slug, kind: published ? "published" : "unpublished", actor_id: req.member?.id ?? null })));
+    if (error) throw new Error(`catalogue_revisions: ${error.message}`);
+  }
+  if (done.length) {
+    const label = { en: `${done.length} judgments`, bn: `${done.length.toLocaleString("bn-BD")}টি রায়` };
+    await logAudit(req, { action: published ? "law.publish" : "law.unpublish", target: { type: "case", id: "bulk", label }, changes: [{ field: "judgments", to: done.join(", ") }] });
+  }
+  res.json({ count: done.length, skipped, slugs: done });
+});
+
+/** The team has checked what the import flagged: the judgment can be published with the rest. */
+adminCatalogueRouter.post("/cases/:slug/checked", requirePermission("laws.publish"), validate("params", slugParam), async (req, res) => {
+  const { slug } = parsed<{ slug: string }>(req, "params");
+  const before = await findJudgment(slug, true);
+  if (before.review_notes.length) {
+    unwrap(await db.from("judgments").update({ review_notes: [] }).eq("slug", slug).select("slug").single());
+    await logAudit(req, { action: "case.edit", target: { type: "case", id: slug, label: caseLabel(before) }, changes: [{ field: "review_notes", from: before.review_notes.join(", "), to: "" }] });
+  }
+  res.json({ review: [] });
 });
 
 adminCatalogueRouter.get("/cases/:slug", validate("params", slugParam), async (req, res) => {
   const { slug } = parsed<{ slug: string }>(req, "params");
-  const [detail, past] = await Promise.all([getCase(slug, true), history("judgment", slug)]);
-  res.json({ case: detail, history: past });
+  const [detail, past, row] = await Promise.all([getCase(slug, true), history("judgment", slug), findJudgment(slug, true)]);
+  res.json({ case: { ...detail, review: row.review_notes }, history: past });
 });
 
 adminCatalogueRouter.get("/cases/:slug/history", validate("params", slugParam), async (req, res) => {
