@@ -104,8 +104,10 @@ replaces their parts, sections, Orders, Rules and citations, so it can be run ag
 from the Supreme Court's own site, always as drafts; without `--write` it only says what it would do. It never touches a
 judgment that is already there. `--links` adds the provisions they cite, once the judgments are in. Every count of
 citations reads published judgments only, so a draft's links don't show.
+With `--hcd` it adds the High Court Division's 5,661 instead (their texts must be in
+`data/catalogue/cases/sc-hcd-texts.json.gz`, built by `scripts/sources/parse_sc_hcd.py`; not in git).
 
-`judgments.review_notes` holds what the team must check first (a sensitive case, broken Bangla, unsure dates…). The admin
+`judgments.review_notes` holds what the team must check first (a sensitive case, broken Bangla, unsure dates or parties, no date or bench found…). The admin
 list filters on it (`review=needed|clear`), `POST /admin/catalogue/cases/:slug/checked` empties it, and
 `POST /admin/catalogue/cases/publish` (`{ published, slugs }`, or `{ published: true, filter }` for every draft the list's
 filters match; `dryRun` only counts) leaves flagged judgments as drafts and answers how many in `skipped`.

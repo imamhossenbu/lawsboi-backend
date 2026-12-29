@@ -15,3 +15,8 @@ Paths inside the scripts still point at the reader site's old `src/lib/...` fold
   into Unicode, and leaves out what SCOB already gave us. `cases/sc-site-fixes.json` holds parties and dates read by hand;
   `cases/sc-site-report.json` lists what was left out and what to check before publishing. `scripts/import-sc-site.ts`
   adds them to the database as drafts.
+- `parse_sc_hcd.py` does the same for the High Court Division (6,575 PDFs, downloaded 29 December 2026) with the helpers of
+  `parse_sc_site.py`: `cases/sc-hcd-index.json`, `cases/sc-hcd-report.json`, and the texts in `cases/sc-hcd-texts.json.gz`,
+  which git ignores for its size (the database holds them; `--links` needs only the index). It leaves out interim orders,
+  orders of a few lines, second uploads and one text filed under several case numbers, and reads judgments in Bangla.
+  `scripts/import-sc-site.ts --hcd` adds them as drafts.

@@ -72,7 +72,8 @@ def bijoy(text):
 def adarsha(text, dash_is_e=False):
     if dash_is_e:  # some copies of the font write ে with a plain hyphen
         text = re.sub(r"-(?=[A-Za-z])", "®", text)
-    return _convert(text, ADARSHA)
+    out = _convert(text, ADARSHA)
+    return re.sub(r"(?<![\u0980-\u09ff])–(?=গ্রাম)", "চট্ট", re.sub(r"চ–(?=গ্রাম)", "চট্ট", out)).replace("þ", "হ্ম")
 
 
 def score(text, known):
