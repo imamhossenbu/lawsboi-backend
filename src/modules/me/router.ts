@@ -7,6 +7,7 @@ import { db } from "../../lib/supabase.js";
 import { changePasswordSchema } from "../auth/schemas.js";
 import { changePassword, deleteAccount } from "../auth/service.js";
 import { updateAccount } from "../../lib/accounts.js";
+import { borrowedTeamOf } from "../billing/team.js";
 import { profileOf } from "./service.js";
 import { limitsOf } from "./limits.js";
 import { notFound } from "../../lib/errors.js";
@@ -18,8 +19,9 @@ import { viewerIp } from "../../lib/viewer-ip.js";
 export const meRouter = Router();
 meRouter.use(requireReader);
 
-meRouter.get("/", (req, res) => {
-  res.json({ user: profileOf(req.reader!) });
+/** `team`: the team plan a member is on while `plan`, their own, is free; null for everyone else. */
+meRouter.get("/", async (req, res) => {
+  res.json({ user: { ...profileOf(req.reader!), team: await borrowedTeamOf(req.reader!) } });
 });
 
 /** The campus contact person's page: their organization's licence, pooled use and invoices. */
@@ -93,7 +95,7 @@ meRouter.patch("/", validate("body", patchSchema), async (req, res) => {
   if (b.name !== undefined || b.lang !== undefined) {
     await updateAccount(me.id, { meta: { kind: "reader", name: updated.name, lang: updated.lang } });
   }
-  res.json({ user: profileOf(updated) });
+  res.json({ user: { ...profileOf(updated), team: await borrowedTeamOf(updated) } });
 });
 
 meRouter.post("/password", validate("body", changePasswordSchema), async (req, res) => {

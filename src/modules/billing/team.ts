@@ -28,6 +28,16 @@ export async function activeTeamPlanOf(userId: string): Promise<string | null> {
   return sub.data?.plan_id ?? null;
 }
 
+/** The team whose plan a reader is on while their own is free: that plan and who pays for it. Null for everyone else, by
+ * the order entitlementsOf uses (a paid plan of their own comes first). */
+export async function borrowedTeamOf(user: { id: string; plan_id: string }): Promise<{ plan: string; owner: string } | null> {
+  const plan = await activeTeamPlanOf(user.id);
+  if (!plan) return null;
+  const own = await db.from("plans").select("price_monthly").eq("id", user.plan_id).maybeSingle();
+  if ((own.data?.price_monthly ?? 0) > 0) return null;
+  return { plan, owner: (await teamOf(user.id))?.name ?? "" };
+}
+
 const memberOf = (m: Tables<"team_group_members">, name: string | null = null) => ({ id: m.id, email: m.invited_email, name, status: m.status, joinedAt: m.joined_at });
 
 /** The group's subscription when it is still active, with the group; null otherwise. */
