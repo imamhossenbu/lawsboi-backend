@@ -1,0 +1,47 @@
+#!/bin/bash
+# Tests lawsboi-deploy on a Linux box with nginx, pm2 and node, in a folder and on ports of its own (its own nginx and
+# its own pm2, nothing of the live site): requests keep coming through three deploys, one of them a release that is
+# broken, and not one may fail. Run as root: bash server/test-deploy
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); t=$(mktemp -d /tmp/lawsboi-deploy-test.XXXX)
+export PM2_HOME=$t/pm2 LAWSBOI_APPS=$t/apps LAWSBOI_NGINX_DIR=$t/conf.d LAWSBOI_NGINX="nginx -p $t -c $t/nginx.conf" LAWSBOI_LOCK=$t/lock
+export LAWSBOI_HTTPS_PORT=39443 LAWSBOI_SCHEME=http LAWSBOI_DRAIN=3 LAWSBOI_TRIES=8 LAWSBOI_PORTS="39400 39410" LAWSBOI_START=server.js
+clean() { kill "${load:-0}" 2>/dev/null || true; pm2 kill >/dev/null 2>&1 || true; $LAWSBOI_NGINX -s stop 2>/dev/null || true; rm -rf "$t"; }
+trap clean EXIT
+mkdir -p "$t"/{conf.d,logs,src,apps/lawsboi-api/{shared,releases}}
+echo "upstream lawsboi_api { server 127.0.0.1:39400; }" > "$t/conf.d/lawsboi-upstream-lawsboi-api.conf"
+cat > "$t/nginx.conf" <<N
+pid $t/nginx.pid; error_log $t/logs/error.log; worker_processes 1; events {}
+http { access_log off; include $t/conf.d/*.conf; server { listen 127.0.0.1:39443; location / { proxy_pass http://lawsboi_api; } } }
+N
+touch "$t/apps/lawsboi-api/shared/.env"
+release() { # version, broken?
+  cat > "$t/src/server.js" <<J
+const http = require("http");
+if (${2:-0}) process.exit(1);
+// Slow answers, so some are under way at every switch
+const s = http.createServer((q, r) => setTimeout(() => r.end("$1"), q.url === "/health" ? 0 : 400)).listen(process.env.PORT);
+process.on("SIGINT", () => s.close(() => process.exit(0)));
+J
+  echo '{"name":"x","version":"1.0.0","scripts":{"build":"true"}}' > "$t/src/package.json"
+  echo '{"name":"x","version":"1.0.0","lockfileVersion":3,"packages":{"":{"name":"x","version":"1.0.0"}}}' > "$t/src/package-lock.json"
+  tar -c -C "$t/src" . | SSH_ORIGINAL_COMMAND="deploy lawsboi-api $3" bash "$here/lawsboi-deploy"
+}
+now() { curl -s -m 5 http://127.0.0.1:39443/; }
+fail() { echo "FAILED: $*"; cat "$t/logs/error.log" | tail -5; exit 1; }
+$LAWSBOI_NGINX
+release one 0 aaaaaaa1; [ "$(now)" = one ] || fail "first release isn't live"
+# Four at a time, all the way through
+( for _ in 1 2 3 4; do while :; do curl -s -o /dev/null -m 10 -w "%{http_code}\n" http://127.0.0.1:39443/ >> "$t/codes" || true; done & done; wait ) & load=$!
+release two 0 aaaaaaa2; [ "$(now)" = two ] || fail "second release isn't live"
+if release bad 1 aaaaaaa3; then fail "a broken release was accepted"; fi
+[ "$(now)" = two ] || fail "a broken release took the site down"
+release three 0 aaaaaaa4; [ "$(now)" = three ] || fail "third release isn't live"
+pkill -P "$load" 2>/dev/null || true; kill "$load" 2>/dev/null || true; pkill -f "127.0.0.1:39443/" || true
+n=$(wc -l < "$t/codes"); bad=$(grep -vc '^200$' "$t/codes" || true)
+# The ones cut off by this script's own kill end as 000 with no answer; allow those four at most, at the very end
+early=$(head -n $((n - 4)) "$t/codes" | grep -vc '^200$' || true)
+[ "$early" = 0 ] || fail "$bad of $n requests failed: $(sort "$t/codes" | uniq -c | tr '\n' ' ')"
+[ "$(pm2 jlist | grep -o '"name":"lawsboi-api-[0-9]*"' | sort -u | wc -l)" = 1 ] || fail "an old release is still running"
+[ "$(ls "$t/apps/lawsboi-api/releases" | wc -l)" = 3 ] || fail "releases kept: $(ls "$t/apps/lawsboi-api/releases" | tr '\n' ' ')"
+echo "PASSED: $n requests through three deploys, none failed"
