@@ -1,0 +1,87 @@
+#!/bin/bash
+# Deploys one Lawsboi app from a tarball on stdin, without a moment's outage. GitHub Actions calls it over SSH as the
+# forced command of the deploy key: SSH_ORIGINAL_COMMAND="deploy <app> <sha>".
+#
+# Each app has two ports and runs on one of them. A deploy builds in its own release folder, starts the new release on
+# the port that is free and waits until it answers; only then does nginx send readers there (a reload, which drops no
+# request), and the old one stops once what it was still answering is done. If anything fails before that, readers
+# never left the old release.
+#
+# Lives in lawsboi-api/server; server/install puts it on the VPS. The LAWSBOI_* variables are for server/test-deploy.
+set -euo pipefail
+read -r verb app sha extra <<< "${SSH_ORIGINAL_COMMAND:-${*:-}}"
+[ "$verb" = deploy ] || { echo "usage: deploy <app> <sha>"; exit 2; }
+[[ "$sha" =~ ^[0-9a-f]{7,40}$ ]] || { echo "bad sha"; exit 2; }
+next="node_modules/next/dist/bin/next"
+case "$app" in
+  lawsboi)       name=reader;      ports=(3000 3010); envf=.env.production.local; build="npx next build"; check=/;       host=lawsboi.com ;;
+  lawsboi-admin) name=admin;       ports=(3001 3011); envf=.env.production.local; build="npx next build"; check=/login;  host=admin.lawsboi.com ;;
+  lawsboi-api)   name=lawsboi-api; ports=(4000 4010); envf=.env;                  build="npm run build";  check=/health; host=api.lawsboi.com ;;
+  *) echo "unknown app"; exit 2 ;;
+esac
+apps=${LAWSBOI_APPS:-/srv/apps}
+upstream=${LAWSBOI_NGINX_DIR:-/etc/nginx/conf.d}/lawsboi-upstream-$name.conf
+nginx=${LAWSBOI_NGINX:-nginx}
+https=${LAWSBOI_HTTPS_PORT:-443}
+scheme=${LAWSBOI_SCHEME:-https}
+drain=${LAWSBOI_DRAIN:-30}
+tries=${LAWSBOI_TRIES:-45}
+[ -n "${LAWSBOI_PORTS:-}" ] && read -r -a ports <<< "$LAWSBOI_PORTS"
+
+base=$apps/$app; rel=$base/releases/$(date +%Y%m%d-%H%M%S)-${sha:0:7}
+mkdir -p "$rel"; tar -x -C "$rel"
+# One build at a time: three builds at once would run the box out of memory
+exec 9>"${LAWSBOI_LOCK:-/var/lock/lawsboi-deploy.lock}"; flock 9
+echo "== $app $sha -> $rel"
+
+port_in() { grep -oE '127\.0\.0\.1:[0-9]+' "$1" | head -1 | cut -d: -f2; }
+old=$(port_in "$upstream")
+if [ "$old" = "${ports[0]}" ]; then new=${ports[1]}; else new=${ports[0]}; fi
+# A reader still calling the API on its own port would lose it when the API changes ports
+if [ "$app" = lawsboi-api ] && grep -qsE "^API_URL=http://127\.0\.0\.1:(${ports[0]}|${ports[1]})\b" "$apps/lawsboi/current/.env.production.local"; then
+  echo "!! the running reader calls the API past nginx; deploy lawsboi first (see server/README.md)"; rm -rf "$rel"; exit 1
+fi
+
+cp "$base/shared/$envf" "$rel/$envf"
+cd "$rel"
+(
+  export NODE_OPTIONS=--max-old-space-size=3072 NEXT_TELEMETRY_DISABLED=1
+  npm ci --no-audit --no-fund --loglevel=error
+  $build
+)
+
+status() { curl -s -o /dev/null -m 10 -w "%{http_code}" "$@" || true; }
+stop() { pm2 delete "$1" >/dev/null 2>&1 || true; }
+give_up() { echo "!! $*; readers stay on the release they were on (port $old)"; stop "$name-$new"; cd /; rm -rf "$rel"; exit 1; }
+
+stop "$name-$new" # left over from a deploy that was cut off
+[ "$(status "http://127.0.0.1:$new$check")" = 000 ] || give_up "something else is using port $new"
+if [ -n "${LAWSBOI_START:-}" ]; then start=("$LAWSBOI_START"); elif [ "$app" = lawsboi-api ]; then start=(dist/index.js --node-args="--env-file=.env"); else start=("$next" -- start -p "$new"); fi
+# The time to finish what it is answering when it is stopped
+PORT=$new pm2 start "${start[@]:0:1}" --name "$name-$new" --cwd "$rel" --kill-timeout 20000 "${start[@]:1}" >/dev/null || give_up "$app did not start"
+
+ok=0; code=none
+for _ in $(seq 1 "$tries"); do
+  code=$(status "http://127.0.0.1:$new$check")
+  if [[ "$code" =~ ^[23] ]]; then ok=$((ok + 1)); [ $ok -ge 3 ] && break; else ok=0; fi
+  sleep 1
+done
+[ $ok -ge 3 ] || give_up "$app $sha did not answer (last HTTP $code)"
+
+point() { sed "s/127\.0\.0\.1:[0-9]*/127.0.0.1:$1/" "$upstream" > "$upstream.new" && mv -f "$upstream.new" "$upstream" && $nginx -t -q && $nginx -s reload; }
+point "$new" || { point "$old" || true; give_up "nginx refused the change"; }
+sleep 1
+code=$(status -k --resolve "$host:$https:127.0.0.1" "$scheme://$host:$https$check")
+[[ "$code" =~ ^[23] ]] || { point "$old"; give_up "$app $sha did not answer through nginx (HTTP $code)"; }
+
+ln -sfn "$rel" "$base/current.new" && mv -Tf "$base/current.new" "$base/current"
+echo "== live: $app $sha on port $new (HTTP $code); the old one stops in ${drain}s"
+sleep "$drain"
+stop "$name-$old"; stop "$name" # the second is how it was named before there were two ports
+pm2 save >/dev/null # what comes back after a reboot
+
+ls -1dt "$base"/releases/* | tail -n +4 | xargs -r rm -rf
+# Older releases stay only for rollback: their page cache (.next/server/route-cache, gigabytes once crawlers
+# have read every section) is dropped, or the disk fills up; a rolled-back release rebuilds it as pages are read
+for r in "$base"/releases/*; do [ "$r" = "$rel" ] || rm -rf "$r/.next/server/route-cache"; done
+echo "== done"

@@ -1,0 +1,51 @@
+#!/bin/bash
+# Puts lawsboi-deploy on the VPS and teaches nginx to switch between an app's two ports. Run as root on the server from
+# a copy of this folder: bash install live (without "live" it does nothing). Changes nothing that is running: each app moves on its next deploy, the reader
+# first (server/README.md). Safe to run again. LAWSBOI_ETC, _BIN, _APPS and _DRY are for trying it on a copy.
+set -euo pipefail
+
+main() { # all in one function, so a script cut short or fed in by mistake does nothing
+here=$(cd "$(dirname "$0")" && pwd)
+[ "${1:-}" = live ] || [ -n "${LAWSBOI_DRY:-}" ] || { echo "This changes the live server. To do it: bash install live"; exit 2; }
+[ -f "$here/lawsboi-deploy" ] && [ -f "$here/install" ] || { echo "run it from its own folder, with lawsboi-deploy beside it"; exit 2; }
+etc=${LAWSBOI_ETC:-/etc/nginx}; bin=${LAWSBOI_BIN:-/usr/local/bin}; apps=${LAWSBOI_APPS:-/srv/apps}
+site=$(readlink -f "$etc/sites-enabled/lawsboi")
+backup=${LAWSBOI_BACKUPS:-/root/backups}/deploy-$(date +%Y%m%d-%H%M%S); mkdir -p "$backup/conf.d"
+cp -p "$site" "$backup/site"; cp -p "$etc"/conf.d/*.conf "$backup/conf.d/"
+[ -f "$bin/lawsboi-deploy" ] && cp -p "$bin/lawsboi-deploy" "$backup/"
+cp -p "$apps/lawsboi/shared/.env.production.local" "$backup/reader.env"; chmod 600 "$backup"/*env
+
+# Where each app answers now; lawsboi-deploy rewrites the port
+for a in reader:lawsboi_reader:3000 admin:lawsboi_admin:3001 lawsboi-api:lawsboi_api:4000; do
+  IFS=: read -r name up port <<< "$a"; f=$etc/conf.d/lawsboi-upstream-$name.conf
+  [ -f "$f" ] || printf '# The port %s answers on; /usr/local/bin/lawsboi-deploy switches it\nupstream %s { server 127.0.0.1:%s; }\n' "$name" "$up" "$port" > "$f"
+  sed -i "s#proxy_pass http://127\.0\.0\.1:$port;#proxy_pass http://$up;#" "$site"
+done
+# The reader's own calls to the API, on this machine only, following the API from port to port
+cat > "$etc/conf.d/lawsboi-api-local.conf" <<'N'
+server {
+    listen 127.0.0.1:4080;
+    access_log off;
+    client_max_body_size 25m;
+    location / {
+        proxy_pass http://lawsboi_api;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_buffering off;
+        proxy_read_timeout 120s;
+    }
+}
+N
+if ! nginx -t -q -c "$etc/nginx.conf"; then
+  echo "!! nginx refused it; putting everything back"
+  cp -p "$backup/site" "$site"; rm -f "$etc"/conf.d/lawsboi-{upstream-*,api-local}.conf; cp -p "$backup"/conf.d/*.conf "$etc/conf.d/"; exit 1
+fi
+[ -n "${LAWSBOI_DRY:-}" ] || nginx -s reload
+sed -i 's#^API_URL=http://127\.0\.0\.1:4000/*$#API_URL=http://127.0.0.1:4080#' "$apps/lawsboi/shared/.env.production.local"
+install -m 755 "$here/lawsboi-deploy" "$bin/lawsboi-deploy.new"
+mv -f "$bin/lawsboi-deploy.new" "$bin/lawsboi-deploy"
+echo "installed; backup in $backup. Now deploy lawsboi first, then lawsboi-api and lawsboi-admin."
+}
+main "$@"
+exit
