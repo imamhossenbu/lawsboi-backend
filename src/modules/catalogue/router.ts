@@ -15,6 +15,8 @@ import { siteOnly } from "../../middleware/site-only.js";
 import { requireReader } from "../../middleware/auth.js";
 import { forbidden } from "../../lib/errors.js";
 import { checkPdfAllowance } from "./pdf-allowance.js";
+import { compareCases, MAX_COMPARED } from "./compare.service.js";
+import { hasFeature } from "../../lib/feature-access.js";
 import { checkAccess } from "./access.service.js";
 import { accessSchema } from "./schemas.js";
 import { sendPdf } from "../../lib/pdf/document.js";
@@ -112,6 +114,21 @@ catalogueRouter.get("/cases", validate("query", casesQuery), async (req, res) =>
 
 catalogueRouter.get("/cases/latest", validate("query", latestQuery), async (req, res) => {
   res.json({ cases: await latestCases(parsed<{ limit: number }>(req, "query").limit) });
+});
+
+const compareQuery = z.object({
+  slugs: z
+    .string()
+    .max(400)
+    .default("")
+    .transform((v) => [...new Set(v.split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9][a-z0-9-]*$/i.test(s)))].slice(0, MAX_COMPARED)),
+});
+
+/** Up to three judgments side by side, for the plans the caseComparison switch names. With no slugs it only answers
+ * whether this reader has it. */
+catalogueRouter.get("/compare", siteOnly, requireReader, validate("query", compareQuery), async (req, res) => {
+  if (!(await hasFeature(req.reader!.id, viewerIp(req), "caseComparison"))) throw forbidden("Comparing judgments comes with the Pro and Team plans. / রায় তুলনা প্রো ও টিম প্ল্যানে পাওয়া যায়।", { plan: "upgrade" });
+  res.json(await compareCases(parsed<z.infer<typeof compareQuery>>(req, "query").slugs));
 });
 
 catalogueRouter.get("/cases/:slug", siteOnly, validate("params", slugParam), async (req, res) => {
