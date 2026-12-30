@@ -6,7 +6,7 @@ export const langName = (l: Lang) => (l === "bn" ? "Bangla (Bengali script)" : "
 
 const SITE = [
   "Lawsboi is a Bangladeshi legal research site: readers search laws and court judgments, ask Lexi (the AI legal assistant), save items to a library and pay for plans with bKash or Nagad.",
-  "Plans: Free (5 AI questions a month, 5 saved items), Researcher ৳100 a month or ৳960 a year (30 AI questions, 50 saved items, PDF downloads, advanced search, related cases), Professional ৳300 a month or ৳2,880 a year (unlimited AI and saved items, case analysis and comparison, citation export, priority support).",
+  "Plans: Free (30 law sections a month, 5 AI questions a day, 5 saved items, no case judgments or PDF downloads), Students ৳99 a month (all laws and international cases, 100 national cases a month, 20 AI questions and 2 PDFs a day; needs a student ID), Pro ৳299 a month (all laws and judgments, 50 AI questions and 5 PDFs a day), Team ৳249 per person a month (Pro limits for up to 5 members). Paying yearly saves 20%.",
   "Always write the name Lawsboi in Latin letters, in Bangla text too, and bKash and Nagad as written here.",
   "Dashboard pages: Laws (/dashboard/laws), Acts (/dashboard/acts), Case law (/dashboard/cases), Lexi, the AI assistant (/dashboard/assistant), Library (/dashboard/library), Research history (/dashboard/history), My plan (/dashboard/plan), Settings (/dashboard/settings), Change password (/dashboard/settings/password), Help (/dashboard/help).",
 ].join("\n");
