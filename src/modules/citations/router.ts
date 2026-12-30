@@ -2,13 +2,14 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { forbidden, notFound } from "../../lib/errors.js";
+import { hasFeature } from "../../lib/feature-access.js";
 import { viewerIp } from "../../lib/viewer-ip.js";
 import { requireReader } from "../../middleware/auth.js";
 import { siteOnly } from "../../middleware/site-only.js";
 import { validate } from "../../middleware/validate.js";
 import { sendFile } from "../assistant/files.js";
 import { STYLES } from "./format.js";
-import { citationFile, citations, mayExport } from "./service.js";
+import { citationFile, citations } from "./service.js";
 
 // Citations of judgments and laws. Reading and copying them is open to everyone; the Word and PDF files are for the
 // plans the citationExport switch names (Pro and Team).
@@ -33,7 +34,7 @@ citationsRouter.post("/", validate("body", body), async (req, res) => {
 
 citationsRouter.post("/file", requireReader, validate("body", fileBody), async (req, res) => {
   const b = req.body as z.infer<typeof fileBody>;
-  if (!(await mayExport(req.reader!.id, viewerIp(req)))) throw forbidden("Citation files come with the Pro and Team plans. / উদ্ধৃতির ফাইল প্রো ও টিম প্ল্যানে পাওয়া যায়।", { plan: "upgrade" });
+  if (!(await hasFeature(req.reader!.id, viewerIp(req), "citationExport"))) throw forbidden("Citation files come with the Pro and Team plans. / উদ্ধৃতির ফাইল প্রো ও টিম প্ল্যানে পাওয়া যায়।", { plan: "upgrade" });
   const file = await citationFile(b.paths, b.style, b.lang, b.format);
   if (!file) throw notFound("Anything to cite");
   sendFile(res, file, b.format);

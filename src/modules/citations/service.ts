@@ -1,5 +1,4 @@
 import { env } from "../../config/env.js";
-import { entitlementsOf } from "../../lib/entitlements.js";
 import { db } from "../../lib/supabase.js";
 import { answerDocx, answerPdf, type FileFormat } from "../assistant/files.js";
 import { fetchAllIn, orderLabel, scheduleNumber, sectionLabel, text, type Lang } from "../catalogue/shared.js";
@@ -73,15 +72,6 @@ export async function citations(paths: string[], lang: Lang) {
     /** Pages that have no citation: unpublished since they were saved, or not a law or a judgment. */
     missing: sources.filter((s) => !s).length,
   };
-}
-
-/** May this reader take citations as a file? The citationExport switch says which plans; staff have Pro's, and a
- * licensed campus the full paid access it is sold with. */
-export async function mayExport(userId: string, ip: string | null): Promise<boolean> {
-  const [{ data: flag }, plan] = await Promise.all([db.from("feature_flags").select("enabled,access").eq("id", "citationExport").maybeSingle(), entitlementsOf(userId, ip)]);
-  if (!flag?.enabled) return false;
-  const access = (flag.access ?? {}) as Record<string, string>;
-  return plan.kind === "university" || access[plan.planId] === "full";
 }
 
 /** The list as a Word file or a PDF, plain enough to go into a filing; null when nothing in it can be cited. */
