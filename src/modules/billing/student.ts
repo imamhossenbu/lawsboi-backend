@@ -142,7 +142,7 @@ async function tellReader(v: VerificationRow, outcome: "approved" | "rejected") 
   void notifyReader(profile.id, {
     kind: outcome === "approved" ? "payment_verified" : "payment_rejected",
     title: outcome === "approved" ? { en: "You're verified as a student", bn: "আপনি শিক্ষার্থী হিসেবে যাচাইকৃত" } : { en: "Student verification not approved", bn: "শিক্ষার্থী যাচাই অনুমোদিত হয়নি" },
-    body: outcome === "approved" ? { en: "You can now take the Students plan.", bn: "এখন আপনি স্টুডেন্টস প্ল্যান নিতে পারবেন।" } : { en: `Reason: ${why.en}`, bn: `কারণ: ${why.bn}` },
+    body: outcome === "approved" ? { en: "You can now take the Students plan.", bn: "এখন আপনি শিক্ষার্থী প্ল্যান নিতে পারবেন।" } : { en: `Reason: ${why.en}`, bn: `কারণ: ${why.bn}` },
     link: outcome === "approved" ? "/checkout?plan=students" : "/dashboard/plan/student",
   });
 }
