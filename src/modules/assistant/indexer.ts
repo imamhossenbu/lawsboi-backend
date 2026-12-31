@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { env } from "../../config/env.js";
-import { embedTexts, vectorLiteral } from "../../lib/ai/embed.js";
+import { embedTexts, MinuteLimit, tokensOf, vectorLiteral } from "../../lib/ai/embed.js";
 import { logger } from "../../lib/logger.js";
 import { db } from "../../lib/supabase.js";
 import { chunkParagraphs, chunkText, embeddedText, provisionText, ruleRef, sectionRef, INTL_CASE_CHARS, type Chunk, type ChunkKind } from "./chunking.js";
@@ -8,7 +8,7 @@ import { chunkParagraphs, chunkText, embeddedText, provisionText, ruleRef, secti
 // Builds Lexi's semantic index (public.ai_chunks) a day's worth at a time. The model's free tier embeds about a
 // thousand texts a day (and a hundred a minute; Lexi's own question searches come out of the same quota), so the
 // day's budget is spent in priority order — the core acts, then the Supreme Court judgments, then every other act,
-// then international instruments and cases — a small slice per cron tick (every five minutes): each tick embeds at
+// then international instruments and cases — a small slice per cron tick (every minute): each tick embeds at
 // most one batch, finishes inside the request (a serverless function stops once it has answered, so nothing may run
 // after it), and leaves a cursor saying where the next tick goes on. A chunk whose text hasn't changed (same hash) is
 // skipped, so an edit to a source is re-embedded when the walk next reaches it. scripts/embed-library.ts runs the
@@ -134,9 +134,15 @@ async function existingHashes(kind: ChunkKind) {
   return new Map(rows.map((r) => [`${r.ref}#${r.part}`, r.hash]));
 }
 
+/** The free tier's 30,000 tokens a minute, with room for the estimate being off. */
+const MINUTE_TOKENS = 25_000;
+
 export interface RunOptions {
   /** Stop after embedding this many chunks (the day's budget). */
   limit?: number;
+  /** Stop after one batch of about this many tokens: what a cron tick may send in its minute. Without it the walk
+   * sends batches the minute allows and waits out the limit. */
+  maxTokens?: number;
   /** Wait this long before each batch of 100 (the free tier allows 100 a minute). */
   paceMs?: number;
   onlyLaws?: Set<string>;
@@ -154,8 +160,8 @@ export interface RunResult {
   removed: number;
   /** The phase it stopped in, or null when everything is indexed. */
   stoppedIn: Phase | null;
-  /** Why it stopped early: the budget, the model's quota, or the time a tick has. */
-  reason?: "limit" | "quota" | "time";
+  /** Why it stopped early: the budget, the model's quota, the time a tick has, or its share of the minute. */
+  reason?: "limit" | "quota" | "time" | "minute";
   /** Where to go on from, when it stopped early. */
   cursor: Cursor | null;
 }
@@ -172,17 +178,27 @@ export async function runIndex(phases: Phase[] = PHASES, options: RunOptions = {
     const seen = new Set<string>();
     type Pending = { ref: string; part: number; span_from: number; span_to: number; title: string; hash: string; text: string };
     let pending: Pending[] = [];
+    let tokens = 0;
     let at: Cursor = { phase, key: resumeKey ?? "" };
     const stop = (reason: RunResult["reason"]) => ({ ...out, stoppedIn: phase, reason, cursor: at });
     const flush = async () => {
       if (!pending.length) return;
       if (options.paceMs) await new Promise((r) => setTimeout(r, options.paceMs));
-      const vectors = await embedTexts(pending.map((p) => p.text));
+      let vectors: number[][] | null = null;
+      for (let tries = 0; !vectors; tries++) {
+        try {
+          vectors = await embedTexts(pending.map((p) => p.text));
+        } catch (err) {
+          if (!(err instanceof MinuteLimit) || options.maxTokens || tries >= 5) throw err;
+          await new Promise((r) => setTimeout(r, 61_000));
+        }
+      }
       const rows = pending.map((p, i) => ({ kind, ref: p.ref, part: p.part, span_from: p.span_from, span_to: p.span_to, title: p.title, hash: p.hash, embedding: vectorLiteral(vectors[i]!), updated_at: new Date().toISOString() }));
       const { error } = await db.from("ai_chunks").upsert(rows as never, { onConflict: "kind,ref,part" });
       if (error) throw new Error(error.message);
       out.embedded += rows.length;
       pending = [];
+      tokens = 0;
     };
     const late = () => options.deadline !== undefined && Date.now() > options.deadline;
     try {
@@ -206,6 +222,12 @@ export async function runIndex(phases: Phase[] = PHASES, options: RunOptions = {
               await flush();
               return stop("limit");
             }
+            const size = tokensOf(text);
+            if (pending.length && tokens + size > (options.maxTokens ?? MINUTE_TOKENS)) {
+              await flush();
+              if (options.maxTokens) return stop("minute");
+            }
+            tokens += size;
             pending.push({ ref: s.ref, part: c.part, span_from: c.from, span_to: c.to, title: s.title.slice(0, 300), hash, text });
             if (pending.length >= 100) {
               await flush();
@@ -216,6 +238,8 @@ export async function runIndex(phases: Phase[] = PHASES, options: RunOptions = {
       }
       await flush();
     } catch (err) {
+      // This minute's share is used up (readers' searches come out of it too): the next tick tries again
+      if (err instanceof MinuteLimit) return stop("minute");
       // The model's quota: today is done, tomorrow continues from here
       if (/quota|exceeded|429|rate/i.test((err as Error).message)) return stop("quota");
       throw err;
@@ -240,8 +264,10 @@ export async function runIndex(phases: Phase[] = PHASES, options: RunOptions = {
 const SETTING = "embedding_daily";
 /** The model's daily quota resets at midnight Pacific time: the "day" is counted there, so each day gets a fresh quota. */
 const quotaDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-/** One batch per tick: the model takes a hundred texts a minute, and ticks are five minutes apart. */
-export const PER_TICK = 100;
+/** One batch per tick, and a tick is a minute: the free tier takes a hundred texts and 30,000 tokens a minute, and
+ * readers' searches need some of both. Too much in one batch is refused whole, every time. */
+export const PER_TICK = 80;
+export const TOKENS_PER_TICK = 15_000;
 /** A tick that died mid-slice (a deploy, a crash) holds the lock this long at most. */
 const LOCK_MS = 90_000;
 
@@ -296,7 +322,7 @@ export async function dailyEmbedding(deadline = Date.now() + 20_000): Promise<bo
   const save = (value: DailyState) => db.from("site_settings").update({ value: { ...value, lockUntil: null } as never }).eq("key", SETTING);
   try {
     const budget = Math.min(PER_TICK, env.EMBED_DAILY_LIMIT - state.embedded);
-    const r = await runIndex(PHASES, { limit: Math.max(budget, 0), from: state.cursor, deadline });
+    const r = await runIndex(PHASES, { limit: Math.max(budget, 0), maxTokens: TOKENS_PER_TICK, from: state.cursor, deadline });
     const embedded = state.embedded + r.embedded;
     const walkedToEnd = r.stoppedIn === null;
     const dayDone = walkedToEnd || r.reason === "quota" || embedded >= env.EMBED_DAILY_LIMIT;

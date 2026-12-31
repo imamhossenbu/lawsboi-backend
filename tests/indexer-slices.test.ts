@@ -7,6 +7,7 @@ type Row = Record<string, unknown>;
 const tables: Record<string, Row[]> = {};
 const embedCalls: number[] = [];
 let embedDelayMs = 0;
+let embedFails: Error | null = null;
 
 /** Just enough of supabase-js's query builder for the indexer: filters, order, range/limit, writes. */
 function query(table: string) {
@@ -76,10 +77,12 @@ function query(table: string) {
 }
 
 vi.mock("../src/lib/supabase.js", () => ({ db: { from: (t: string) => query(t) } }));
-vi.mock("../src/lib/ai/embed.js", () => ({
+vi.mock("../src/lib/ai/embed.js", async (load) => ({
+  ...((await load()) as object),
   embedTexts: async (texts: string[]) => {
     embedCalls.push(texts.length);
     if (embedDelayMs) await new Promise((r) => setTimeout(r, embedDelayMs));
+    if (embedFails) throw embedFails;
     return texts.map(() => [0]);
   },
   vectorLiteral: () => "[0]",
@@ -89,7 +92,8 @@ vi.mock("../src/config/env.js", async (load) => {
   return { env: { ...real.env, NODE_ENV: "development", GEMINI_API_KEY: "test", EMBED_DAILY_LIMIT: 250 } };
 });
 
-const { dailyEmbedding } = await import("../src/modules/assistant/indexer.js");
+const { MinuteLimit, isMinuteLimit, tokensOf } = await import("../src/lib/ai/embed.js");
+const { dailyEmbedding, TOKENS_PER_TICK } = await import("../src/modules/assistant/indexer.js");
 
 const body = (n: number) => [{ text: `Text of section ${n}, long enough to be a passage of its own.` }];
 const state = () => tables.site_settings!.find((r) => r.key === "embedding_daily")!.value as Record<string, unknown>;
@@ -98,6 +102,7 @@ const chunks = () => tables.ai_chunks!.length;
 beforeEach(() => {
   embedCalls.length = 0;
   embedDelayMs = 0;
+  embedFails = null;
   // The core acts with 120 sections each (720 in all), nothing else
   const core = ["penal-code-1860", "crpc-1898", "cpc-1908", "evidence-act-1872", "contract-act-1872", "constitution-1972"];
   tables.laws = core.map((slug, i) => ({ slug, title: slug, views: 100 - i, published: true }));
@@ -114,20 +119,20 @@ beforeEach(() => {
 describe("daily embedding in slices", () => {
   it("embeds one batch per tick, inside the tick, and goes on from where it stopped", async () => {
     expect(await dailyEmbedding(Date.now() + 20_000)).toBe(true);
-    expect(chunks()).toBe(100);
-    expect(state()).toMatchObject({ embedded: 100, ticks: 1, cursor: { phase: "core-sections", key: "penal-code-1860" }, lockUntil: null });
+    expect(chunks()).toBe(80);
+    expect(state()).toMatchObject({ embedded: 80, ticks: 1, cursor: { phase: "core-sections", key: "penal-code-1860" }, lockUntil: null });
     expect(state().finishedAt).toBeUndefined();
 
-    // The next tick picks up mid-law: the first 100 are skipped by their hashes, not embedded again
+    // The next tick picks up mid-law: the first 80 are skipped by their hashes, not embedded again
     await dailyEmbedding(Date.now() + 20_000);
-    expect(chunks()).toBe(200);
-    expect(state()).toMatchObject({ embedded: 200, ticks: 2, cursor: { phase: "core-sections", key: "crpc-1898" } });
-    expect(embedCalls).toEqual([100, 100]);
+    expect(chunks()).toBe(160);
+    expect(state()).toMatchObject({ embedded: 160, ticks: 2, cursor: { phase: "core-sections", key: "crpc-1898" } });
+    expect(embedCalls).toEqual([80, 80]);
   });
 
   it("stops at the day's budget and says so; the next day goes on from the cursor", async () => {
     for (let i = 0; i < 4; i++) await dailyEmbedding(Date.now() + 20_000);
-    // 250 a day: 100 + 100 + 50, then nothing more today
+    // 250 a day: 80 + 80 + 80 + 10, then nothing more today
     expect(chunks()).toBe(250);
     expect(state()).toMatchObject({ embedded: 250, reason: "limit" });
     expect(state().finishedAt).toBeTruthy();
@@ -136,8 +141,8 @@ describe("daily embedding in slices", () => {
     // Tomorrow: a fresh budget from yesterday's cursor
     state().day = "2000-01-01";
     await dailyEmbedding(Date.now() + 20_000);
-    expect(chunks()).toBe(350);
-    expect(state()).toMatchObject({ embedded: 100, ticks: 1 });
+    expect(chunks()).toBe(330);
+    expect(state()).toMatchObject({ embedded: 80, ticks: 1 });
   });
 
   it("stops at the deadline rather than run past the tick", async () => {
@@ -155,15 +160,43 @@ describe("daily embedding in slices", () => {
     expect([a, b].filter(Boolean)).toHaveLength(1);
     const [c, d] = await Promise.all([dailyEmbedding(Date.now() + 20_000), dailyEmbedding(Date.now() + 20_000)]);
     expect([c, d].filter(Boolean)).toHaveLength(1);
-    expect(chunks()).toBe(200);
+    expect(chunks()).toBe(160);
     expect(state()).toMatchObject({ ticks: 2, lockUntil: null });
+  });
+
+  it("keeps a batch of long texts inside the minute's tokens", async () => {
+    tables.law_sections = tables.law_sections!.map((s, i) => ({ ...s, body: [{ text: `${i} ${"Whoever commits theft shall be punished. ".repeat(35)}` }] }));
+    await dailyEmbedding(Date.now() + 20_000);
+    expect(embedCalls[0]).toBeGreaterThan(20);
+    expect(embedCalls[0]! * 1_450 / 3.5).toBeLessThan(TOKENS_PER_TICK);
+    expect(state().finishedAt).toBeUndefined();
+    await dailyEmbedding(Date.now() + 20_000);
+    expect(chunks()).toBe(embedCalls[0]! + embedCalls[1]!);
+  });
+
+  it("tries again next tick after a minute's limit, but ends the day on the day's quota", async () => {
+    embedFails = new MinuteLimit("unavailable", "embedding: this minute's limit is used up");
+    expect(await dailyEmbedding(Date.now() + 20_000)).toBe(false);
+    expect(state().finishedAt).toBeUndefined();
+    embedFails = null;
+    expect(await dailyEmbedding(Date.now() + 20_000)).toBe(true);
+    embedFails = new Error("embedding: You exceeded your current quota");
+    await dailyEmbedding(Date.now() + 20_000);
+    expect(state()).toMatchObject({ reason: "quota" });
+    expect(state().finishedAt).toBeTruthy();
+  });
+
+  it("tells the minute's limit from the day's, and counts Bangla letters as more tokens", () => {
+    expect(isMinuteLimit({ details: [{ violations: [{ quotaId: "EmbedContentTokensPerMinutePerProjectPerModel-FreeTier" }] }] })).toBe(true);
+    expect(isMinuteLimit({ details: [{ violations: [{ quotaId: "EmbedContentRequestsPerDayPerProjectPerModel-FreeTier" }] }] })).toBe(false);
+    expect(tokensOf("চুরির শাস্তি")).toBeGreaterThan(tokensOf("theft penalty"));
   });
 
   it("takes over a lock left by a tick that died", async () => {
     await dailyEmbedding(Date.now() + 20_000);
     state().lockUntil = new Date(Date.now() - 1000).toISOString();
     expect(await dailyEmbedding(Date.now() + 20_000)).toBe(true);
-    expect(chunks()).toBe(200);
+    expect(chunks()).toBe(160);
   });
 
   it("finishes the day when everything is indexed, and starts the walk over the next day", async () => {

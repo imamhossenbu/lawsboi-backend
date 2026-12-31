@@ -6,8 +6,9 @@ thinks apply); those run as semantic searches over the embedded chunks (`public.
 judgment, international instrument and case, cut into ~1,500-character pieces and embedded with
 `gemini-embedding-001` at 256 dimensions; `src/modules/assistant/indexer.ts` builds it from the cron tick —
 `EMBED_DAILY_LIMIT` chunks (800) per quota day, in priority order: the core acts, CPC rules, the Supreme Court judgments,
-every other act, international instruments, international cases. Each tick (every five minutes) embeds one batch of at
-most 100 inside the tick itself — the function is stopped once it answers, so nothing runs in the background — under a
+every other act, international instruments, international cases. Each tick (every minute) embeds one batch of at
+most 80 texts and about 15,000 tokens (the free tier refuses more than 30,000 a minute; a refusal for the minute is
+tried again next tick, only the day's quota ends the day) inside the tick itself — the function is stopped once it answers, so nothing runs in the background — under a
 lock, and saves a cursor (phase and law) the next tick goes on from; `scripts/embed-library.ts` runs the whole walk by
 hand; progress is in `site_settings.embedding_daily`: `embedded` and `ticks` today, `lastTickAt`, `cursor`, `finishedAt`) and as the catalogue's keyword searches
 (`search_provisions`, `search_judgments`, the international names). The candidates are read back from their sources,

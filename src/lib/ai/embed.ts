@@ -12,6 +12,22 @@ export const EMBED_DIMS = 256;
 /** The model's batch endpoint takes this many texts at once. */
 const BATCH = 100;
 
+/** Google refused because this minute's share (texts or tokens) is used up: a minute later it works again, unlike the
+ * day's quota. */
+export class MinuteLimit extends AiError {}
+
+/** Which limit a 429 names: its violations carry ids like "EmbedContentTokensPerMinutePerProjectPerModel-FreeTier". */
+export const isMinuteLimit = (error: unknown) => {
+  const text = JSON.stringify(error ?? "");
+  return /PerMinute|per minute/i.test(text) && !/PerDay|per day/i.test(text);
+};
+
+/** Roughly how many tokens a text is, on the high side: about four English letters each, Bangla about one a letter. */
+export function tokensOf(text: string) {
+  const ascii = text.replace(/[^\x00-\x7f]/g, "").length;
+  return Math.ceil(ascii / 3.5 + (text.length - ascii));
+}
+
 export type EmbedTask = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
 
 function normalise(v: number[]) {
@@ -19,7 +35,7 @@ function normalise(v: number[]) {
   return v.map((x) => x / norm);
 }
 
-/** One batch. `patient` (the daily index build) waits and retries on a rate limit; a reader's question (not patient)
+/** One batch. `patient` (the daily index build) waits and retries on server trouble; a reader's question (not patient)
  * gives up at once, so a used-up quota costs it nothing and the keyword search answers instead. */
 async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0, patient = true): Promise<number[][]> {
   const controller = new AbortController();
@@ -35,11 +51,12 @@ async function batchEmbed(texts: string[], task: EmbedTask, attempt = 0, patient
     });
     const json = (await res.json().catch(() => ({}))) as { embeddings?: { values: number[] }[]; error?: { message?: string } };
     if (!res.ok) {
-      // Rate limits and server trouble pass; wait and try again a few times
-      if (patient && (res.status === 429 || res.status >= 500) && attempt < 5) {
+      // Server trouble passes; wait and try again a few times. A limit is the caller's to wait out (a minute or a day)
+      if (patient && res.status >= 500 && attempt < 3) {
         await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
         return batchEmbed(texts, task, attempt + 1, patient);
       }
+      if (res.status === 429 && isMinuteLimit(json.error)) throw new MinuteLimit("unavailable", "embedding: this minute's limit is used up");
       throw new AiError("unavailable", `embedding: ${json.error?.message ?? `HTTP ${res.status}`}`);
     }
     const out = json.embeddings ?? [];
