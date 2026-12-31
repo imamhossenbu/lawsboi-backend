@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MIN_PASSWORD } from "../../lib/passwords.js";
+import { phoneSchema } from "../../lib/phone.js";
 
 export const lang = z.enum(["en", "bn"]).default("en");
 export const email = z.email("Enter a valid email address.").max(254).transform((v) => v.trim().toLowerCase());
@@ -9,6 +10,7 @@ export const code = z.string().regex(/^\d{6}$/, "Enter the 6-digit code.");
 export const signupSchema = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(120),
   email,
+  phone: phoneSchema,
   password,
   lang,
 });

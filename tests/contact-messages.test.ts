@@ -33,7 +33,7 @@ describe("contact replies on the reader's account", () => {
   });
 
   it("lists a message sent signed in and one sent signed out from the account's address, newest first", async () => {
-    const body = { name: "Test contact", topic: "billing", subject: "Six months at once", message: "Can I pay for six months in one go?", lang: "en" };
+    const body = { name: "Test contact", phone: "01712-908070", topic: "billing", subject: "Six months at once", message: "Can I pay for six months in one go?", lang: "en" };
     const signedIn = await request(server).post("/contact/messages").set(auth(me.token)).send({ ...body, email: me.email });
     expect(signedIn.status).toBe(201);
     sent.push(signedIn.body.id);
