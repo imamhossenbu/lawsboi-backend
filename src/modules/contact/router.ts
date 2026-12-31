@@ -5,6 +5,7 @@ import { env } from "../../config/env.js";
 import { verifyAccessToken } from "../../lib/accounts.js";
 import { unwrap } from "../../lib/errors.js";
 import { sendMail } from "../../lib/mail/send.js";
+import { phoneSchema } from "../../lib/phone.js";
 import { escape, layout, paragraphs, row } from "../../lib/mail/templates/layout.js";
 import { db } from "../../lib/supabase.js";
 import { notifyTeam } from "../../lib/telegram.js";
@@ -20,7 +21,7 @@ export const contactTopics = ["general", "billing", "technical", "partnership", 
 const messageSchema = z.object({
   name: z.string().trim().min(1, "Write your name.").max(120),
   email: z.email("Enter a valid email address.").max(200),
-  phone: z.string().trim().max(30).default(""),
+  phone: phoneSchema,
   topic: z.enum(contactTopics).default("general"),
   subject: z.string().trim().max(200).default(""),
   message: z.string().trim().min(10, "Write a few more words.").max(5_000),
@@ -51,9 +52,9 @@ contactRouter.post("/messages", limiter, validate("body", messageSchema), async 
 
   const inbox = env.SUPPORT_INBOX || env.smtp?.user;
   const title = `[Contact ${row_.public_id}] ${b.subject || b.topic} — ${b.name}`;
-  const body = `${b.message}\n\n— ${b.name} <${b.email}>${b.phone ? ` · ${b.phone}` : ""}\n${env.ADMIN_URL}/messages?open=${row_.public_id}`;
+  const body = `${b.message}\n\n— ${b.name} <${b.email}> · ${b.phone}\n${env.ADMIN_URL}/messages?open=${row_.public_id}`;
   if (inbox) void sendMail({ to: inbox, replyTo: b.email, subject: title, text: body, html: layout("en", row(`<strong>${escape(title)}</strong>`) + row(paragraphs(body))) });
-  void notifyTeam(`✉️ New contact message ${row_.public_id}\nFrom: ${b.name} <${b.email}>${b.phone ? `\nPhone: ${b.phone}` : ""}\nTopic: ${b.topic}${b.subject ? `\nSubject: ${b.subject}` : ""}\n\n${b.message.slice(0, 1200)}`);
+  void notifyTeam(`✉️ New contact message ${row_.public_id}\nFrom: ${b.name} <${b.email}>\nPhone: ${b.phone}\nTopic: ${b.topic}${b.subject ? `\nSubject: ${b.subject}` : ""}\n\n${b.message.slice(0, 1200)}`);
 
   res.status(201).json({ id: row_.public_id });
 });

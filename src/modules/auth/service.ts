@@ -82,7 +82,7 @@ const metaOf = (a: { meta: unknown }) => (a.meta ?? {}) as AccountMeta;
 
 /** Creates the account unconfirmed (the database trigger adds the profile) and emails the code. Someone who
  * signed up before but never verified gets a fresh code instead of an error. */
-export async function signup(input: { name: string; email: string; password: string; lang: Lang }) {
+export async function signup(input: { name: string; email: string; phone: string; password: string; lang: Lang }) {
   const existing = await accountByEmail(input.email);
   if (existing) {
     const { data: team } = await db.from("team_members").select("id").eq("id", existing.id).maybeSingle();
@@ -90,12 +90,15 @@ export async function signup(input: { name: string; email: string; password: str
     if (existing.email_confirmed_at) throw conflict("An account with this email already exists. Sign in instead.", { email: "taken" });
     // Keep what they typed this time, in case the first attempt had a typo in the name or password
     await updateAccount(existing.id, { password: input.password, meta: { ...metaOf(existing), name: input.name, lang: input.lang } });
-    await db.from("profiles").update({ name: input.name, lang: input.lang }).eq("id", existing.id);
+    await db.from("profiles").update({ name: input.name, phone: input.phone, lang: input.lang }).eq("id", existing.id);
   } else {
-    await createAccount({ email: input.email, password: input.password, confirmed: false, meta: { kind: "reader", name: input.name, lang: input.lang } }).catch((e: unknown) => {
+    const account = await createAccount({ email: input.email, password: input.password, confirmed: false, meta: { kind: "reader", name: input.name, lang: input.lang } }).catch((e: unknown) => {
       if (e instanceof HttpError) throw conflict("An account with this email already exists. Sign in instead.", { email: "taken" });
       throw e;
     });
+    // The database trigger made the profile from the name and language; the number goes on it here
+    const { error } = await db.from("profiles").update({ phone: input.phone }).eq("id", account.id);
+    if (error) throw new Error(`Profiles: ${error.message}`);
   }
   const mail = await issueCode(input.email, "signup", input.lang);
   return { mail };

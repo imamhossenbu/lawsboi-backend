@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -96,7 +97,7 @@ type Stored = Record<string, unknown> & {
 const lastAnswered = (earlier: Turn[]) => [...earlier].reverse().find((t) => t.answer);
 
 /** "word file a dao" after an answer: the document made from that answer, no search and no new answer. */
-async function answerWithFile(me: { id: string }, b: z.infer<typeof askSchema>, earlier: Turn[], format: FileFormat) {
+async function answerWithFile(id: string, me: { id: string }, b: z.infer<typeof askSchema>, earlier: Turn[], format: FileFormat) {
   const last = lastAnswered(earlier);
   const lang = (last?.lang as Lang | undefined) ?? languageOf(b.question, b.lang, earlier);
   const empty = { laws: [], cases: [], intl: [], citations: [], basis: null, reason: null };
@@ -104,7 +105,7 @@ async function answerWithFile(me: { id: string }, b: z.infer<typeof askSchema>, 
     const text = fileOfWhat(format, lang);
     return { result: { query: b.question, scope: b.scope, lang, model: null, ...empty, text }, stored: { ...empty, text, model: null, status: "done" } as Stored, lang };
   }
-  const document = await documentFromAnswer(last.question, last.answer, format, lang, { userId: me.id });
+  const document = await documentFromAnswer(last.question, last.answer, format, lang, { userId: me.id, questionId: id });
   const text = fileReady(format, lang);
   const stored: Stored = { ...empty, text, model: null, kind: "file", file: { format }, document, status: "done" };
   return { result: { query: b.question, scope: b.scope, lang, model: null, ...empty, text, file: { format } }, stored, lang };
@@ -112,12 +113,12 @@ async function answerWithFile(me: { id: string }, b: z.infer<typeof askSchema>, 
 
 /** Everything one question needs: the search, the writing, and the stored answer. `progress` is told the stage
  * as it changes (the asynchronous route writes it to the row). */
-async function answerQuestion(me: { id: string; name: string; name_bn: string | null }, b: z.infer<typeof askSchema>, earlier: Turn[], plan: Awaited<ReturnType<typeof entitlementsOf>> | null, progress?: (stage: Stored) => Promise<void>) {
+async function answerQuestion(id: string, me: { id: string; name: string; name_bn: string | null }, b: z.infer<typeof askSchema>, earlier: Turn[], plan: Awaited<ReturnType<typeof entitlementsOf>> | null, progress?: (stage: Stored) => Promise<void>) {
   // Lexi talks to the reader by first name; the plan only sets the register
   const persona = { name: firstNameOf(languageOf(b.question, b.lang, earlier) === "bn" && me.name_bn ? me.name_bn : me.name), style: styleOf(plan) };
   // A follow-up ("and in a dwelling house?") is searched in the light of the chat's last few questions
   const last = earlier.at(-1);
-  const caller = { userId: me.id };
+  const caller = { userId: me.id, questionId: id };
   const images = (b.images ?? []).map((i) => ({ type: "image" as const, data: i.data, mimeType: i.mimeType }));
   // An image's legal points join the question's words in the search
   const [pinned, seen] = await Promise.all([pinnedFor(b.context), readImages(images, b.question, caller)]);
@@ -167,8 +168,10 @@ assistantRouter.post("/ask", requireReader, validate("body", askSchema), async (
   const pooled = !fileOnly && onPool(before);
   if (!fileOnly && !pooled) assertAllowance(before);
   const usageAfter = fileOnly ? before : pooled ? { ...before, pool: { ...before.pool, used: before.pool.used + 1 } } : { ...before, used: before.used + 1 };
-  const run = (progress?: (stage: Stored) => Promise<void>) => (fileOnly ? answerWithFile(me, b, earlier, fileOnly) : answerQuestion(me, b, earlier, plan, progress));
-  const base = { user_id: me.id, org_id: pooled ? before.pool.orgId : null, ...(b.conversationId && { conversation_id: b.conversationId }), question: b.question, scope: b.scope };
+  // Chosen here rather than by the database, so the model calls made before the row exists can name it
+  const id = randomUUID();
+  const run = (progress?: (stage: Stored) => Promise<void>) => (fileOnly ? answerWithFile(id, me, b, earlier, fileOnly) : answerQuestion(id, me, b, earlier, plan, progress));
+  const base = { id, user_id: me.id, org_id: pooled ? before.pool.orgId : null, ...(b.conversationId && { conversation_id: b.conversationId }), question: b.question, scope: b.scope };
 
   if (b.async) {
     // The row is written at once and answered in the background; the reader polls GET /assistant/ask/:id. A

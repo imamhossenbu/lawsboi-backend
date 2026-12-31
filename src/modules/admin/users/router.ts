@@ -5,11 +5,13 @@ import { requirePermission, requireTeam } from "../../../middleware/auth.js";
 import { parsed, validate } from "../../../middleware/validate.js";
 import { conflict, unwrap } from "../../../lib/errors.js";
 import { createAccount, updateAccount } from "../../../lib/accounts.js";
+import { phoneDigits } from "../../../lib/phone.js";
 import { db } from "../../../lib/supabase.js";
 import type { Tables } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
 import { paymentOf, subscriptionOf } from "../../billing/shared.js";
 import { adminTeamOf } from "../../billing/team.js";
+import { readerActivity } from "./activity.js";
 import { csvHeaders, toCsv } from "../billing/csv.js";
 
 // Readers, as the admin panel's Users page and the support screens see them.
@@ -35,6 +37,7 @@ export function adminUserOf(p: ProfileRow) {
     id: p.public_id,
     name: { en: p.name, bn: p.name_bn ?? p.name },
     email: p.email,
+    phone: p.phone,
     plan: p.plan_id,
     cycle: p.cycle ?? "monthly",
     role: "reader" as const,
@@ -58,7 +61,9 @@ async function queryUsers(q: z.infer<typeof listQuery>) {
   let query = db.from("profiles").select("*", { count: "exact" }).order("joined_at", { ascending: false });
   if (q.q) {
     const term = q.q.replace(/[%_,]/g, " ");
-    query = query.or(`name.ilike.%${term}%,email.ilike.%${term}%,public_id.ilike.%${term}%`);
+    // Numbers are kept as +8801…, and the team may type 01…, spaces or Bangla digits
+    const digits = phoneDigits(q.q);
+    query = query.or(`name.ilike.%${term}%,email.ilike.%${term}%,public_id.ilike.%${term}%${digits ? `,phone.ilike.%${digits}%` : ""}`);
   }
   if (q.plan) query = query.eq("plan_id", q.plan);
   if (q.active) query = query.eq("active", q.active === "true");
@@ -90,7 +95,7 @@ usersRouter.get("/stats", async (_req, res) => {
 usersRouter.get("/export", requirePermission("users.export"), validate("query", listQuery), async (req, res) => {
   const q = parsed<z.infer<typeof listQuery>>(req, "query");
   const { rows } = await queryUsers({ ...q, page: 1, perPage: 500 });
-  const csv = toCsv(["User", "Name", "Email", "Plan", "Cycle", "Active", "Joined", "Last active"], rows.map((u) => [u.id, u.name.en, u.email, u.plan, u.cycle, u.active ? "yes" : "no", u.joined, u.lastActive]));
+  const csv = toCsv(["User", "Name", "Email", "Phone", "Plan", "Cycle", "Active", "Joined", "Last active"], rows.map((u) => [u.id, u.name.en, u.email, u.phone, u.plan, u.cycle, u.active ? "yes" : "no", u.joined, u.lastActive]));
   await logAudit(req, { action: "user.export", target: { type: "list", id: "users", label: { en: "Users", bn: "ব্যবহারকারী" } }, changes: [{ field: "rows", to: rows.length }] });
   res.set(csvHeaders("lawsboi-users.csv")).send(csv);
 });
@@ -145,6 +150,12 @@ usersRouter.get("/:id", validate("params", idParam), async (req, res) => {
       team,
     },
   });
+});
+
+/** What the reader did on the site: reads, searches, saved items, PDFs, tickets, messages and the AI's cost. */
+usersRouter.get("/:id/activity", validate("params", idParam), async (req, res) => {
+  const user = await findUser(parsed<{ id: string }>(req, "params").id);
+  res.json({ activity: await readerActivity(user, req.member!) });
 });
 
 usersRouter.patch("/:id", requirePermission("users.deactivate"), validate("params", idParam), validate("body", z.object({ active: z.boolean() })), async (req, res) => {

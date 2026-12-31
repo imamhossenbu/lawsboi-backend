@@ -63,6 +63,8 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default("gemini-3.5-flash"),
   GEMINI_FALLBACK_MODEL: z.string().default("gemini-3.5-flash-lite"),
+  // Taka per US dollar, for showing what the AI cost (Bangladesh Bank's reference rate, late December 2026)
+  USD_BDT_RATE: z.coerce.number().positive().default(125.5),
   // Web search for Lexi, used only when the library has nothing on a question or it asks about something recent
   TAVILY_API_KEY: z.string().optional(),
   // Chunks Lexi's semantic index embeds a day: the model's free tier allows about a thousand, and readers' questions

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireReader } from "../../middleware/auth.js";
 import { parsed, validate } from "../../middleware/validate.js";
+import { phoneSchema } from "../../lib/phone.js";
 import { unwrap } from "../../lib/errors.js";
 import { db } from "../../lib/supabase.js";
 import { changePasswordSchema } from "../auth/schemas.js";
@@ -65,7 +66,7 @@ const patchSchema = z
     lang: z.enum(["en", "bn"]),
     profile: z
       .object({
-        phone: z.string().trim().max(30),
+        phone: phoneSchema,
         profession: z.enum(["student", "researcher", "lawyer", "judge", "academic", "other"]),
         organization: z.string().trim().max(120),
         location: z.string().trim().max(120),
