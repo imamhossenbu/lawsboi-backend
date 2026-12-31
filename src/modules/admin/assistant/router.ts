@@ -6,7 +6,8 @@ import { notFound, unwrap } from "../../../lib/errors.js";
 import { db } from "../../../lib/supabase.js";
 import { env } from "../../../config/env.js";
 import { logAudit } from "../../audit/service.js";
-import { fetchAll } from "../../catalogue/shared.js";
+import { costOf, groupBy } from "../../../lib/ai/cost.js";
+import { fetchAll, fetchAllIn } from "../../catalogue/shared.js";
 import { dayStart } from "../../../lib/entitlements.js";
 import { monthStart } from "../../assistant/service.js";
 
@@ -68,6 +69,16 @@ function questionOf(q: { id: string; question: string; lang: string; scope: stri
   };
 }
 
+/** The questions with what each one's model calls cost; null for one asked before calls were counted. */
+async function withCost<T extends { id: string }>(questions: T[]) {
+  const rows = await fetchAllIn(
+    questions.map((q) => q.id),
+    (ids, from, to) => db.from("ai_usage").select("question_id,at,model,input_tokens,output_tokens,total_tokens").in("question_id", ids).order("at").range(from, to),
+  );
+  const by = groupBy(rows, (r) => r.question_id);
+  return questions.map((q) => ({ ...q, cost: by.has(q.id) ? costOf(by.get(q.id)!) : null }));
+}
+
 adminAssistantRouter.get("/questions", validate("query", listQuery), async (req, res) => {
   const q = parsed<z.infer<typeof listQuery>>(req, "query");
   // Questions a reader deleted keep their row (the allowance counts it) but nothing to read
@@ -88,13 +99,13 @@ adminAssistantRouter.get("/questions", validate("query", listQuery), async (req,
     if (error) throw new Error(`Database: ${error.message}`);
     const all = (data ?? []).map(questionOf).filter((x) => x.coverage === q.coverage);
     const from = (q.page - 1) * q.perPage;
-    res.json({ questions: all.slice(from, from + q.perPage), total: all.length, page: q.page, perPage: q.perPage });
+    res.json({ questions: await withCost(all.slice(from, from + q.perPage)), total: all.length, page: q.page, perPage: q.perPage });
     return;
   }
   const from = (q.page - 1) * q.perPage;
   const { data, count, error } = await query.range(from, from + q.perPage - 1);
   if (error) throw new Error(`Database: ${error.message}`);
-  res.json({ questions: (data ?? []).map(questionOf), total: count ?? 0, page: q.page, perPage: q.perPage });
+  res.json({ questions: await withCost((data ?? []).map(questionOf)), total: count ?? 0, page: q.page, perPage: q.perPage });
 });
 
 /** One question with its whole answer (the "Most asked" tab opens one through its latestId). */
@@ -103,7 +114,7 @@ adminAssistantRouter.get("/questions/:id", validate("params", z.object({ id: z.u
   const { data, error } = await db.from("assistant_questions").select(QUESTION.replace("profiles!inner", "profiles")).eq("id", id).maybeSingle();
   if (error) throw new Error(`Database: ${error.message}`);
   if (!data) throw notFound("That question");
-  res.json({ question: questionOf(data as never) });
+  res.json({ question: (await withCost([questionOf(data as never)]))[0] });
 });
 
 /** Everything the Assistant page's figures need, in one call: twelve months by plan, the last eight weeks, this
@@ -241,7 +252,45 @@ adminAssistantRouter.post("/questions/:id/flag", requirePermission("assistant.ma
   const { flagged } = req.body as { flagged: boolean };
   const row = unwrap(await db.from("assistant_questions").update({ flagged }).eq("id", id).select(QUESTION).maybeSingle(), "That question");
   await logAudit(req, { action: flagged ? "assistant.flag" : "assistant.unflag", target: { type: "question", id, label: { en: row.question, bn: row.question } } });
-  res.json({ question: questionOf(row as never) });
+  res.json({ question: (await withCost([questionOf(row as never)]))[0] });
+});
+
+/** What the AI cost: twelve months, and this month by job, by model and by reader. Months run on Bangladesh time. */
+adminAssistantRouter.get("/cost", async (_req, res) => {
+  const start = monthStart();
+  start.setUTCMonth(start.getUTCMonth() - 11);
+  const rows = await fetchAll((from, to) =>
+    db.from("ai_usage").select("at,purpose,model,user_id,question_id,input_tokens,output_tokens,total_tokens").gte("at", start.toISOString()).order("at").order("id").range(from, to),
+  );
+  const monthOf = (at: string | number) => new Date(new Date(at).getTime() + 6 * 3_600_000).toISOString().slice(0, 7);
+  const byMonth = groupBy(rows, (r) => monthOf(r.at));
+  const [y, m] = monthOf(Date.now()).split("-").map(Number) as [number, number];
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const month = new Date(Date.UTC(y, m - 12 + i, 1)).toISOString().slice(0, 7);
+    return { month, ...costOf(byMonth.get(month) ?? []) };
+  });
+  const current = byMonth.get(months[11]!.month) ?? [];
+  const ranked = (key: (r: (typeof rows)[number]) => string | null) =>
+    [...groupBy(current, key)].map(([k, list]) => ({ key: k, ...costOf(list) })).sort((a, b) => b.taka - a.taka);
+  const readers = ranked((r) => r.user_id).slice(0, 10);
+  const profiles = readers.length ? unwrap(await db.from("profiles").select("id,public_id,name,name_bn,email,plan_id").in("id", readers.map((r) => r.key))) : [];
+  // One answer: the calls that name a question, over how many questions they name
+  const answered = groupBy(rows, (r) => r.question_id);
+  const answers = costOf([...answered.values()].flat());
+  res.json({
+    rate: env.USD_BDT_RATE,
+    total: costOf(rows),
+    months,
+    thisMonth: months[11],
+    lastMonth: months[10],
+    perQuestion: answered.size ? answers.taka / answered.size : null,
+    byPurpose: ranked((r) => r.purpose),
+    byModel: ranked((r) => r.model),
+    byReader: readers.flatMap(({ key, ...cost }) => {
+      const p = profiles.find((x) => x.id === key);
+      return p ? [{ user: { id: p.public_id, name: { en: p.name, bn: p.name_bn ?? p.name }, email: p.email, plan: p.plan_id }, ...cost }] : [];
+    }),
+  });
 });
 
 /** How far Lexi's semantic index has got: each phase's sources and how many are embedded, in the order the daily

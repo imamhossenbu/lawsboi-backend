@@ -11,6 +11,7 @@ import type { Tables } from "../../../types/database.js";
 import { logAudit } from "../../audit/service.js";
 import { paymentOf, subscriptionOf } from "../../billing/shared.js";
 import { adminTeamOf } from "../../billing/team.js";
+import { readerActivity } from "./activity.js";
 import { csvHeaders, toCsv } from "../billing/csv.js";
 
 // Readers, as the admin panel's Users page and the support screens see them.
@@ -149,6 +150,12 @@ usersRouter.get("/:id", validate("params", idParam), async (req, res) => {
       team,
     },
   });
+});
+
+/** What the reader did on the site: reads, searches, saved items, PDFs, tickets, messages and the AI's cost. */
+usersRouter.get("/:id/activity", validate("params", idParam), async (req, res) => {
+  const user = await findUser(parsed<{ id: string }>(req, "params").id);
+  res.json({ activity: await readerActivity(user, req.member!) });
 });
 
 usersRouter.patch("/:id", requirePermission("users.deactivate"), validate("params", idParam), validate("body", z.object({ active: z.boolean() })), async (req, res) => {

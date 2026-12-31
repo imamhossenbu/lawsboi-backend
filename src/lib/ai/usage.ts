@@ -8,6 +8,8 @@ import { AiError, type AiResult } from "./gemini.js";
 export interface Caller {
   userId?: string | null;
   memberId?: string | null;
+  /** The question the call is for, so its cost can be shown with the answer. */
+  questionId?: string | null;
 }
 
 export function recordUsage(purpose: string, caller: Caller, outcome: AiResult | AiError | Error) {
@@ -16,6 +18,7 @@ export function recordUsage(purpose: string, caller: Caller, outcome: AiResult |
     purpose,
     user_id: caller.userId ?? null,
     member_id: caller.memberId ?? null,
+    ...(caller.questionId && { question_id: caller.questionId }),
     ok,
     model: ok ? outcome.model : null,
     error: ok ? null : outcome instanceof AiError ? outcome.code : "error",

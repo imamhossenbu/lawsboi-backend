@@ -71,14 +71,14 @@ isOneToOne: false
                   ]
                 },"ai_usage": {
                   Row: {
-                    "at": string,"error": string | null,"id": string,"input_tokens": number,"member_id": string | null,"model": string | null,"ms": number,"ok": boolean,"output_tokens": number,"purpose": string,"total_tokens": number,"user_id": string | null
+                    "at": string,"error": string | null,"id": string,"input_tokens": number,"member_id": string | null,"model": string | null,"ms": number,"ok": boolean,"output_tokens": number,"purpose": string,"question_id": string | null,"total_tokens": number,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "at"?: string,"error"?: string | null,"id"?: string,"input_tokens"?: number,"member_id"?: string | null,"model"?: string | null,"ms"?: number,"ok": boolean,"output_tokens"?: number,"purpose": string,"total_tokens"?: number,"user_id"?: string | null
+                    "at"?: string,"error"?: string | null,"id"?: string,"input_tokens"?: number,"member_id"?: string | null,"model"?: string | null,"ms"?: number,"ok": boolean,"output_tokens"?: number,"purpose": string,"question_id"?: string | null,"total_tokens"?: number,"user_id"?: string | null
                   }
                   Update: {
-                    "at"?: string,"error"?: string | null,"id"?: string,"input_tokens"?: number,"member_id"?: string | null,"model"?: string | null,"ms"?: number,"ok"?: boolean,"output_tokens"?: number,"purpose"?: string,"total_tokens"?: number,"user_id"?: string | null
+                    "at"?: string,"error"?: string | null,"id"?: string,"input_tokens"?: number,"member_id"?: string | null,"model"?: string | null,"ms"?: number,"ok"?: boolean,"output_tokens"?: number,"purpose"?: string,"question_id"?: string | null,"total_tokens"?: number,"user_id"?: string | null
                   }
                   Relationships: [
                     {
